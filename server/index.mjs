@@ -32,7 +32,10 @@ server.listen(port, host, async () => {
   const shown = host === '0.0.0.0' ? 'localhost' : host;
   console.log(`\n  Database: ${dbKind() === 'turso' ? 'Turso / libSQL' : 'local file'}`);
   console.log(`\n  Rookery is running at  http://${shown}:${port}/\n  Admin panel:           http://${shown}:${port}/admin/`);
-  if ((await d.prepare('SELECT count(*) n FROM admins').get()).n === 0) console.log('\n  No administrator exists yet. Create one (the password is prompted, never stored in files):\n    npm run admin:create -- --username <name>\n');
+  if (config.adminEmailInvalid) console.log('\n  ADMIN_EMAIL is not a valid e-mail address: admin sign-in is disabled.');
+  else if (!config.adminEmail) console.log('\n  ADMIN_EMAIL is not set: admin sign-in is disabled. See .env.example and ADMIN.md.');
+  if (!config.google.clientId || !config.google.clientSecret) console.log('  GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are not set: admin sign-in is disabled.');
+  if (config.adminAuthReady()) console.log('  Admin sign-in: Google, restricted to the ADMIN_EMAIL account.');
   console.log('  (press Ctrl+C to stop)\n');
 });
 const stop = () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 1500).unref(); };

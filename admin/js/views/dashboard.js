@@ -4,7 +4,7 @@ import { loadingState, errorState, emptyState, badge, fmtDate, ago, fmtBytes, fm
 
 const LABEL = {
   lesson_started: 'Lesson started', lesson_completed: 'Lesson completed', puzzle_attempt: 'Puzzle attempted', game_completed: 'Game finished', placement_completed: 'Placement test finished',
-  'login.success': 'Administrator signed in', 'login.failed': 'Failed sign-in', 'login.blocked': 'Sign-in blocked (rate limit)', logout: 'Administrator signed out',
+  'login.success': 'Administrator signed in', 'login.failed': 'Failed sign-in', 'login.blocked': 'Sign-in blocked (rate limit)', 'login.denied': 'Sign-in refused (not the admin account)', 'sessions.revokeAll': 'Signed out everywhere', logout: 'Administrator signed out',
 };
 const describe = (a) => {
   const name = LABEL[a.type] || (a.kind === 'player' ? a.type : a.type.replace('.', ' '));

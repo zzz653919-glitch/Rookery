@@ -54,22 +54,29 @@ export async function createSession(adminId, userAgent = '') {
 export async function loadSession(token) {
   if (!token || typeof token !== 'string' || token.length > 100) return null;
   const d = getDb();
-  const row = (await d.prepare(`SELECT s.token_hash, s.csrf, s.created_at, s.last_seen_at, s.expires_at, a.id AS admin_id, a.username, a.disabled, r.name AS role, r.permissions
+  const row = (await d.prepare(`SELECT s.token_hash, s.csrf, s.created_at, s.last_seen_at, s.expires_at, a.id AS admin_id, a.username, a.email, a.disabled, r.name AS role, r.permissions
     FROM sessions s JOIN admins a ON a.id = s.admin_id JOIN roles r ON r.id = a.role_id WHERE s.token_hash = ?`).get(sha256(token)));
   if (!row) return null;
   const idleLimit = Date.parse(row.last_seen_at) + config.sessionIdleMinutes * 60000;
-  if (row.disabled || Date.now() > Date.parse(row.expires_at) || Date.now() > idleLimit) {
+  // Only the account whose e-mail equals ADMIN_EMAIL may hold a session. Checked on every request, so changing or
+  // removing ADMIN_EMAIL revokes existing sessions immediately, and legacy password accounts can never get in.
+  const authorized = !!config.adminEmail && typeof row.email === 'string' && row.email.toLowerCase() === config.adminEmail;
+  if (!authorized || row.disabled || Date.now() > Date.parse(row.expires_at) || Date.now() > idleLimit) {
     await d.prepare('DELETE FROM sessions WHERE token_hash = ?').run(row.token_hash);
     return null;
   }
   // refresh the idle timer at most once a minute to limit writes
   if (Date.now() - Date.parse(row.last_seen_at) > 60000) (await d.prepare('UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?').run(now(), row.token_hash));
   const perms = JSON.parse(row.permissions);
-  return { admin: { id: row.admin_id, username: row.username, role: row.role }, csrf: row.csrf, perms, expiresAt: row.expires_at, hash: row.token_hash };
+  return { admin: { id: row.admin_id, username: row.username, email: row.email, role: row.role }, csrf: row.csrf, perms, expiresAt: row.expires_at, hash: row.token_hash };
 }
 export const destroySession = async (token) => (await getDb().prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token)));
 export const destroyAdminSessions = async (adminId, exceptHash = null) => (await getDb().prepare('DELETE FROM sessions WHERE admin_id = ? AND token_hash IS NOT ?').run(adminId, exceptHash));
-export const purgeExpiredSessions = async () => (await getDb().prepare('DELETE FROM sessions WHERE expires_at < ? OR last_seen_at < ?').run(now(), new Date(Date.now() - config.sessionIdleMinutes * 60000).toISOString()));
+export const purgeExpiredSessions = async () => {
+  const d = getDb();
+  await d.prepare('DELETE FROM sessions WHERE expires_at < ? OR last_seen_at < ?').run(now(), new Date(Date.now() - config.sessionIdleMinutes * 60000).toISOString());
+  await d.prepare('DELETE FROM oauth_states WHERE expires_at < ?').run(now());
+};
 
 export const can = (perms, needed) => perms.includes('*') || perms.includes(needed);
 

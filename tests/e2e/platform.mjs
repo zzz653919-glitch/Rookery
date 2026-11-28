@@ -1,7 +1,7 @@
 // Browser tests for the chess platform: accounts, matchmaking, live games over WebSocket and over polling, spectators,
 // private rooms, Stockfish, learning center, languages and the mobile layout.   node tests/e2e/platform.mjs
 import { createRequire } from 'node:module';
-import { startServer, newDataDir, removeDir, cli } from '../lib/server.mjs';
+import { startServer, newDataDir, removeDir, adminSignIn } from '../lib/server.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -11,7 +11,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PW = 'Rook-7788-x';
 
 const dir = newDataDir();
-if (cli(dir, ['create-admin', '--username', 'boss', '--role', 'superadmin'], { password: 'Correct-Horse-9!' }).status) throw new Error('admin');
 const srv = await startServer(dir); const BASE = srv.base;
 const browser = await chromium.launch();
 // the first-visit sign-in invitation is covered by its own check; keep it out of the way elsewhere
@@ -203,7 +202,7 @@ for (const [lang, hint, expect, nav] of [['ru-RU', 'ru', /Играть|Турн�
 // ============================================================ 8. admin sees the platform
 {
   const admin = await browser.newContext(); const ap = await admin.newPage();
-  await ap.goto(BASE + '/admin/'); await ap.waitForSelector('form'); await ap.fill('#u', 'boss'); await ap.fill('#p', 'Correct-Horse-9!'); await ap.click('button[type=submit]'); await ap.waitForSelector('.shell');
+  await ap.goto(BASE + '/admin/'); await adminSignIn(ap, BASE);
   await ap.goto(BASE + '/admin/#/players'); await ap.waitForSelector('table.data'); await sleep(500);
   const t = await ap.textContent('#view');
   check('admin → Players lists the registered players', /Alisher/.test(t) && /Dilnoza/.test(t) && /Polly/.test(t));

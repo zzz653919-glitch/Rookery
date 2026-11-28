@@ -18,9 +18,12 @@ two-player, openings, endgames and analysis. Accounts, online games, friends, to
 
 ```bash
 cd rookery
-npm start                     # → http://127.0.0.1:5173       (site, API, WebSockets, /admin)
-npm run admin:create -- --username <name>      # first administrator (prompts for the password)
+cp .env.example .env          # set ADMIN_EMAIL + GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET (see ADMIN.md §1)
+npm start                     # → http://localhost:5173       (site, API, WebSockets, /admin)
 ```
+
+The admin panel (`/admin`) accepts exactly one account: the Google account whose verified e-mail is `ADMIN_EMAIL`.
+Every other account sees *Access denied*. Setup (Google OAuth client, redirect URI, production): [ADMIN.md](ADMIN.md#1-first-time-setup-admin-sign-in-with-google).
 
 Node 22.13 or newer. `npm install` is only needed for the optional Turso driver (`@libsql/client`). Static-only mode: `npm run start:static`.
 
@@ -35,7 +38,7 @@ Node 22.13 or newer. `npm install` is only needed for the optional Turso driver 
 | **Profile** | Avatar (presets or upload), country, bio, ratings, statistics, game history, favourite openings, achievements, learning progress synced to the account. |
 | **Community** | Friends and friend requests, presence, challenges, arena **tournaments** (admin-scheduled), **news**, **reports and moderation**. |
 | **Learn** | 29 lessons, placement test, 288 puzzles with a daily puzzle and puzzle rating, **opening explorer and trainer** (90+ verified lines), **endgame trainer** (11 positions checked with Stockfish), **analysis board** (import PGN, Stockfish evaluation, blunder markers, evaluation graph). |
-| **Admin panel** | Lessons, puzzles, themes and piece images, settings, translations (automatic + manual), players (ban, mute, reset password), reports, news, tournaments, statistics, audit log, administrator accounts and roles. |
+| **Admin panel** | Lessons, puzzles, themes and piece images, settings, translations (automatic + manual), players (ban, mute, reset password), reports, news, tournaments, statistics, audit log, active sessions. Sign-in with Google, restricted to the single `ADMIN_EMAIL` account. |
 | **Chess World** | News from official sources (each item shows its source and date), a tournament calendar (live / upcoming / completed, countdowns, provisional vs. confirmed schedules), a searchable archive of games with replay, evaluation graph and PGN download, **live games** of official broadcasts, embedded official **video broadcasts**, grandmaster profiles with FIDE ratings, and global search. See "Chess World" below. |
 | **Languages** | English, Uzbek (Latin), Russian — interface, lessons, placement test, puzzles, admin panel; custom content can be auto-translated. |
 
@@ -64,7 +67,7 @@ Behaviour worth knowing:
 
 * **Rules engine** `js/chess/rules.js` (0x88, perft-tested) — shared by the browser and the server, so both always agree on legality.
 * **Stockfish 19** (lite, single-threaded WebAssembly) in `engine/stockfish/`, run in a Web Worker and driven over UCI. License: **GPL-3.0**, see `engine/stockfish/NOTICE.md`. The small built-in alpha-beta engine (`js/chess/engine.js`) is the fallback and can be chosen in Settings.
-* **Server** — zero-dependency Node: own HTTP routing, scrypt password hashing, HttpOnly SameSite=Strict sessions with CSRF tokens and Origin checks, persistent login throttling, role-based admin permissions, audit log. A minimal RFC 6455 WebSocket server (`server/realtime.mjs`) with Origin checks.
+* **Server** — zero-dependency Node: own HTTP routing, scrypt password hashing (players), Google OpenID Connect admin sign-in (PKCE, state, nonce, ID-token signature verified on the server, one allowed `ADMIN_EMAIL`), HttpOnly SameSite=Strict sessions with CSRF tokens and Origin checks, persistent login throttling, server-side admin permissions, audit log. A minimal RFC 6455 WebSocket server (`server/realtime.mjs`) with Origin checks.
 * **Database** — SQLite via `node:sqlite`, or Turso/libSQL (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`). Versioned migrations.
 * **Front-end** — plain ES modules, template-literal views, hash router, IndexedDB store, service worker precache.
 

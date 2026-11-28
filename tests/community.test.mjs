@@ -1,16 +1,13 @@
 // Friends, challenges, chat, tournaments, news, reports and the moderation tools of the admin panel.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, newDataDir, removeDir, client, cli } from './lib/server.mjs';
+import { startServer, newDataDir, removeDir, client } from './lib/server.mjs';
 
 let dir, srv, admin;
-const ADMIN_PW = 'Correct-Horse-9!';
 before(async () => {
   dir = newDataDir();
-  assert.equal(cli(dir, ['create-admin', '--username', 'boss', '--role', 'superadmin'], { password: ADMIN_PW }).status, 0);
-  assert.equal(cli(dir, ['create-admin', '--username', 'vera', '--role', 'viewer'], { password: 'Viewer-Passw0rd#1' }).status, 0);
   srv = await startServer(dir);
-  admin = client(srv.base); assert.equal((await admin.login('boss', ADMIN_PW)).status, 200);
+  admin = client(srv.base); assert.equal((await admin.login()).status, 200);
 });
 after(async () => { if (process.env.DEBUG_SRV) console.log(srv.log()); await srv?.stop(); removeDir(dir); });
 
@@ -84,14 +81,14 @@ test('news: administrators write and publish (HTML sanitised), everyone reads on
   assert.equal((await admin.del(`/api/admin/news/${draft.json.id}?confirm=${draft.json.id}`)).status, 200);
 });
 
-test('reports and moderation: report → admin bans → login, sessions and running games are affected; viewers cannot moderate', async () => {
+test('reports and moderation: report → admin bans → login, sessions and running games are affected; other Google accounts cannot moderate', async () => {
   const [a, b] = [await player('Gala'), await player('Hasan')];
   assert.equal((await a.post('/api/reports', { username: 'Hasan', reason: 'nonsense' })).status, 400);
   assert.equal((await a.post('/api/reports', { username: 'Hasan', reason: 'abuse', detail: 'insults <in chat>' })).status, 201);
   assert.equal((await a.post('/api/reports', { username: 'Hasan', reason: 'spam' })).status, 409, 'one open report per target');
   const reports = (await admin.get('/api/admin/reports?status=open')).json; const rep = reports.items.find((r) => r.target === 'Hasan'); assert.ok(rep); assert.ok(!rep.detail.includes('<'));
-  const viewer = client(srv.base); assert.equal((await viewer.login('vera', 'Viewer-Passw0rd#1')).status, 200);
-  assert.equal((await viewer.get('/api/admin/reports')).status, 200); assert.equal((await viewer.put(`/api/admin/reports/${rep.id}`, { status: 'resolved' })).status, 403);
+  const other = client(srv.base); assert.equal((await other.login('moderator@example.com')).status, 403);
+  assert.equal((await other.get('/api/admin/reports')).status, 401); assert.equal((await other.put(`/api/admin/reports/${rep.id}`, { status: 'resolved' })).status, 401);
   assert.equal((await b.post('/api/friends/request', { username: 'Gala' })).status, 200);
   // mute first
   assert.equal((await admin.put(`/api/admin/players/${rep.targetId}`, { muted: true })).status, 200);

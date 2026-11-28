@@ -1,7 +1,7 @@
 // Browser tests for Chess World: news, calendar, results archive, game replay, live games, broadcasts, players, search, the three
 // languages, the phone layout and the admin pages — against a mock of the upstream services.   node tests/e2e/world.mjs
 import { createRequire } from 'node:module';
-import { startServer, newDataDir, removeDir, cli, client } from '../lib/server.mjs';
+import { startServer, newDataDir, removeDir, client, adminSignIn } from '../lib/server.mjs';
 import { startMock, stopMock, mock, T0, iso } from '../lib/world-mock.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -10,11 +10,9 @@ const results = [], consoleErrors = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  -> ' + String(detail).slice(0, 300)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-const ADMIN_PW = 'Correct-Horse-9!';
 
 const up = await startMock();
 const dir = newDataDir();
-if (cli(dir, ['create-admin', '--username', 'boss', '--role', 'superadmin'], { password: ADMIN_PW }).status) throw new Error('admin');
 const srv = await startServer(dir, { ROOKERY_WORLD_OFFLINE: '0', ROOKERY_WORLD_ALLOW_LOCAL: '1', ROOKERY_LICHESS_URL: up, ROOKERY_FIDE_API_URL: `${up}/api/fide/player`, ROOKERY_WIKI_URL: up });
 const BASE = srv.base;
 const browser = await chromium.launch();
@@ -36,7 +34,7 @@ const go = async (page, hash, ms = 1500) => { await page.goto(BASE + '/#/' + has
 const text = (page, sel = '#view') => page.evaluate((s) => document.querySelector(s)?.innerText || '', sel);
 
 // an administrator (API) adds an official broadcast the way an editor would
-const api = client(BASE); await api.login('boss', ADMIN_PW);
+const api = client(BASE); if ((await api.login()).status !== 200) throw new Error('admin sign-in');
 // tests never touch the internet: the shipped Lichess blog source is switched off and a mock feed takes its place
 await api.put('/api/admin/world/sources/1', { enabled: false });
 await api.post('/api/admin/world/sources', { name: 'Mock Chess', url: `${up}/feed.atom`, category: 'fide', enabled: true, official: true });
@@ -214,7 +212,7 @@ for (const [lang, rx, bad, label] of [['ru-RU', /Всё, что происход
 {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const ap = await ctx.newPage();
   ap.on('pageerror', (e) => consoleErrors.push('[admin pageerror] ' + e.message));
-  await ap.goto(BASE + '/admin/'); await ap.waitForSelector('form'); await ap.fill('#u', 'boss'); await ap.fill('#p', ADMIN_PW); await ap.click('button[type=submit]'); await ap.waitForSelector('nav, .sidebar', { timeout: 8000 });
+  await ap.goto(BASE + '/admin/'); await adminSignIn(ap, BASE);
   await ap.goto(BASE + '/admin/#/world-events'); await ap.waitForSelector('table.data'); await sleep(500);
   check('admin → World tournaments lists the official events', /Live Open 2026/.test(await text(ap)) && /Official feed/.test(await text(ap)));
   await ap.click('button:has-text("New tournament")'); await ap.waitForSelector('.modal'); await sleep(200);

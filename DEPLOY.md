@@ -41,8 +41,9 @@ Drag the whole `rookery` folder onto https://app.netlify.com/drop . No settings 
 Everything above hosts the **player site** (static files). The admin panel (`/admin/`) and its API are a small Node.js server
 (`npm start`, Node 22.13+, SQLite file in `data/`) and **cannot run on static hosting**. If you upload this repository to a
 static host the player site works exactly as before, and `/admin/` simply cannot sign in. To use the admin panel, deploy the
-project to a Node host with a persistent disk, run `npm run db:migrate && npm run admin:create -- --username <you>` once, and
-read [ADMIN.md](ADMIN.md) (HTTPS, `ROOKERY_SECURE_COOKIES=1`, backups).
+project to a Node host with a persistent disk, set `ADMIN_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI`
+(see `.env.example`), run `npm run db:migrate` once, and read [ADMIN.md](ADMIN.md) (Google sign-in setup, HTTPS,
+`ROOKERY_SECURE_COOKIES=1`, backups).
 
 ## Online features need the server
 

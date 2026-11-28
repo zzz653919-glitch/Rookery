@@ -2,13 +2,12 @@
 // manual edits that are never overwritten, and the permission model. The real provider (Anthropic API) is NOT exercised here.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, newDataDir, removeDir, cli, client } from './lib/server.mjs';
+import { startServer, newDataDir, removeDir, client } from './lib/server.mjs';
 import { hashStr } from '../js/i18n/core.js';
 import { LESSONS } from '../js/data/lessons.js';
 import uzSeed from '../js/i18n/content.uz.js';
 
-const PW = 'Correct-Horse-9!', PW_V = 'Viewer-Passw0rd#1';
-let dir, srv, admin, viewer, plain, dir2, srv2;
+let dir, srv, admin, other, plain, dir2, srv2;
 const lesson = (id) => ({
   id, level: 'beginner', skill: 'rules', title: 'Custom rook lesson ' + id, summary: 'A short summary about rooks', description: '', objectives: ['Move the rook'], difficulty: 2, minutes: 5, status: 'published',
   steps: [
@@ -19,14 +18,12 @@ const lesson = (id) => ({
 
 before(async () => {
   dir = newDataDir();
-  for (const [u, role, pw] of [['boss', 'superadmin', PW], ['vera', 'viewer', PW_V]]) assert.equal(cli(dir, ['create-admin', '--username', u, '--role', role], { password: pw }).status, 0);
   srv = await startServer(dir, { ROOKERY_TRANSLATE_PROVIDER: 'mock', ROOKERY_ALLOW_MOCK: '1' });
-  admin = client(srv.base); viewer = client(srv.base); plain = client(srv.base);
-  assert.equal((await admin.login('boss', PW)).status, 200);
-  assert.equal((await viewer.login('vera', PW_V)).status, 200);
+  admin = client(srv.base); other = client(srv.base); plain = client(srv.base);
+  assert.equal((await admin.login()).status, 200);
+  assert.equal((await other.login('translator@example.com')).status, 403);
   // second server without any provider
   dir2 = newDataDir();
-  assert.equal(cli(dir2, ['create-admin', '--username', 'boss', '--role', 'superadmin'], { password: PW }).status, 0);
   srv2 = await startServer(dir2);
 });
 after(async () => { await srv?.stop(); await srv2?.stop(); removeDir(dir); removeDir(dir2); });
@@ -105,16 +102,16 @@ test('manual translations that break the markup or the notation are refused; uns
   assert.equal(ok.json.text, '<p>Играйте <b>Nf3</b>alert(1)</p>');
 });
 
-test('permissions: viewers can read but not change translations; anonymous users get nothing', async () => {
-  assert.equal((await viewer.get('/api/admin/translations')).status, 200);
-  assert.equal((await viewer.put('/api/admin/translations', { lang: 'uz', source: 'x y z', text: 'q' })).status, 403);
-  assert.equal((await viewer.post('/api/admin/translations/run', {})).status, 403);
+test('permissions: other Google accounts and anonymous users can neither read nor change translations', async () => {
+  assert.equal((await other.get('/api/admin/translations')).status, 401);
+  assert.equal((await other.put('/api/admin/translations', { lang: 'uz', source: 'x y z', text: 'q' })).status, 401);
+  assert.equal((await other.post('/api/admin/translations/run', {})).status, 401);
   assert.equal((await plain.get('/api/admin/translations')).status, 401);
   assert.equal((await plain.get('/api/admin/translations/entries?lang=uz')).status, 401);
 });
 
 test('without a provider the content is served in English and "translate now" explains why', async () => {
-  const c = client(srv2.base); assert.equal((await c.login('boss', PW)).status, 200);
+  const c = client(srv2.base); assert.equal((await c.login()).status, 200);
   const st = (await c.get('/api/admin/translations')).json;
   assert.equal(st.provider, null);
   const run = await c.post('/api/admin/translations/run', {});
@@ -130,10 +127,9 @@ test('without a provider the content is served in English and "translate now" ex
 test('the mock provider is refused unless explicitly allowed (cannot be switched on by accident)', async () => {
   const d = newDataDir();
   try {
-    assert.equal(cli(d, ['create-admin', '--username', 'boss', '--role', 'superadmin'], { password: PW }).status, 0);
     const s = await startServer(d, { ROOKERY_TRANSLATE_PROVIDER: 'mock' });
-    try { const c = client(s.base); await c.login('boss', PW); assert.equal((await c.get('/api/admin/translations')).json.provider, null); } finally { await s.stop(); }
+    try { const c = client(s.base); assert.equal((await c.login()).status, 200); assert.equal((await c.get('/api/admin/translations')).json.provider, null); } finally { await s.stop(); }
     const a = await startServer(d, { ROOKERY_TRANSLATE_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: '' });
-    try { const c = client(a.base); await c.login('boss', PW); assert.equal((await c.get('/api/admin/translations')).json.provider, null, 'no key, no provider'); } finally { await a.stop(); }
+    try { const c = client(a.base); assert.equal((await c.login()).status, 200); assert.equal((await c.get('/api/admin/translations')).json.provider, null, 'no key, no provider'); } finally { await a.stop(); }
   } finally { removeDir(d); }
 });

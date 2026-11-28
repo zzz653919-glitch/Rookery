@@ -1049,3 +1049,50 @@ Grandmasters ||| Grossmeysterlar ||| Гроссмейстеры
 World tournaments ||| Jahon turnirlari ||| Мировые турниры
 News sources ||| Yangilik manbalari ||| Источники новостей
 Chess World ||| Shaxmat olami ||| Мир шахмат
+Access denied ||| Kirish taqiqlangan ||| Доступ запрещён
+This Google account is not authorized to use the admin panel. Sign in with the administrator account, or return to the main site. ||| Bu Google hisobiga admin paneldan foydalanishga ruxsat berilmagan. Administrator hisobi bilan kiring yoki asosiy saytga qayting. ||| У этого аккаунта Google нет доступа к панели администратора. Войдите с аккаунтом администратора или вернитесь на основной сайт.
+Sign-in cancelled ||| Kirish bekor qilindi ||| Вход отменён
+You cancelled the Google sign-in. Try again when you are ready. ||| Siz Google orqali kirishni bekor qildingiz. Tayyor bo‘lganingizda qayta urinib ko‘ring. ||| Вы отменили вход через Google. Попробуйте снова, когда будете готовы.
+Sign-in expired ||| Kirish muddati tugadi ||| Срок входа истёк
+The sign-in request expired or was already used. Please try again. ||| Kirish so‘rovining muddati tugagan yoki u allaqachon ishlatilgan. Iltimos, qayta urinib ko‘ring. ||| Запрос на вход истёк или уже был использован. Попробуйте ещё раз.
+E-mail not verified ||| E-pochta tasdiqlanmagan ||| Адрес электронной почты не подтверждён
+Google has not verified the e-mail address of this account. ||| Google bu hisobning e-pochta manzilini tasdiqlamagan. ||| Google не подтвердил адрес электронной почты этого аккаунта.
+Too many attempts ||| Urinishlar juda ko‘p ||| Слишком много попыток
+Too many sign-in attempts from this network. Wait a few minutes and try again. ||| Bu tarmoqdan kirishga urinishlar juda ko‘p. Bir necha daqiqa kutib, qayta urinib ko‘ring. ||| Слишком много попыток входа из этой сети. Подождите несколько минут и попробуйте снова.
+Sign-in is not configured ||| Kirish sozlanmagan ||| Вход не настроен
+Admin sign-in is not configured on this server yet. ||| Bu serverda admin kirishi hali sozlanmagan. ||| Вход администратора на этом сервере ещё не настроен.
+Sign-in failed ||| Kirib bo‘lmadi ||| Не удалось войти
+Google sign-in could not be completed. Please try again. ||| Google orqali kirishni yakunlab bo‘lmadi. Iltimos, qayta urinib ko‘ring. ||| Не удалось завершить вход через Google. Попробуйте ещё раз.
+Session ended ||| Seans tugadi ||| Сеанс завершён
+Redirecting to Google… ||| Google’ga yo‘naltirilmoqda… ||| Переход в Google…
+Sign in with Google ||| Google orqali kirish ||| Войти через Google
+Set ADMIN_EMAIL, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server, then restart it. See ADMIN.md. ||| Serverda ADMIN_EMAIL, GOOGLE_CLIENT_ID va GOOGLE_CLIENT_SECRET ni o‘rnating, so‘ng uni qayta ishga tushiring. ADMIN.md ga qarang. ||| Задайте на сервере ADMIN_EMAIL, GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET и перезапустите его. См. ADMIN.md.
+Return to the main site ||| Asosiy saytga qaytish ||| Вернуться на основной сайт
+Only the administrator's Google account can sign in. Sessions end after a period of inactivity. ||| Faqat administratorning Google hisobi bilan kirish mumkin. Faol bo‘lmaganda seans tugaydi. ||| Войти может только аккаунт Google администратора. Сеанс завершается после периода бездействия.
+Admin access ||| Admin kirishi ||| Доступ администратора
+Device ||| Qurilma ||| Устройство
+Unknown browser ||| Noma’lum brauzer ||| Неизвестный браузер
+this device ||| shu qurilma ||| это устройство
+Signed in ||| Kirgan vaqti ||| Вход выполнен
+Last active ||| Oxirgi faollik ||| Последняя активность
+Expires ||| Tugash vaqti ||| Истекает
+Sign out everywhere? ||| Hamma joydan chiqilsinmi? ||| Выйти на всех устройствах?
+All admin sessions, including this one, will end immediately. ||| Barcha admin seanslari, shu jumladan joriysi, darhol tugaydi. ||| Все сеансы администратора, включая текущий, будут немедленно завершены.
+Sign out everywhere ||| Hamma joydan chiqish ||| Выйти на всех устройствах
+All sessions were signed out. ||| Barcha seanslar yakunlandi. ||| Все сеансы завершены.
+Signed in with Google as {name} ({role}). ||| Google orqali {name} sifatida kirdingiz ({role}). ||| Вы вошли через Google как {name} ({role}).
+Sign-in ||| Kirish ||| Вход
+Administrators sign in with Google. Only the account set in the ADMIN_EMAIL variable on the server is allowed; there is no admin password to change here. ||| Administratorlar Google orqali kiradi. Faqat serverdagi ADMIN_EMAIL o‘zgaruvchisida ko‘rsatilgan hisobga ruxsat beriladi; bu yerda o‘zgartiriladigan admin paroli yo‘q. ||| Администраторы входят через Google. Разрешён только аккаунт, указанный в переменной ADMIN_EMAIL на сервере; пароля администратора, который можно было бы сменить, нет.
+Active sessions ||| Faol seanslar ||| Активные сеансы
+Account ||| Hisob ||| Аккаунт
+Google · allowed ||| Google · ruxsat berilgan ||| Google · разрешено
+Not allowed ||| Ruxsat yo‘q ||| Не разрешено
+Old password account · disabled ||| Eski parolli hisob · o‘chirilgan ||| Старый аккаунт с паролем · отключён
+Exactly one Google account can use the admin panel. It is checked on the server for every request. ||| Admin paneldan faqat bitta Google hisobi foydalana oladi. Bu har bir so‘rovda serverda tekshiriladi. ||| Пользоваться панелью администратора может только один аккаунт Google. Это проверяется на сервере при каждом запросе.
+How access works ||| Kirish qanday ishlaydi ||| Как устроен доступ
+The authorized address is the ADMIN_EMAIL environment variable on the server. It is not stored in the website code. ||| Ruxsat etilgan manzil — serverdagi ADMIN_EMAIL muhit o‘zgaruvchisi. U sayt kodida saqlanmaydi. ||| Разрешённый адрес задаётся переменной окружения ADMIN_EMAIL на сервере. Он не хранится в коде сайта.
+Signing in with any other Google account is refused, and the attempt is written to the audit log. ||| Boshqa har qanday Google hisobi bilan kirish rad etiladi va urinish audit jurnaliga yoziladi. ||| Вход с любым другим аккаунтом Google отклоняется, а попытка записывается в журнал аудита.
+To hand over the admin panel, change ADMIN_EMAIL and restart or redeploy the server: existing sessions of the previous address stop working immediately. ||| Admin panelni boshqaga topshirish uchun ADMIN_EMAIL ni o‘zgartiring va serverni qayta ishga tushiring yoki qayta joylashtiring: oldingi manzilning seanslari darhol ishlamay qoladi. ||| Чтобы передать панель администратора, измените ADMIN_EMAIL и перезапустите или заново разверните сервер: сеансы прежнего адреса сразу перестанут работать.
+Accounts from the old username/password sign-in are kept for the audit history but can no longer sign in. ||| Eski login/parol orqali kirish hisoblari audit tarixi uchun saqlanadi, lekin endi ular bilan kirib bo‘lmaydi. ||| Аккаунты старого входа по имени и паролю сохраняются для истории аудита, но войти с ними больше нельзя.
+Sign-in refused (not the admin account) ||| Kirish rad etildi (admin hisobi emas) ||| Вход отклонён (не аккаунт администратора)
+Signed out everywhere ||| Hamma joydan chiqildi ||| Выход на всех устройствах

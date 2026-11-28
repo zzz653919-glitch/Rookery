@@ -68,6 +68,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 16
 .brand small { display: block; color: var(--muted); font-weight: 400; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }
 .notice { border: 1px solid var(--line-2); border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 9px; padding: 10px 12px; font-size: .88rem; }
 .notice.warn { border-left-color: var(--warn); } .notice.bad { border-left-color: var(--danger); } .notice.good { border-left-color: var(--good); }
+.google-btn { gap: 10px; padding: 10px 14px; } .google-btn .g-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; flex: none; }
+.acct-name { display: inline-block; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+@media (max-width: 640px) { .acct-name { max-width: 10ch; } }
+.google-btn.busy { opacity: .75; pointer-events: none; }
 
 /* ---------- shell ---------- */
 .shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .18s; }

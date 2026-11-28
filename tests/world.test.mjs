@@ -2,7 +2,7 @@
 // that speaks the Lichess broadcast, FIDE rating, Wikipedia and Atom formats. Nothing here touches the real internet.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, newDataDir, removeDir, client, cli, freePort } from './lib/server.mjs';
+import { startServer, newDataDir, removeDir, client, freePort } from './lib/server.mjs';
 import { splitGames, movesOf, headersOf } from '../server/pgn.mjs';
 import { parseFeed } from '../server/feeds.mjs';
 import { checkUrl } from '../server/world.mjs';
@@ -10,14 +10,11 @@ import { checkUrl } from '../server/world.mjs';
 import { startMock, stopMock, mock, T0, iso, R1 } from './lib/world-mock.mjs';
 
 let dir, srv, admin, anon;
-const PW = 'Correct-Horse-9!';
 before(async () => {
   const up = await startMock();
   dir = newDataDir();
-  assert.equal(cli(dir, ['create-admin', '--username', 'boss', '--role', 'superadmin'], { password: PW }).status, 0);
-  assert.equal(cli(dir, ['create-admin', '--username', 'vera', '--role', 'viewer'], { password: 'Viewer-Passw0rd#1' }).status, 0);
   srv = await startServer(dir, { ROOKERY_WORLD_OFFLINE: '0', ROOKERY_WORLD_ALLOW_LOCAL: '1', ROOKERY_LICHESS_URL: up, ROOKERY_FIDE_API_URL: `${up}/api/fide/player`, ROOKERY_WIKI_URL: up });
-  admin = client(srv.base); assert.equal((await admin.login('boss', PW)).status, 200);
+  admin = client(srv.base); assert.equal((await admin.login()).status, 200);
   anon = client(srv.base);
   // the news source of the mock feed (the shipped sources stay switched off)
   assert.equal((await admin.put('/api/admin/world/sources/1', { enabled: false })).status, 200); // the shipped Lichess blog source: tests never touch the internet
@@ -163,8 +160,8 @@ test('admin: tournaments with validation, provisional flag, correction of a feed
   assert.equal((await admin.get(`/api/admin/world/events/${feedEv.id}`)).json.location, 'Samarkand, Uzbekistan', 'a corrected entry is not overwritten by the feed');
   assert.equal((await admin.del(`/api/admin/world/events/${feedEv.id}?confirm=${feedEv.id}`)).status, 409, 'feed events are corrected, not deleted');
   const hist = (await admin.get(`/api/admin/world/history?entity=world_event&id=${feedEv.id}`)).json.items; assert.equal(hist[0].action, 'world.event.update'); assert.equal(hist[0].detail.changes.location.to, 'Samarkand, Uzbekistan');
-  const viewer = client(srv.base); assert.equal((await viewer.login('vera', 'Viewer-Passw0rd#1')).status, 200);
-  assert.equal((await viewer.get('/api/admin/world/events')).status, 200); assert.equal((await viewer.post('/api/admin/world/events', { name: 'Nope nope' })).status, 403, 'viewers cannot write');
+  const other = client(srv.base); assert.equal((await other.login('editor@example.com')).status, 403);
+  assert.equal((await other.get('/api/admin/world/events')).status, 401); assert.equal((await other.post('/api/admin/world/events', { name: 'Nope nope' })).status, 401, 'other Google accounts cannot write');
   assert.equal((await anon.post('/api/admin/world/events', { name: 'Nope nope' })).status, 401);
   assert.equal((await admin.del(`/api/admin/world/events/${mk.json.id}`)).status, 400, 'deleting needs confirmation'); assert.equal((await admin.del(`/api/admin/world/events/${mk.json.id}?confirm=${mk.json.id}`)).status, 200);
 });

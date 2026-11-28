@@ -10,24 +10,52 @@ part of this project. The player site keeps working exactly as before — with o
 | **Requires** | Node.js **22.13+** (uses the built-in `node:sqlite`; no npm packages, no `npm install`) |
 | **Data** | `data/rookery.db` (SQLite), `data/uploads/` (piece images), `data/backups/` — all git-ignored |
 
-## 1. First-time setup
+## 1. First-time setup: admin sign-in with Google
+
+The admin panel lets in **exactly one person**: the Google account whose verified e-mail equals the `ADMIN_EMAIL`
+environment variable. There are no admin passwords, no default account, and the address is never written in the source.
+
+**1. Create a Google OAuth client** (once, free):
+
+1. <https://console.cloud.google.com/> → create or pick a project.
+2. *APIs & Services → OAuth consent screen*: user type **External**, app name "Rookery Admin", your support e-mail.
+   Scopes: only the defaults (`openid`, `email`). While the app is in *Testing*, add your admin address under *Test users*
+   (or press *Publish app*; only the `email` scope is used, so no Google review is needed).
+3. *APIs & Services → Credentials → Create credentials → OAuth client ID* → **Web application**.
+   *Authorized redirect URIs* — add every address you open the admin panel at:
+   * `http://localhost:5173/api/admin/oauth/google/callback` (local development)
+   * `https://<your-domain>/api/admin/oauth/google/callback` (production, e.g. `https://rookery.vercel.app/...`)
+4. Copy the **Client ID** and **Client secret**.
+
+**2. Configure the server** — copy `.env.example` to `.env` (git-ignored; `npm start` loads it) or set the variables on your host:
 
 ```bash
-npm run db:migrate                                  # creates / upgrades the database (safe to repeat)
-npm run admin:create -- --username <your-name>      # prompts twice for a password (hidden); creates a superadmin
-npm start                                           # serves the site + /admin/ + the API
+ADMIN_EMAIL=you@example.com
+GOOGLE_CLIENT_ID=....apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=https://<your-domain>/api/admin/oauth/google/callback   # optional locally, recommended in production
 ```
 
-* There is **no default account and no password in the source code**. The first administrator can only be created from a
-  terminal on the server (not through the website), so nobody can race you to it.
-* Passwords must be ≥ 12 characters, mix three of lower/upper/digit/symbol, and must not contain the username.
-* Non-interactive installs: `ROOKERY_ADMIN_PASSWORD='…' npm run admin:create -- --username <name>` or
-  `--password-stdin`. The variable is read once and removed from the process environment.
-* Other accounts: **Administrators** page (superadmin) or `--role editor|viewer`.
-  Forgotten password: `npm run admin:reset-password -- --username <name>`.
+**3. Start and sign in:**
 
-`npm start` runs migrations and — on first start only — imports the bundled 29 lessons, 324 puzzles, themes and default
-settings into the database so they can be edited. Later edits are never overwritten.
+```bash
+npm run db:migrate      # creates / upgrades the database (safe to repeat)
+npm start               # prints "Admin sign-in: Google, restricted to the ADMIN_EMAIL account."
+```
+
+Open `http://localhost:5173/admin` → **Sign in with Google** → choose the `ADMIN_EMAIL` account. The admin record is created on
+that first sign-in. Open the panel at the same host name as the redirect URI (`localhost` vs `127.0.0.1` are different sites
+for cookies).
+
+* **Any other Google account** is refused with *Access denied*; no session is created and the attempt is audited (`login.denied`).
+* **Changing the administrator:** set a new `ADMIN_EMAIL` and restart/redeploy. Sessions of the previous address stop working
+  on their next request.
+* **Emergency:** `npm run admin:revoke-sessions` signs out every admin session; removing `ADMIN_EMAIL` locks the panel completely.
+* If `ADMIN_EMAIL`, `GOOGLE_CLIENT_ID` or `GOOGLE_CLIENT_SECRET` is missing or invalid, nobody can sign in (the sign-in page says
+  so) — the panel fails closed.
+* Upgrading from the username/password version: migration `008` signs out all existing admin sessions; old password accounts stay
+  in the database for the audit history (*Admin access* page, `npm run admin:list`) but can no longer sign in.
+  `admin:create` / `admin:reset-password` no longer exist.
 
 ## 2. Migration commands
 
@@ -53,10 +81,10 @@ node server/cli.mjs status           # applied/available migrations, row counts,
 | **Chess settings** | Computer levels (rename / hide; strength is fixed), time controls, puzzle categories, placement-test thresholds, quiz pass ratio, suggested engine level per learning level, default appearance. Everything is validated; safe defaults can be restored. |
 | **Users & progress** | See §6. |
 | **Audit log** | Every sign-in, failed sign-in and administrative change (secrets are redacted). |
-| **Administrators** | Superadmin only: create accounts, roles, disable, reset passwords. |
+| **Admin access** | Read-only: which account may sign in (from `ADMIN_EMAIL`), old password accounts. **My account**: active sessions and *Sign out everywhere*. |
 
-**Roles** (enforced on the server for every request): `superadmin` (everything), `editor` (content + themes, read settings/audit),
-`viewer` (read-only).
+**Permissions** are still enforced on the server for every request. The `ADMIN_EMAIL` account is always a `superadmin`; the
+`editor` / `viewer` roles remain in the database but no other account can sign in.
 
 **Level recommendations.** The learner's assessed level selects the lessons shown first (in the order set under *Lessons*;
 weak skills first). Publishing, unpublishing, deleting, reordering or moving a lesson to another level changes that path the
@@ -92,16 +120,24 @@ Permissions: reading needs `content:read`, writing `content:write`, the history 
 
 ## 4. Security model
 
-* **Authentication**: scrypt (N=2¹⁵) password hashes with per-password salt; constant-time comparison; unknown users cost the
-  same time as wrong passwords and get the same message.
+* **Authentication**: Google OpenID Connect, authorization-code flow with **PKCE (S256)**, a random single-use **state**
+  (stored hashed, bound to the browser by an `HttpOnly; SameSite=Lax` cookie, valid 10 minutes) and a **nonce**. The code is
+  exchanged server-to-server with the client secret; the ID token is verified on the server — RS256 signature against Google's
+  published keys, issuer, audience, expiry, nonce and `email_verified`. No OAuth library, no frontend token handling.
+* **Authorisation**: only a verified e-mail equal to `ADMIN_EMAIL` (case-insensitive, exact match) gets a session. The check is
+  repeated **on every admin API request** against the current `ADMIN_EMAIL`, so changing or removing it revokes access at once.
+  The browser never learns the address or any Google credential; the client secret exists only in the server environment.
 * **Sessions**: random 256-bit token in an `HttpOnly; SameSite=Strict` cookie (`Secure` when behind HTTPS — see below); only the
   SHA-256 hash is stored. 30 minutes idle and 8 hours absolute lifetime (`ROOKERY_SESSION_IDLE_MINUTES`,
-  `ROOKERY_SESSION_MAX_MINUTES`). Logout, disabling an account and password changes destroy sessions.
+  `ROOKERY_SESSION_MAX_MINUTES`). A new session is issued at every sign-in (the old one is destroyed). Logout, *Sign out
+  everywhere* (My account) and `npm run admin:revoke-sessions` destroy sessions on the server.
 * **CSRF**: every write needs the per-session `X-CSRF-Token` header and a same-origin `Origin`.
-* **Authorisation**: each route declares a permission; the server checks it on every call. Nothing in the browser (URL, local
-  storage, hidden menu entries) grants anything.
-* **Rate limiting**: 5 failed sign-ins per username and 10 per IP in 15 minutes (persisted, survives restarts). A determined
-  attacker can therefore lock a *username* for 15 minutes — an accepted trade-off. Public event endpoint: 120 requests/min/IP.
+* **Route protection**: every `/api/admin/*` route declares `auth` + a permission; the server checks both on every call.
+  Nothing in the browser (URL, local storage, hidden menu entries) grants anything. The `/admin/` page itself is only a static
+  shell with no data: it shows the sign-in page until the API confirms a session.
+* **Rate limiting**: 20 Google sign-in starts per IP per 10 minutes (`ROOKERY_OAUTH_START_MAX`); after 5 refused or failed
+  Google sign-ins from one network address in 15 minutes, sign-in from that address pauses for 15 minutes (persisted in the
+  database, works across serverless instances). Public event endpoint: 120 requests/min/IP.
 * **Input validation**: all lesson/puzzle/theme/settings input is validated server-side; lesson text is reduced to an allow-list
   of tags; colours must be hex (no CSS injection); unknown fields are rejected, so no setting can switch off legal-move
   generation or game-result validation (they are not configurable at all).
@@ -127,7 +163,7 @@ Changed (small, backwards-compatible): `js/app.js` (loads optional remote conten
 `js/data/levels.js` (puzzle categories moved here), `sw.js` (never caches `/api` or `/admin`; caches uploaded piece images),
 `scripts/gen-precache.mjs`, `scripts/serve.mjs`, `package.json`.
 
-Tables: `roles`, `admins`, `sessions`, `login_attempts`, `lessons`, `puzzles`, `piece_sets`, `board_themes`, `settings`,
+Tables: `roles`, `admins` (+ `email`, migration 008), `sessions`, `oauth_states`, `login_attempts`, `lessons`, `puzzles`, `piece_sets`, `board_themes`, `settings`,
 `audit_log`, `events` (anonymous usage events), `server_errors`, `schema_migrations`.
 
 ## 6. What the player site sends, and what needs more infrastructure
@@ -178,7 +214,6 @@ npm install                          # installs the optional @libsql/client driv
 export TURSO_DATABASE_URL="libsql://rookery-<you>.turso.io"
 export TURSO_AUTH_TOKEN="..."
 npm run db:migrate                   # creates the tables in Turso
-npm run admin:create -- --username <name>
 npm start                            # prints "Database: Turso / libSQL"
 ```
 
@@ -195,20 +230,21 @@ Notes:
 
 The site can run entirely on Vercel: the static files are served by Vercel and `api/index.mjs` runs the same API as `npm start` as a serverless function. It **requires Turso** (a serverless function has no persistent disk).
 
-1. Create the Turso database (section 6c) and, **once, from your own computer**, prepare it (creates the tables, imports the bundled lessons, creates your first administrator):
+1. Create the Turso database (section 6c) and, **once, from your own computer**, prepare it (creates the tables, imports the bundled lessons):
 
    ```bash
    set TURSO_DATABASE_URL=libsql://rookery-....turso.io
    set TURSO_AUTH_TOKEN=...
    npm run db:migrate
-   npm run admin:create -- --username admin
    ```
 
 2. In Vercel → your project → *Settings → Environment Variables* add, for Production:
-   `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ROOKERY_SECURE_COOKIES` = `1`, `ROOKERY_TRUST_PROXY` = `1`
+   `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ROOKERY_SECURE_COOKIES` = `1`, `ROOKERY_TRUST_PROXY` = `1`,
+   `ADMIN_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and
+   `GOOGLE_REDIRECT_URI` = `https://<your-project>.vercel.app/api/admin/oauth/google/callback` (also registered in Google, §1)
    (optional: `ANTHROPIC_API_KEY` + `ROOKERY_TRANSLATE_PROVIDER` = `anthropic`, see 6b).
 3. Settings → General: Framework Preset *Other*, no build command, Node.js 22.x. Redeploy (push to the connected branch).
-4. Open `https://<your-project>.vercel.app/admin` and sign in. `/login` and `/admin/login` also lead there.
+4. Open `https://<your-project>.vercel.app/admin` and **Sign in with Google**. `/login` and `/admin/login` also lead there.
 
 If the function answers *"The database is empty"* run step 1 again. Automatic translation runs in the background after a save; a serverless function may be frozen right after answering, so use **Translations → Translate missing texts now** on Vercel if a new lesson is still in English.
 
@@ -221,7 +257,8 @@ The function fetches Lichess/Wikipedia on demand and keeps answers in the databa
 ## 7. Tests
 
 ```bash
-npm test                          # unit + admin API/security integration tests (boots the server on a temp database)
+npm test                          # unit + admin API/security integration tests (boots the server on a temp database;
+                                  # admin sign-in runs the full Google flow against a local mock provider, tests/lib/google-mock.mjs)
 ROOKERY_TEST_DB=libsql npm test   # the same suite against the libSQL (Turso) back end, using a local libSQL file
 node tests/e2e/admin-i18n.mjs     # admin languages: crawls every page/dialog in uz+ru, translated lessons on the player site
 node tests/e2e/admin.mjs          # 74 browser checks: sign-in/out, roles, lesson/puzzle/theme/settings flows, uploads,

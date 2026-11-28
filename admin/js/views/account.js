@@ -1,17 +1,29 @@
 import { h } from '../dom.js';
-import { post, session } from '../api.js';
-import { field, input, toast, problemsBox } from '../ui.js';
+import { get, post, session } from '../api.js';
+import { dataTable, toast, badge, fmtDate, confirmDialog } from '../ui.js';
 
+// My account: who is signed in, the active sessions (devices) and "sign out everywhere".
 export function mount(host) {
-  const cur = input({ type: 'password', autocomplete: 'current-password' }), nw = input({ type: 'password', autocomplete: 'new-password' }), again = input({ type: 'password', autocomplete: 'new-password' });
-  const box = h('div'); const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Change password');
-  host.append(h('div', { class: 'page-head' }, h('div', null, h('h2', null, 'My account'), h('p', null, `Signed in as ${session.admin.username} (${session.admin.role}).`))),
-    h('form', { class: 'card stack', style: { maxWidth: '480px' }, onsubmit: async (e) => {
-      e.preventDefault(); box.replaceChildren();
-      if (nw.value !== again.value) { box.replaceChildren(problemsBox([{ message: 'The new passwords do not match.' }])); return; }
-      btn.disabled = true;
-      try { await post('/api/admin/password', { current: cur.value, next: nw.value }); cur.value = nw.value = again.value = ''; toast('Password changed. Other devices were signed out.'); }
-      catch (err) { box.replaceChildren(problemsBox(err.details ? err.details.map((m) => ({ message: m })) : [{ message: err.message }])); }
-      btn.disabled = false;
-    } }, h('h3', null, 'Change password'), field('Current password', cur), field('New password', nw, { hint: 'At least 12 characters, mixing three of: lower-case, upper-case, digits, symbols.' }), field('Repeat new password', again), box, btn));
+  const table = dataTable({
+    search: false,
+    fetch: async () => { const r = await get('/api/admin/sessions'); return { items: r.items, total: r.items.length, page: 1, pageSize: 100 }; },
+    columns: [
+      { label: 'Device', render: (s) => h('span', null, (s.userAgent || 'Unknown browser').slice(0, 90), s.current ? badge('this device', 'info') : null) },
+      { label: 'Signed in', render: (s) => fmtDate(s.createdAt) },
+      { label: 'Last active', render: (s) => fmtDate(s.lastSeenAt) },
+      { label: 'Expires', render: (s) => fmtDate(s.expiresAt) },
+    ],
+  });
+  const revoke = h('button', { class: 'btn danger', type: 'button', onclick: async () => {
+    if (!(await confirmDialog({ title: 'Sign out everywhere?', message: 'All admin sessions, including this one, will end immediately.', ok: 'Sign out everywhere', danger: true }))) return;
+    try { await post('/api/admin/sessions/revoke'); toast('All sessions were signed out.'); location.replace('/admin/'); }
+    catch (err) { toast(err.message, 'bad'); }
+  } }, 'Sign out everywhere');
+  host.append(
+    h('div', { class: 'page-head' }, h('div', null, h('h2', null, 'My account'), h('p', null, `Signed in with Google as ${session.admin.email || session.admin.username} (${session.admin.role}).`))),
+    h('section', { class: 'card stack', style: { marginBottom: '14px' } },
+      h('h3', null, 'Sign-in'),
+      h('p', { class: 'muted', style: { margin: 0 } }, 'Administrators sign in with Google. Only the account set in the ADMIN_EMAIL variable on the server is allowed; there is no admin password to change here.'),
+      h('div', { class: 'row' }, revoke)),
+    h('h3', null, 'Active sessions'), table);
 }

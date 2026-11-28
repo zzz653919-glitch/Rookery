@@ -2,7 +2,7 @@
 //   node tests/e2e/admin-i18n.mjs
 // Crawls every admin page and dialog in uz and ru and fails if any interface text was left untranslated.
 import { createRequire } from 'node:module';
-import { startServer, newDataDir, removeDir, cli } from '../lib/server.mjs';
+import { startServer, newDataDir, removeDir, client, adminSignIn } from '../lib/server.mjs';
 import { LESSONS } from '../../js/data/lessons.js';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -11,10 +11,8 @@ const results = [];
 const consoleErrors = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  -> ' + detail}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PW = 'Correct-Horse-9!';
 
 const dir = newDataDir();
-if (cli(dir, ['create-admin', '--username', 'boss', '--role', 'superadmin'], { password: PW }).status) throw new Error('cannot create admin');
 const srv = await startServer(dir, { ROOKERY_TRANSLATE_PROVIDER: 'mock', ROOKERY_ALLOW_MOCK: '1' });
 const BASE = srv.base;
 const browser = await chromium.launch();
@@ -27,8 +25,7 @@ if (!process.env.E2E_AUTH_PROMPT) { const _nc = browser.newContext.bind(browser)
   const reg = async (u) => { const r = await J(null, 'POST', '/api/register', { username: u, password: 'Rook-7788-x' }); return { cookie: r.headers.get('set-cookie').split(';')[0], csrf: (await r.json()).csrf }; };
   const z = await reg('Zoya'); await reg('Yusuf');
   await J(z, 'POST', '/api/reports', { username: 'Yusuf', reason: 'abuse', detail: 'rude in chat' });
-  const lr = await J(null, 'POST', '/api/admin/login', { username: 'boss', password: PW });
-  const ad = { cookie: lr.headers.get('set-cookie').split(';')[0], csrf: (await lr.json()).csrf };
+  const ad = client(BASE); if ((await ad.login()).status !== 200) throw new Error('admin sign-in'); // Google sign-in via the mock provider
   await J(ad, 'POST', '/api/admin/news', { title: 'Welcome to Rookery', summary: 'Hello', body: '<p>First article</p>', status: 'published' });
   await J(ad, 'POST', '/api/admin/tournaments', { name: 'Friday Arena', description: 'Fast fun', base: 180, inc: 0, startsAt: new Date(Date.now() + 86400000).toISOString(), durationMin: 60 });
 }
@@ -46,9 +43,8 @@ async function open(lang, viewport = { width: 1360, height: 900 }) {
   return { ctx, page };
 }
 async function login(page) {
-  await page.goto(BASE + '/admin/'); await page.waitForSelector('form');
-  await page.fill('#u', 'boss'); await page.fill('#p', PW); await page.click('button[type=submit]');
-  await page.waitForSelector('.shell', { timeout: 10000 });
+  await page.goto(BASE + '/admin/');
+  await adminSignIn(page, BASE);
 }
 const go = async (page, hash, sel = '#view > div > *') => { await page.goto(BASE + '/admin/#/' + hash); await page.waitForSelector(sel, { timeout: 8000 }); await sleep(450); };
 const missed = (page) => page.evaluate(() => [...window.__rookeryTrMiss]);
@@ -116,13 +112,13 @@ if (!FAST) {
   check('the chosen language survives a reload', /Панель управления/.test(await body(page)));
   await page.locator('select.lang-select').selectOption('uz'); await page.waitForSelector('.shell'); await sleep(500);
   check('switching to Uzbek', (await page.getAttribute('html', 'lang')) === 'uz' && /Boshqaruv paneli/.test(await body(page)) && /Darslar/.test(await body(page)));
-  await page.locator('button', { hasText: /Chiqish/ }).click(); await page.waitForSelector('#u');
+  await page.locator('button', { hasText: /Chiqish/ }).click(); await page.waitForSelector('.google-btn');
   check('the sign-in page is translated and has a language switcher', /Kirish/.test(await body(page)) && !!(await page.$('select.lang-select')));
   await ctx.close();
 }
 if (!FAST) {
   const c2 = await browser.newContext({ locale: 'uz-UZ' }); const p2 = await c2.newPage();
-  await p2.goto(BASE + '/admin/'); await p2.waitForSelector('form');
+  await p2.goto(BASE + '/admin/'); await p2.waitForSelector('.google-btn');
   check('an Uzbek browser gets the Uzbek sign-in page without choosing', (await p2.getAttribute('html', 'lang')) === 'uz' && /Kirish/.test(await body(p2)));
   await c2.close();
 }

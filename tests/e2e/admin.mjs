@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { startServer, newDataDir, removeDir, cli } from '../lib/server.mjs';
+import { startServer, newDataDir, removeDir, adminSignIn } from '../lib/server.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -12,10 +12,8 @@ const results = [];
 const consoleErrors = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  -> ' + detail}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PW = 'Correct-Horse-9!', PW_V = 'Viewer-Passw0rd#1';
 
 const dir = newDataDir();
-for (const [u, role, pw] of [['boss', 'superadmin', PW], ['vera', 'viewer', PW_V]]) { const r = cli(dir, ['create-admin', '--username', u, '--role', role], { password: pw }); if (r.status) throw new Error(r.stderr); }
 const srv = await startServer(dir);
 const BASE = srv.base;
 const assetDir = join(dir, 'assets'); mkdirSync(assetDir);
@@ -36,10 +34,9 @@ async function newCtx(opts = {}) {
   page.on('pageerror', (e) => consoleErrors.push('[pageerror] ' + e.message + ' (' + page.url() + ')'));
   return { ctx, page };
 }
-async function login(page, user = 'boss', pw = PW) {
-  await page.goto(BASE + '/admin/'); await page.waitForSelector('form');
-  await page.fill('#u', user); await page.fill('#p', pw); await page.click('button[type=submit]');
-  await page.waitForSelector('.shell', { timeout: 10000 });
+async function login(page, email) {
+  await page.goto(BASE + '/admin/');
+  await adminSignIn(page, BASE, email); // Google sign-in through the local mock provider
 }
 const toastText = async (page, re, timeout = 6000) => { try { await page.locator('.toast', { hasText: re }).first().waitFor({ timeout }); return true; } catch { return false; } };
 const learnerPage = async (ctx, level = 'beginner', extra = {}) => {
@@ -53,12 +50,15 @@ const learnerPage = async (ctx, level = 'beginner', extra = {}) => {
 // ============================================================ 1. sign-in, sign-out, unauthorised UI access
 {
   const { ctx, page } = await newCtx();
-  await page.goto(BASE + '/admin/#/lessons'); await page.waitForSelector('form');
-  check('visitor opening /admin/#/lessons sees the login page, not content', !!(await page.$('#u')) && !(await page.$('.shell')));
-  await page.fill('#u', 'boss'); await page.fill('#p', 'wrong-password-1!'); await page.click('button[type=submit]');
-  await page.waitForSelector('.notice.bad:not([hidden])');
-  check('wrong password shows a generic error', /Incorrect username or password/.test(await page.textContent('.notice.bad')));
-  await page.fill('#u', 'boss'); await page.fill('#p', PW); await page.click('button[type=submit]');
+  await page.goto(BASE + '/admin/#/lessons'); await page.waitForSelector('.google-btn');
+  check('visitor opening /admin/#/lessons sees the sign-in page, not content', !!(await page.$('.google-btn')) && !(await page.$('.shell')) && !(await page.$('#u')));
+  await adminSignIn(page, BASE, 'intruder@example.com');
+  check('a Google account other than ADMIN_EMAIL sees “Access denied”', /Access denied/.test(await page.textContent('.login-card')) && !(await page.$('.shell')));
+  check('…the result is removed from the address bar', !page.url().includes('auth='));
+  const denied = await page.evaluate(async () => (await fetch('/api/admin/lessons')).status);
+  check('…and the API answers 401', denied === 401, String(denied));
+  await page.goto(BASE + '/admin/#/lessons'); await page.waitForSelector('.google-btn');
+  await adminSignIn(page, BASE);
   await page.waitForSelector('.shell table.data');
   check('after login the originally requested page (lessons) opens', /Lessons/.test(await page.textContent('#page-title')));
   await page.goto(BASE + '/admin/#/dashboard'); await page.waitForSelector('.shell .stat');
@@ -69,27 +69,28 @@ const learnerPage = async (ctx, level = 'beginner', extra = {}) => {
   check('session token is not readable from page scripts', !(await page.evaluate(() => document.cookie.includes('rk_admin'))));
   await page.reload(); await page.waitForSelector('.shell');
   check('session survives a reload', !!(await page.$('.shell')));
-  await page.click('text=Sign out'); await page.waitForSelector('form');
-  check('sign out returns to the login page', !!(await page.$('#u')));
+  await page.click('text=Sign out'); await page.waitForSelector('.google-btn');
+  check('sign out returns to the sign-in page', !!(await page.$('.google-btn')));
   const after = await page.evaluate(async () => (await fetch('/api/admin/lessons')).status);
   check('API refuses the old session after sign out (401)', after === 401, String(after));
-  await page.goto(BASE + '/admin/#/settings'); await page.waitForSelector('form');
-  check('deep link while signed out shows login', !!(await page.$('#u')));
+  await page.goto(BASE + '/admin/#/settings'); await page.waitForSelector('.google-btn');
+  check('deep link while signed out shows the sign-in page', !!(await page.$('.google-btn')) && !(await page.$('.shell')));
   await ctx.close();
 }
 
-// ============================================================ 2. viewer role: read-only UI and API
+// ============================================================ 2. account page: sessions and "sign out everywhere"
 {
   const { ctx, page } = await newCtx();
-  await login(page, 'vera', PW_V);
-  const nav = await page.$$eval('.nav a', (as) => as.map((a) => a.textContent.trim()));
-  check('viewer does not see Administrators / Audit log in the menu', !nav.includes('Administrators') && !nav.includes('Audit log'), nav.join(','));
-  await page.goto(BASE + '/admin/#/lessons'); await page.waitForSelector('table.data');
-  check('viewer sees no “New lesson” / delete actions', !(await page.$('text=New lesson')) && !(await page.$('button:has-text("Delete")')));
-  await page.goto(BASE + '/admin/#/admins'); await page.waitForSelector('.empty');
-  check('typing the Administrators URL as viewer shows “no access”', /do not have access/.test(await page.textContent('.empty')));
-  const status = await page.evaluate(async () => (await fetch('/api/admin/admins')).status);
-  check('…and the API itself answers 403', status === 403, String(status));
+  await login(page);
+  await page.goto(BASE + '/admin/#/account'); await page.waitForSelector('table.data');
+  check('My account shows the Google account and the active sessions', /Signed in with Google/.test(await page.textContent('.page-head')) && /this device/.test(await page.textContent('table.data')));
+  await page.goto(BASE + '/admin/#/admins'); await page.waitForSelector('table.data');
+  check('Admin access explains ADMIN_EMAIL and offers no way to add administrators', /ADMIN_EMAIL/.test(await page.textContent('#view')) && !(await page.$('text=Add administrator')));
+  await page.goto(BASE + '/admin/#/account'); await page.waitForSelector('table.data');
+  await page.click('text=Sign out everywhere'); await page.click('.modal button.danger');
+  await page.waitForSelector('.google-btn');
+  const st = await page.evaluate(async () => (await fetch('/api/admin/lessons')).status);
+  check('“Sign out everywhere” ends the session', st === 401, String(st));
   await ctx.close();
 }
 

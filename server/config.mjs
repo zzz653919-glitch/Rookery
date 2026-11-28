@@ -17,6 +17,7 @@ export const config = {
   loginWindowMinutes: 15,
   loginMaxPerIp: +(env.ROOKERY_LOGIN_MAX_PER_IP || 10),
   loginMaxPerUser: +(env.ROOKERY_LOGIN_MAX_PER_USER || 5),
+  oauthStartMax: +(env.ROOKERY_OAUTH_START_MAX || 20),       // Google sign-in starts per network address and 10 minutes
   // Only trust X-Forwarded-* when the server runs behind a reverse proxy you control.
   trustProxy: env.ROOKERY_TRUST_PROXY === '1',
   // Force the Secure cookie flag (automatic behind HTTPS proxies; set to 1 in production).
@@ -34,6 +35,26 @@ config.fideApiUrl = (env.ROOKERY_FIDE_API_URL || 'https://lichess.org/api/fide/p
 config.wikiUrl = env.ROOKERY_WIKI_URL || ''; // e.g. http://127.0.0.1:9 in tests; empty = https://<lang>.wikipedia.org
 config.worldAllowLocal = env.ROOKERY_WORLD_ALLOW_LOCAL === '1';
 config.worldEnabled = env.ROOKERY_WORLD_OFFLINE !== '1';
+// ---- Administrator sign-in (Google OpenID Connect) ----
+// ADMIN_EMAIL is the ONE e-mail address allowed into /admin. Unset or invalid = nobody can sign in (fails closed).
+export const normalizeEmail = (v) => {
+  const s = String(v ?? '').trim().toLowerCase();
+  return s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : '';
+};
+config.adminEmail = normalizeEmail(env.ADMIN_EMAIL);
+config.adminEmailInvalid = !!(env.ADMIN_EMAIL && !config.adminEmail);
+// Google endpoints are fixed. Tests may point them at a local mock, but only together with ROOKERY_ALLOW_MOCK_OAUTH=1.
+const mock = env.ROOKERY_ALLOW_MOCK_OAUTH === '1';
+config.google = {
+  clientId: env.GOOGLE_CLIENT_ID || '',
+  clientSecret: env.GOOGLE_CLIENT_SECRET || '',
+  redirectUri: env.GOOGLE_REDIRECT_URI || '',   // e.g. https://example.com/api/admin/oauth/google/callback (recommended in production)
+  authUrl: (mock && env.ROOKERY_GOOGLE_AUTH_URL) || 'https://accounts.google.com/o/oauth2/v2/auth',
+  tokenUrl: (mock && env.ROOKERY_GOOGLE_TOKEN_URL) || 'https://oauth2.googleapis.com/token',
+  jwksUrl: (mock && env.ROOKERY_GOOGLE_JWKS_URL) || 'https://www.googleapis.com/oauth2/v3/certs',
+  issuers: (mock && env.ROOKERY_GOOGLE_ISSUER) ? [env.ROOKERY_GOOGLE_ISSUER] : ['https://accounts.google.com', 'accounts.google.com'],
+};
+config.adminAuthReady = () => !!(config.adminEmail && config.google.clientId && config.google.clientSecret);
 config.dbFile = join(config.dataDir, 'rookery.db');
 config.uploadDir = join(config.dataDir, 'uploads');
 config.backupDir = join(config.dataDir, 'backups');
