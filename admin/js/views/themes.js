@@ -78,7 +78,7 @@ export async function mount(host, ctx) {
   function setCard(s) {
     const isDef = data.defaults.pieceSet === s.id;
     const thumb = s.kind === 'assets'
-      ? h('div', { class: 'row', style: { gap: '4px' } }, ...['wN', 'bN'].map((c) => (s.assets?.[c] ? h('img', { src: s.assets[c], alt: '', width: 40, height: 40, style: { objectFit: 'contain' } }) : h('span', { class: 'faint small' }, 'no image'))))
+      ? h('div', { class: 'row', style: { gap: '4px' } }, ...['wN', 'bN'].map((c) => (s.assets?.[c] ? h('img', { src: s.assets[c], alt: '', width: 40, height: 40, loading: 'lazy', decoding: 'async', style: { objectFit: 'contain' } }) : h('span', { class: 'faint small' }, 'no image'))))
       : h('div', { class: 'row', style: { gap: '4px' } }, ...['w', 'b'].map((side) => h('span', { class: 'swatch-pair' }, ...['p1', 'p2', 'p3'].map((k) => h('i', { style: { background: s.colors[side][k] } })))));
     return h('div', { class: 'theme-card' + (isDef ? ' default' : '') },
       h('div', { class: 'row spread' }, h('strong', null, s.name), h('div', { class: 'row', style: { gap: '6px' } }, isDef ? badge('Default', 'info') : null, s.builtin ? badge('Built-in') : badge(s.kind === 'assets' ? 'Images' : 'Colours'), !s.enabled ? badge('Disabled', 'warn') : null)),

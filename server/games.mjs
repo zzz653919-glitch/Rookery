@@ -136,7 +136,7 @@ export async function viewOf(row) {
   };
 }
 function pgnOf(row, g, names = {}) {
-  return g.pgn({ Event: row.kind === 'rated' ? 'Rated game' : 'Casual game', Site: 'Rookery', Date: (row.created_at || '').slice(0, 10).replace(/-/g, '.'), White: names.w || 'White', Black: names.b || 'Black', Result: row.result && row.result !== '*' ? row.result : '*', TimeControl: `${row.base_ms / 1000}+${row.inc_ms / 1000}` });
+  return g.pgn({ Event: row.kind === 'rated' ? 'Rated game' : 'Casual game', Site: 'Mateo', Date: (row.created_at || '').slice(0, 10).replace(/-/g, '.'), White: names.w || 'White', Black: names.b || 'Black', Result: row.result && row.result !== '*' ? row.result : '*', TimeControl: `${row.base_ms / 1000}+${row.inc_ms / 1000}` });
 }
 export async function getView(id) {
   const row = await settle(id);

@@ -1,4 +1,4 @@
-// Web Worker that runs the Rookery search engine off the main thread.
+// Web Worker that runs the Mateo search engine off the main thread.
 import { Engine } from './chess/engine.js';
 
 const engine = new Engine(18);

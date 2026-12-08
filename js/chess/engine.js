@@ -1,4 +1,4 @@
-// Rookery computer opponent: a real alpha-beta search engine (original code).
+// Mateo computer opponent: a real alpha-beta search engine (original code).
 // Iterative deepening, transposition table, null-move pruning, late-move
 // reductions, killer/history ordering, quiescence search, tapered evaluation.
 // It runs entirely in the browser (in a Web Worker) and needs no network.

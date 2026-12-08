@@ -112,7 +112,7 @@ export async function hydrateFide(root) {
   const apply = () => {
     for (const c of root.querySelectorAll('[data-fide]')) {
       const d = fideCache.get(c.dataset.fide); if (!d || c.dataset.done) continue; c.dataset.done = '1';
-      if (d.photo) { const av = c.querySelector('.wav'); av.classList.add('ph'); if (d.credit) av.title = `${t('Photo')}: ${d.credit}`; av.insertAdjacentHTML('beforeend', `<img src="${esc(d.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`); }
+      if (d.photo) { const av = c.querySelector('.wav'); av.classList.add('ph'); if (d.credit) av.title = `${t('Photo')}: ${d.credit}`; av.insertAdjacentHTML('beforeend', `<img src="${esc(d.photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`); }
       const fl = c.querySelector('.wfl'); if (fl && !fl.textContent.trim() && d.federation) fl.innerHTML = flagOf(d.federation);
       const ti = c.querySelector('.wtl'); if (!ti && d.title) c.querySelector('.wpn')?.insertAdjacentHTML('afterbegin', `<i class="wtl">${esc(d.title)}</i>`);
       if (d.standard && String(d.standard) !== c.dataset.elo) c.querySelector('.wpm')?.insertAdjacentHTML('beforeend', `<span class="wfr" title="${esc(t('FIDE rating'))}">FIDE ${d.standard}</span>`);

@@ -1,4 +1,4 @@
-// Original vector chess pieces for Rookery (drawn for this project).
+// Original vector chess pieces for Mateo (drawn for this project).
 // A consistent Staunton-inspired set with a lit, 3D look: every part is filled with a
 // cylindrical gradient, a soft specular sheen and a thin edge. Colours come from CSS
 // variables so piece themes are pure CSS and need no extra files:

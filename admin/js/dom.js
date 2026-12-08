@@ -1,6 +1,7 @@
 // Tiny DOM builder. Text is always inserted with textContent / text nodes, never as HTML, so data from the
 // server (titles, ids, messages) can never inject markup into the admin panel.
 import { tr } from './i18n.js';
+import { ICON_PATHS, LOGO } from '../../js/ui/icons.js'; // the player site's icon set and logo: one visual language
 
 const TEXT_ATTRS = new Set(['placeholder', 'title', 'aria-label', 'alt', 'aria-description']);
 export function h(tag, props, ...kids) {
@@ -31,6 +32,7 @@ export { tr };
 export const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
 export const $ = (sel, root = document) => root.querySelector(sel);
 
+// Admin-only icons; every name the site also draws comes from the site's set (ICON_PATHS) so both look the same.
 const PATHS = {
   dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
@@ -65,8 +67,15 @@ const PATHS = {
 export function icon(name, size = 18) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', size); svg.setAttribute('height', size);
-  svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.9');
   svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = PATHS[name] || ''; // constant strings from this file only
+  svg.setAttribute('class', 'icon');
+  svg.innerHTML = ICON_PATHS[name] || PATHS[name] || ''; // constant strings from the two icon files only
   return svg;
+}
+// The Mateo mark, exactly as on the player site.
+export function logoMark() {
+  const t = document.createElement('template');
+  t.innerHTML = LOGO; // constant markup from js/ui/icons.js
+  return t.content.firstElementChild;
 }

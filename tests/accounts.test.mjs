@@ -17,7 +17,7 @@ function player() {
 
 test('registration validates names and passwords, rejects duplicates and sets a hardened cookie', async () => {
   const a = player();
-  for (const bad of ['ab', 'has space', 'x'.repeat(21), 'admin', 'Rookery', 'semi;colon']) assert.equal((await a.post('/api/register', { username: bad, password: 'Passw0rd!x' })).status, 400, bad);
+  for (const bad of ['ab', 'has space', 'x'.repeat(21), 'admin', 'Mateo', 'semi;colon']) assert.equal((await a.post('/api/register', { username: bad, password: 'Passw0rd!x' })).status, 400, bad);
   for (const pw of ['short1', 'allletters', '12345678', 'password']) assert.equal((await a.post('/api/register', { username: 'anna', password: pw })).status, 400, pw);
   assert.equal((await a.post('/api/register', { username: 'anna', password: 'anna12345' })).status, 400, 'password must not contain the username');
   const ok = await a.register('Anna', 'Knight-2024');

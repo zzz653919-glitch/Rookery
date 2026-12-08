@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Rookery platform layer — the chess-platform look on top of styles.css.
+   Mateo platform layer — the chess-platform look on top of styles.css.
    Shell, accounts, online game, lists, profile, tournaments, learning center.
    =========================================================================== */
 
@@ -140,7 +140,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .ph-main { flex: 1; min-width: 220px; }
 .ph-main h1 { margin: 0 0 4px; font-size: 1.9rem; }
 .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.rating-card { display: grid; gap: 6px; padding: 16px; }
+.rating-card { display: grid; gap: 6px; padding: 16px; min-width: 0; }
+.rating-card .row.spread { flex-wrap: wrap; gap: 4px 8px; }
+/* play the computer: options beside the start panel; stacked below 1180px (see responsive) */
+.setup-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: start; }
+/* grid and stack children may shrink below their content's width, so long words wrap instead of widening the page */
+.grid > *, .stack > * { min-width: 0; }
 .big-rating { font-size: 2rem; letter-spacing: -.02em; line-height: 1; }
 .big-rating sup { font-size: .9rem; color: var(--muted); }
 
@@ -176,6 +181,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .analysis-layout { grid-template-columns: 30px minmax(0, 1fr); } .analysis-layout .side-panel { grid-column: 1 / -1; }
   .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-grid .daily { grid-column: span 2; }
+  .setup-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
   .online-layout { grid-template-columns: 1fr; }
@@ -195,7 +201,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .bottomnav span { font-size: .62rem; }
   .tc-grid { grid-template-columns: repeat(3, 1fr); }
   .mode-card .mode-ic { width: 46px; height: 46px; }
-  .cols-5 { grid-template-columns: 1fr 1fr; }
+  .cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 360px) {
+  .rating-card { padding: 12px; } .big-rating { font-size: 1.7rem; }
+}
+/* game controls next to the board stay two per row on phones (less scrolling); long labels wrap instead of overflowing */
+.side-panel .card > .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 520px) {
+  .side-panel .card > .grid.cols-2 .btn { white-space: normal; line-height: 1.15; padding-inline: 10px; text-align: center; }
 }
 .admin-link { text-decoration: none; justify-content: center; margin-bottom: 8px; }
 .topbar .admin-link { margin-right: 6px; }

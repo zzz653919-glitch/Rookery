@@ -1,4 +1,4 @@
-// Zero-dependency static server for Rookery.
+// Zero-dependency static server for Mateo.
 //   node scripts/serve.mjs [--port 5173] [--host 127.0.0.1]
 // Needed because browsers refuse ES modules, web workers and service workers on file:// URLs.
 import { createServer } from 'node:http';
@@ -58,5 +58,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`\n  Rookery is running at  http://${host === '0.0.0.0' ? 'localhost' : host}:${port}/\n  (press Ctrl+C to stop)\n`);
+  console.log(`\n  Mateo is running at  http://${host === '0.0.0.0' ? 'localhost' : host}:${port}/\n  (press Ctrl+C to stop)\n`);
 });

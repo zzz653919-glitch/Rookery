@@ -625,5 +625,5 @@ test('typing /admin (any common form) opens the admin panel; no redirect loop', 
     assert.equal(r.status, 302, p); assert.equal(r.headers.get('location'), '/admin/', p);
   }
   const page = await anon.call('GET', '/admin/');
-  assert.equal(page.status, 200); assert.match(page.text, /Rookery Admin/);
+  assert.equal(page.status, 200); assert.match(page.text, /Mateo Admin/);
 });

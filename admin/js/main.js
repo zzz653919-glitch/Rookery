@@ -1,6 +1,6 @@
 // Admin shell: sign-in, sidebar layout, hash router. Authorisation is enforced by the server on every API call;
 // hiding menu entries here is only a convenience.
-import { h, clear, icon, $, tr } from './dom.js';
+import { h, clear, icon, logoMark, $, tr } from './dom.js';
 import { initAdminLanguage, languageSwitcher } from './i18n.js';
 import { get, post, session, can, onUnauthorized } from './api.js';
 import { toast, confirmDialog, loadingState, errorState } from './ui.js';
@@ -40,6 +40,14 @@ const VIEWS = {
 const TITLES = { 'world-events': 'World tournaments', 'world-games': 'Games', 'world-broadcasts': 'Broadcasts', 'world-players': 'Grandmasters', 'world-sources': 'News sources', dashboard: 'Dashboard', lessons: 'Lessons', puzzles: 'Puzzles', themes: 'Themes', translations: 'Translations', news: 'News', tournaments: 'Tournaments', players: 'Players', reports: 'Reports', settings: 'Chess settings', users: 'Statistics', audit: 'Audit log', admins: 'Admin access', account: 'My account' };
 
 let cleanup = null, guard = null, token = 0, prevHash = '', shell = null;
+// phones/small tablets: the sidebar is a drawer (Escape, the scrim, a link or growing past 900px closes it)
+function setDrawer(open) {
+  if (!shell) return;
+  shell.classList.toggle('drawer', open);
+  shell.querySelector('.burger')?.setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shell?.classList.contains('drawer')) { setDrawer(false); shell.querySelector('.burger')?.focus(); } });
+matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) setDrawer(false); });
 
 export const navigate = (path) => { location.hash = path; };
 export const setGuard = (fn) => { guard = fn; };
@@ -84,8 +92,7 @@ function renderLogin(info = {}, reason = null) {
   const signIn = notConfigured ? null : h('a', { class: 'btn primary google-btn', href: '/api/admin/oauth/google/start', style: { width: '100%', justifyContent: 'center' }, onclick: (e) => { try { if (location.hash && location.hash !== '#/login') sessionStorage.setItem('rookery-admin:return', location.hash); } catch { /* ignore */ } e.currentTarget.classList.add('busy'); e.currentTarget.lastChild.textContent = tr('Redirecting to Google…'); } },
     h('span', { class: 'g-mark' }, googleMark()), h('span', null, 'Sign in with Google'));
   root.appendChild(h('div', { class: 'login-wrap' }, h('div', { class: 'login-card stack' },
-    h('div', { class: 'brand' }, h('div', { class: 'logo' }, icon('chess', 20)), h('div', null, 'Rookery', h('small', null, 'Admin panel'))),
-    h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, languageSwitcher(h)),
+    h('div', { class: 'row spread' }, h('div', { class: 'brand' }, logoMark(), h('div', null, h('div', { class: 'brand-name' }, 'Mateo'), h('div', { class: 'brand-sub' }, 'Admin panel'))), languageSwitcher(h)),
     h('div', null, h('h1', null, reason === 'denied' ? 'Access denied' : 'Sign in'), h('p', { class: 'muted' }, 'Administrators only. Players use the main site.')),
     msg ? h('div', { class: `notice ${msg[0]}`, role: 'alert' }, h('strong', null, tr(msg[1]) + '. '), msg[2]) : null,
     notConfigured ? h('div', { class: 'notice warn' }, h('strong', null, tr('Sign-in is not configured') + '. '), 'Set ADMIN_EMAIL, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server, then restart it. See ADMIN.md.') : null,
@@ -101,25 +108,27 @@ function enterApp() {
   shell = h('div', { class: 'shell' + (collapsed ? ' collapsed' : '') });
   const nav = h('nav', { class: 'nav', 'aria-label': 'Admin' }, NAV.map((n) => n.sec ? h('div', { class: 'sec' }, n.sec) : (can(n.perm) ? h('a', { href: `#/${n.id}`, dataset: { nav: n.id } }, icon(n.icon), h('span', { class: 't' }, n.label)) : null)));
   const side = h('aside', { class: 'side' },
-    h('div', { class: 'brand' }, h('div', { class: 'logo' }, icon('chess', 20)), h('div', { class: 'bt' }, 'Rookery', h('small', null, 'Admin'))), nav,
+    h('a', { class: 'brand', href: '#/dashboard', 'aria-label': 'Dashboard' }, logoMark(), h('div', { class: 'bt' }, h('div', { class: 'brand-name' }, 'Mateo'), h('div', { class: 'brand-sub' }, 'Admin panel'))), nav,
     h('div', { class: 'side-foot' },
       h('a', { class: 'btn ghost sm', href: '../', target: '_blank', rel: 'noopener', style: { justifyContent: 'flex-start' } }, icon('play', 16), h('span', { class: 't' }, 'Open player site')),
+      h('div', { class: 'side-lang' }, languageSwitcher(h)),
       h('button', { class: 'btn ghost sm collapse-btn', type: 'button', style: { justifyContent: 'flex-start' }, onclick: () => { shell.classList.toggle('collapsed'); try { localStorage.setItem('rookery-admin:collapsed', shell.classList.contains('collapsed') ? '1' : '0'); } catch { /* ignore */ } } }, icon('collapse', 16), h('span', { class: 't' }, 'Collapse menu'))));
   const title = h('h1', { id: 'page-title' }, '');
   const themeBtn = h('button', { class: 'btn ghost icon', type: 'button', 'aria-label': 'Toggle light / dark theme', onclick: toggleTheme }, icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon'));
   function toggleTheme() {
     const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = t; try { localStorage.setItem('rookery-admin:theme', t); } catch { /* ignore */ }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#08130e' : '#f4efe2');
     themeBtn.replaceChildren(icon(t === 'dark' ? 'sun' : 'moon'));
     window.dispatchEvent(new CustomEvent('admin-theme'));
   }
   const top = h('header', { class: 'top' },
-    h('button', { class: 'btn ghost icon burger', type: 'button', 'aria-label': 'Open menu', onclick: () => shell.classList.toggle('drawer') }, icon('menu')),
+    h('button', { class: 'btn ghost icon burger', type: 'button', 'aria-label': 'Open menu', 'aria-expanded': 'false', onclick: () => setDrawer(!shell.classList.contains('drawer')) }, icon('menu')),
     title, h('div', { class: 'grow' }), languageSwitcher(h), themeBtn,
-    h('a', { class: 'btn sm', href: '#/account', title: 'My account' }, icon('users', 16), h('span', { class: 'acct-name' }, session.admin.email || session.admin.username), h('span', { class: 'badge info' }, session.admin.role)),
-    h('button', { class: 'btn sm', type: 'button', onclick: logout }, icon('logout', 16), 'Sign out'));
+    h('a', { class: 'btn sm acct-btn', href: '#/account', title: 'My account' }, icon('users', 16), h('span', { class: 'acct-name' }, session.admin.email || session.admin.username), h('span', { class: 'badge info' }, session.admin.role)),
+    h('button', { class: 'btn sm logout-btn', type: 'button', onclick: logout }, icon('logout', 16), h('span', { class: 't' }, 'Sign out')));
   const view = h('main', { class: 'page', id: 'view', tabindex: '-1' });
-  shell.append(side, h('div', { class: 'scrim', onclick: () => shell.classList.remove('drawer') }), h('div', { class: 'main' }, top, view));
+  shell.append(side, h('div', { class: 'scrim', onclick: () => setDrawer(false) }), h('div', { class: 'main' }, top, view));
   root.appendChild(shell);
   route(true);
 }
@@ -151,12 +160,12 @@ async function route(first = false) {
   const my = ++token;
   cleanup?.(); cleanup = null;
   const view = $('#view'); if (!view) return;
-  shell.classList.remove('drawer');
+  setDrawer(false);
   view.replaceChildren(h('div', { class: 'card' }, loadingState(5)));
   const nav = NAV.find((n) => n.id === name);
   if (!VIEWS[name] || (nav && !can(nav.perm))) { view.replaceChildren(errorState({ message: VIEWS[name] ? 'You do not have access to this section.' : 'That page does not exist.' }, () => navigate('/dashboard'))); $('#page-title').textContent = tr('Not available'); return; }
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === name));
-  $('#page-title').textContent = tr(TITLES[name]); document.title = `${tr(TITLES[name])} · Rookery Admin`;
+  $('#page-title').textContent = tr(TITLES[name]); document.title = `${tr(TITLES[name])} · Mateo Admin`;
   try {
     const mod = await VIEWS[name]();
     if (my !== token) return;

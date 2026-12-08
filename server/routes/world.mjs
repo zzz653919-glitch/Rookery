@@ -18,7 +18,7 @@ const articleOut = (n) => ({ id: n.id, title: n.title, summary: n.summary, image
 async function allArticles(l, { category, q } = {}) {
   const rows = await getDb().prepare("SELECT id, title, summary, image, source_name, source_url, author, category, published_at, origin, lang FROM news WHERE status = 'published' ORDER BY published_at DESC LIMIT 200").all();
   const own = rows.map(articleOut);
-  const built = builtinList(l).map((b) => articleOut({ ...b, category: 'rookery', source_name: 'Rookery', origin: 'builtin' }));
+  const built = builtinList(l).map((b) => articleOut({ ...b, category: 'rookery', source_name: 'Mateo', origin: 'builtin' }));
   let list = [...own, ...built].sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
   if (category) list = list.filter((a) => a.category === category);
   if (q) { const s = q.toLowerCase(); list = list.filter((a) => `${a.title} ${a.summary}`.toLowerCase().includes(s)); }
@@ -48,7 +48,7 @@ export function register(router) {
   G('/api/world/news/:id', async (ctx) => {
     const l = lang(ctx); const id = ctx.params.id;
     const built = builtinGet(id, l);
-    if (built) return { ...articleOut({ ...built, category: 'rookery', source_name: 'Rookery', origin: 'builtin' }), body: built.body };
+    if (built) return { ...articleOut({ ...built, category: 'rookery', source_name: 'Mateo', origin: 'builtin' }), body: built.body };
     const n = await getDb().prepare("SELECT * FROM news WHERE id = ? AND status = 'published'").get(+id || 0);
     if (!n) throw new HttpError(404, 'Article not found.');
     return { ...articleOut(n), body: n.body || '' };

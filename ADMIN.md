@@ -1,4 +1,4 @@
-# Rookery admin panel
+# Mateo admin panel
 
 A secure back-office for the chess website: manage lessons, puzzles, board themes and piece sets, chess settings, and see
 real platform statistics. It lives at **`/admin/`** and talks to a small Node.js + SQLite backend (`server/`) that is
@@ -18,13 +18,13 @@ environment variable. There are no admin passwords, no default account, and the 
 **1. Create a Google OAuth client** (once, free):
 
 1. <https://console.cloud.google.com/> → create or pick a project.
-2. *APIs & Services → OAuth consent screen*: user type **External**, app name "Rookery Admin", your support e-mail.
+2. *APIs & Services → OAuth consent screen*: user type **External**, app name "Mateo Admin", your support e-mail.
    Scopes: only the defaults (`openid`, `email`). While the app is in *Testing*, add your admin address under *Test users*
    (or press *Publish app*; only the `email` scope is used, so no Google review is needed).
 3. *APIs & Services → Credentials → Create credentials → OAuth client ID* → **Web application**.
    *Authorized redirect URIs* — add every address you open the admin panel at:
    * `http://localhost:5173/api/admin/oauth/google/callback` (local development)
-   * `https://<your-domain>/api/admin/oauth/google/callback` (production, e.g. `https://rookery.vercel.app/...`)
+   * `https://<your-domain>/api/admin/oauth/google/callback` (production, e.g. `https://www.mateo.uz/...`)
 4. Copy the **Client ID** and **Client secret**.
 
 **2. Configure the server** — copy `.env.example` to `.env` (git-ignored; `npm start` loads it) or set the variables on your host:
@@ -205,13 +205,13 @@ By default the data lives in `data/rookery.db` (SQLite, nothing to install). To 
 
 ```bash
 # one-off, with the Turso CLI (https://docs.turso.tech/cli)
-turso db create rookery
-turso db show rookery --url          # libsql://rookery-<you>.turso.io
-turso db tokens create rookery       # the auth token
+turso db create mateo
+turso db show mateo --url            # libsql://mateo-<you>.turso.io
+turso db tokens create mateo         # the auth token
 
-# on the machine / host that runs Rookery
+# on the machine / host that runs Mateo
 npm install                          # installs the optional @libsql/client driver
-export TURSO_DATABASE_URL="libsql://rookery-<you>.turso.io"
+export TURSO_DATABASE_URL="libsql://mateo-<you>.turso.io"
 export TURSO_AUTH_TOKEN="..."
 npm run db:migrate                   # creates the tables in Turso
 npm start                            # prints "Database: Turso / libSQL"
@@ -233,7 +233,7 @@ The site can run entirely on Vercel: the static files are served by Vercel and `
 1. Create the Turso database (section 6c) and, **once, from your own computer**, prepare it (creates the tables, imports the bundled lessons):
 
    ```bash
-   set TURSO_DATABASE_URL=libsql://rookery-....turso.io
+   set TURSO_DATABASE_URL=libsql://mateo-....turso.io
    set TURSO_AUTH_TOKEN=...
    npm run db:migrate
    ```

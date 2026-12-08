@@ -7,7 +7,7 @@ import { net, get } from '../net.js';
 const CATS = [['blitz', 'Blitz'], ['rapid', 'Rapid'], ['bullet', 'Bullet'], ['classical', 'Classical'], ['puzzle', 'Puzzles']];
 
 export async function mount(root) {
-  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Leaderboards need the Rookery server'), body: t('Ratings are kept on the server. Run Rookery with its server to see them.') }); return; }
+  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Leaderboards need the Mateo server'), body: t('Ratings are kept on the server. Run Mateo with its server to see them.') }); return; }
   let cat = 'blitz';
   async function draw() {
     root.innerHTML = `<div class="page-head"><div><div class="eyebrow">${t('Leaderboards')}</div><h1>${t('Top players')}</h1><p>${t('The 50 highest ratings. Play at least 3 rated games to be listed.')}</p></div></div>

@@ -7,7 +7,7 @@ import { onNotify } from '../realtime.js';
 import { ensureSignedIn } from '../auth-ui.js';
 
 export async function mount(root, { navigate }) {
-  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Friends need the Rookery server'), body: t('Accounts and friends live on the server.') }); return; }
+  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Friends need the Mateo server'), body: t('Accounts and friends live on the server.') }); return; }
   let disposed = false;
   async function draw() {
     if (!net.user) {

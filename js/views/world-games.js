@@ -15,7 +15,7 @@ async function results(root, { navigate }) {
   let tab = qs.get('tab') === 'tournaments' ? 'tournaments' : 'games';
   let f = { player: qs.get('player') || '', event: qs.get('event') || '', country: qs.get('country') || '', year: qs.get('year') || '', tc: qs.get('tc') || '', result: '' }, page = 1, rows = [], total = 0, disposed = false, facets = { years: [], federations: [], counts: { events: 0, games: 0 } };
   try { facets = await wget('facets'); } catch { /* the filters still work with free text */ }
-  root.innerHTML = `${subnav('results')}<div class="page-head"><div><div class="eyebrow">${t('Chess World')}</div><h1>${t('Results and game archive')}</h1><p>${t('Completed tournaments and every game stored in Rookery: search by player, country, tournament, year and time control, then replay the game move by move.')}</p></div>
+  root.innerHTML = `${subnav('results')}<div class="page-head"><div><div class="eyebrow">${t('Chess World')}</div><h1>${t('Results and game archive')}</h1><p>${t('Completed tournaments and every game stored in Mateo: search by player, country, tournament, year and time control, then replay the game move by move.')}</p></div>
       <div class="wcount"><b>${facets.counts.games}</b><small>${t('games stored')}</small></div></div>
     <div class="segmented" id="r-tab"><button type="button" data-v="games" aria-pressed="${tab === 'games'}">${t('Games')}</button><button type="button" data-v="tournaments" aria-pressed="${tab === 'tournaments'}">${t('Completed tournaments')}</button></div>
     <div id="r-body"></div>`;
@@ -87,7 +87,7 @@ async function replay(root, { params, navigate }) {
     root.querySelector('#w-copy')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(data.pgn); toast(t('PGN copied to clipboard'), 'good'); } catch { toast(t('Copy failed'), 'bad'); } });
     root.querySelector('#w-analyze')?.addEventListener('click', () => { try { sessionStorage.setItem('rookery:analysis-pgn', data.pgn); } catch { /* ignore */ } navigate('/analysis'); });
     root.querySelector('#w-moves .on')?.scrollIntoView({ block: 'nearest' });
-    document.title = `${nameOf(g.white)} – ${nameOf(g.black)} · Rookery`; hydrateFide(root);
+    document.title = `${nameOf(g.white)} – ${nameOf(g.black)} · Mateo`; hydrateFide(root);
   }
   function stopPlay() { clearInterval(timer); timer = null; }
   function act(a) {

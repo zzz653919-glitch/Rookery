@@ -12,7 +12,7 @@ export async function mount(host) {
   let timer = null;
   const top = h('div'), tableHost = h('div');
   host.append(h('div', { class: 'page-head' }, h('div', null, h('h2', null, 'Translations'),
-    h('p', null, 'Lessons, puzzles and names you write are shown to players in their own language. Texts that come with Rookery are already translated; new ones are translated automatically when you save, and you can correct any of them by hand.'))), top, tableHost);
+    h('p', null, 'Lessons, puzzles and names you write are shown to players in their own language. Texts that come with Mateo are already translated; new ones are translated automatically when you save, and you can correct any of them by hand.'))), top, tableHost);
 
   async function refresh() {
     let d;

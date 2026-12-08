@@ -148,7 +148,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .wcard, .wcard .wimg img, .wlive { transition: none; } .pulse, .wchip .dot { animation: none; } }
 
-/* the Chess World strip on the Rookery home page */
+/* the Chess World strip on the Mateo home page */
 .fx-world { margin-top: 18px; padding: 20px 22px; background: linear-gradient(150deg, rgba(31, 107, 74, .3), rgba(201, 165, 74, .1)); }
 .fx-world-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; margin-top: 10px; }
 .fx-wlive, .fx-wnews { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid rgba(201, 165, 74, .14); color: var(--text); } .fx-wlive { grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; } .fx-wlive small { grid-column: 2; }

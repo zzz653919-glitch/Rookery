@@ -1,11 +1,11 @@
-// Chess news: articles from official sources (with the original source and date), Rookery's own articles and anything written in the admin panel.
+// Chess news: articles from official sources (with the original source and date), Mateo's own articles and anything written in the admin panel.
 import { esc, emptyState, loader, icon } from '../ui/dom.js';
 import { t } from '../i18n/core.js';
 import { net } from '../net.js';
 import { subnav, bindSubnav, wget, fmtDate, imgTag, sourceLine, errorBox } from '../ui/world.js';
 
 export async function mount(root, { params, navigate }) {
-  if (!net.available) { root.innerHTML = emptyState({ emoji: '📰', title: t('News needs the Rookery server'), body: t('Articles are published from the admin panel of the server.') }); return; }
+  if (!net.available) { root.innerHTML = emptyState({ emoji: '📰', title: t('News needs the Mateo server'), body: t('Articles are published from the admin panel of the server.') }); return; }
   let disposed = false;
   if (params.id) return article(root, params.id, navigate);
   let cats = [], cat = '', q = '', page = 1, items = [], total = 0;
@@ -44,5 +44,5 @@ async function article(root, id, navigate) {
     ${a.image ? `<figure class="wfig" data-img>${imgTag(a.image, a.title)}<figcaption class="muted small">${t('Image')}: ${esc(a.source || '')}</figcaption></figure>` : ''}
     ${feed ? `<div class="prose"><p>${esc(a.summary || '')}</p></div><div class="card notice-card"><p>${t('This is a summary. The full article is published by the original source.')}</p><a class="btn primary" href="${esc(a.sourceUrl || '#')}" target="_blank" rel="noopener noreferrer">${t('Read the full article at {source}', { source: esc(a.source || '') })} ${icon('arrow', 16)}</a></div>`
       : `<div class="prose">${a.body}</div>${a.sourceUrl ? `<p class="muted"><a href="${esc(a.sourceUrl)}" target="_blank" rel="noopener noreferrer">${t('Original source')}: ${esc(a.source || a.sourceUrl)}</a></p>` : ''}`}</article>`;
-  bindSubnav(root, navigate); document.title = `${a.title} · Rookery`;
+  bindSubnav(root, navigate); document.title = `${a.title} · Mateo`;
 }

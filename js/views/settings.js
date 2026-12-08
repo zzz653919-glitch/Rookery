@@ -99,7 +99,7 @@ export function mount(root, { navigate }) {
       const data = {};
       for (const k of Object.keys(DEFAULTS)) data[k] = store.get(k);
       const blob = new Blob([JSON.stringify({ app: 'rookery', version: 1, exported: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rookery-backup.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mateo-backup.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       toast(t('Backup downloaded'), 'good');
     };
@@ -107,7 +107,7 @@ export function mount(root, { navigate }) {
       const f = e.target.files[0]; if (!f) return;
       try {
         const j = JSON.parse(await f.text());
-        if (j.app !== 'rookery' || !j.data) throw new Error(t('not a Rookery backup'));
+        if (j.app !== 'rookery' || !j.data) throw new Error(t('not a Mateo backup'));
         for (const k of Object.keys(DEFAULTS)) if (j.data[k] !== undefined) await store.set(k, j.data[k]);
         applyTheme(); toast(t('Backup restored'), 'good'); render();
       } catch (err) { toast(t('Could not import: {error}', { error: err.message }), 'bad'); }

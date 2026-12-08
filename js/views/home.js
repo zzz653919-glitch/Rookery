@@ -67,8 +67,8 @@ export function mount(root) {
         <div class="id">${avatarHtml(net.user, 56)}<div><b>${esc(net.user.username)}</b><small class="muted">${flag(net.user.country)} ${t('Rating')} ${best}</small></div></div>
         <div class="fx-rate">${['bullet', 'blitz', 'rapid', 'classical'].map((c) => `<div><small>${t(CAT[c])}</small><span>${net.ratings?.[c]?.rating ?? '—'}</span></div>`).join('')}</div>`
         : `<div class="eyebrow">${t('Player card')}</div><h3>${online ? t('Sign in to get a rating') : t('Progress on this device')}</h3><p class="muted">${online ? t('Create an account to play rated games online, save your progress and join tournaments — or sign in if you already have one.') : t('Lessons that fit your level, puzzles, and Stockfish as a sparring partner — all on this device.')}</p>${online ? `<button class="btn primary" id="fx-signup" type="button">${t('Sign up')}</button>` : ''}`}</div>
-      <div class="card" id="t-card"><div class="eyebrow">${icon('trophy', 14)} ${t('Tournaments')}</div><div id="t-body">${online ? '<div class="muted">…</div>' : `<p class="muted">${t('Tournaments need the Rookery server.')}</p>`}</div></div>
-      <div class="card"><div class="row spread"><div class="eyebrow">${icon('chart', 14)} ${t('Leaderboard')}</div><a class="small" href="#/leaderboard">${t('See all')} →</a></div><div id="lb-body">${online ? '<div class="muted">…</div>' : `<p class="muted">${t('Leaderboards need the Rookery server.')}</p>`}</div></div>
+      <div class="card" id="t-card"><div class="eyebrow">${icon('trophy', 14)} ${t('Tournaments')}</div><div id="t-body">${online ? '<div class="muted">…</div>' : `<p class="muted">${t('Tournaments need the Mateo server.')}</p>`}</div></div>
+      <div class="card"><div class="row spread"><div class="eyebrow">${icon('chart', 14)} ${t('Leaderboard')}</div><a class="small" href="#/leaderboard">${t('See all')} →</a></div><div id="lb-body">${online ? '<div class="muted">…</div>' : `<p class="muted">${t('Leaderboards need the Mateo server.')}</p>`}</div></div>
     </div>
 
     <div class="grid cols-4 stat-row" style="margin-top:16px">
@@ -81,9 +81,9 @@ export function mount(root) {
     <div class="home-grid">
       <a class="card hover daily" href="#/puzzles/daily">${dp ? miniBoard(dp.fen, dp.fen.split(' ')[1] === 'b' ? 'b' : 'w', 150) : ''}<div><div class="eyebrow">${icon('clock', 14)} ${t('Daily puzzle')}</div><h3>${ds?.solved ? t('Solved today ✓') : t('Ready when you are')}</h3><p class="muted">${t('A fresh tactic every day. Keep your streak alive.')}</p><span class="more">${ds?.solved ? t('Practise more') : t('Solve it')} ${icon('arrow', 16)}</span></div></a>
       <a class="card hover" href="${rec ? '#/learn/' + rec.id : '#/learn'}"><div class="eyebrow">${icon('book', 14)} ${t('Learn')}</div><h3>${rec ? esc(rec.title) : t('Review your path')}</h3><p class="muted">${rec ? esc(rec.summary) : lv ? esc(levelFocus(lv)) : t('From the first move to master-level ideas.')}</p><span class="more">${rec ? t('Continue') : t('Open')} ${icon('arrow', 16)}</span></a>
-      <div class="card" id="live-card"><div class="eyebrow">${icon('eye', 14)} ${t('Live now')}</div><div id="live-body">${online ? '<div class="muted">…</div>' : `<p class="muted">${t('Live games need the Rookery server.')}</p>`}</div></div>
+      <div class="card" id="live-card"><div class="eyebrow">${icon('eye', 14)} ${t('Live now')}</div><div id="live-body">${online ? '<div class="muted">…</div>' : `<p class="muted">${t('Live games need the Mateo server.')}</p>`}</div></div>
       <div class="card" id="recent-card"><div class="eyebrow">${icon('swords', 14)} ${t('Recent games')}</div><div id="recent-body">${net.user ? '<div class="muted">…</div>' : `<p class="muted">${online ? t('Sign in to keep a history of your games.') : t('Your games against the computer appear in Progress.')}</p>`}</div></div>
-      <div class="card" id="news-card"><div class="eyebrow">${icon('news', 14)} ${t('News')}</div><div id="news-body">${online ? '<div class="muted">…</div>' : `<p class="muted">${t('News needs the Rookery server.')}</p>`}</div></div>
+      <div class="card" id="news-card"><div class="eyebrow">${icon('news', 14)} ${t('News')}</div><div id="news-body">${online ? '<div class="muted">…</div>' : `<p class="muted">${t('News needs the Mateo server.')}</p>`}</div></div>
     </div>
 
     <h2 style="margin:26px 0 12px">${t('Featured')}</h2>

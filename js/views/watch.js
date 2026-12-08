@@ -7,7 +7,7 @@ import { net, get } from '../net.js';
 import { tcLabel } from './game.js';
 
 export async function mount(root) {
-  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Watching needs the Rookery server'), body: t('Live games are only available when Rookery runs with its server.') }); return; }
+  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Watching needs the Mateo server'), body: t('Live games are only available when Mateo runs with its server.') }); return; }
   root.innerHTML = loader();
   let timer = null, disposed = false;
   async function load() {

@@ -10,6 +10,8 @@ import { changeLanguage } from '../i18n/runtime.js';
 
 export async function chooseLevel(levelId, source = 'manual') {
   await store.update('profile', (p) => { p.level = levelId; p.levelSource = source; p.levelDate = new Date().toISOString(); p.onboarded = true; });
+  // the computer's default difficulty follows the new level from the next game on (a level picked earlier is forgotten)
+  await store.update('settings', (s) => { if (s.playSetup) delete s.playSetup.level; });
   await checkAchievements();
 }
 
@@ -20,9 +22,9 @@ export function mount(root, { navigate }) {
     <div class="welcome"><div class="welcome-card fade-in">
       <div style="width:64px;margin:0 auto 14px">${LOGO}</div>
       <div class="lang-switch" role="group" aria-label="${t('Language')}">${LANGS.map((l) => `<button type="button" class="lang-btn" data-lang="${l.id}" aria-pressed="${getLang() === l.id}">${l.name}</button>`).join('')}</div>
-      <div class="eyebrow">${returning ? t('Change your level') : t('Welcome to Rookery')}</div>
+      <div class="eyebrow">${returning ? t('Change your level') : t('Welcome to Mateo')}</div>
       <h1 style="margin:6px 0 8px">${t('What is your chess level?')}</h1>
-      <p class="muted" style="max-width:56ch;margin:0 auto 26px">${t('Rookery builds a lesson path around you. Take a short placement test, or pick the level that fits. You can change it any time in Settings.')}</p>
+      <p class="muted" style="max-width:56ch;margin:0 auto 26px">${t('Mateo builds a lesson path around you. Take a short placement test, or pick the level that fits. You can change it any time in Settings.')}</p>
       <div class="grid cols-2" id="main-choices">
         <button class="choice" id="c-test" type="button"><div class="ci">${icon('target', 24)}</div><h3>${t('Take the placement test')}</h3><p>${t('{n} short questions about rules, tactics, openings and endgames. About 8 minutes. Recommended.', { n: 23 })}</p></button>
         <button class="choice" id="c-manual" type="button"><div class="ci">${icon('user', 24)}</div><h3>${t('Choose my level')}</h3><p>${t('You already know roughly how well you play.')}</p></button>

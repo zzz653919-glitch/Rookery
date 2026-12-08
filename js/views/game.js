@@ -23,7 +23,7 @@ export const resultText = (g) => {
 export const tcLabel = (g) => `${g.base >= 60 ? g.base / 60 : g.base + 's'}${g.base >= 60 ? '' : ''}+${g.inc}`.replace(/^(\d+)\+/, '$1+');
 
 export async function mount(root, { params, navigate }) {
-  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Online play needs the Rookery server'), body: t('This copy of Rookery runs without the server, so games against other people are not available. Play the computer instead.'), actionHtml: `<a class="btn primary" href="#/play/computer">${t('Play the computer')}</a>` }); return; }
+  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Online play needs the Mateo server'), body: t('This copy of Mateo runs without the server, so games against other people are not available. Play the computer instead.'), actionHtml: `<a class="btn primary" href="#/play/computer">${t('Play the computer')}</a>` }); return; }
   const id = params.id;
   root.innerHTML = loader();
   let state;
@@ -194,7 +194,7 @@ export async function mount(root, { params, navigate }) {
     const p = state.players;
     $('#g-eyebrow').textContent = `${state.kind === 'rated' ? t('Rated') : t('Casual')} · ${tcLabel(state)} · ${t(state.category.charAt(0).toUpperCase() + state.category.slice(1))}`;
     $('#g-title').textContent = p.w && p.b ? `${p.w.username} ${t('vs')} ${p.b.username}` : t('Private game');
-    document.title = `${$('#g-title').textContent} · Rookery`;
+    document.title = `${$('#g-title').textContent} · Mateo`;
     const banner = $('#banner'); banner.innerHTML = '';
     if (state.status === 'active' && mine && state.drawOffer && state.drawOffer !== mine) {
       banner.innerHTML = `<div class="notice info row spread" style="margin:8px 0"><span>${t('Your opponent offers a draw.')}</span><span class="btn-row"><button class="btn sm primary" data-d="accept" type="button">${t('Accept')}</button><button class="btn sm" data-d="decline" type="button">${t('Decline')}</button></span></div>`;

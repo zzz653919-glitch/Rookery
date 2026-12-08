@@ -1,8 +1,9 @@
-// Talking to the Rookery server: JSON API with CSRF, the signed-in player, and the online/offline state of the platform.
+// Talking to the Mateo server: JSON API with CSRF, the signed-in player, and the online/offline state of the platform.
 // Without the server (static hosting, offline) `net.available` is false and every online feature explains why it is unavailable.
 import { remote } from './content.js';
 
-export const net = { available: false, user: null, ratings: null, csrf: null };
+// `sandbox`: the admin panel's lesson preview runs the player without an account or a connection check.
+export const net = { available: false, user: null, ratings: null, csrf: null, sandbox: false };
 const listeners = new Set();
 export const onAuth = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = () => { for (const fn of listeners) { try { fn(net); } catch (e) { console.error(e); } } };
@@ -40,7 +41,7 @@ function setSession(s) {
 // This site has an account server (it answered at least once in this browser). Without one — plain static hosting — there is nothing to wait for.
 export const serverSeen = () => { try { return localStorage.getItem('rk_server_seen') === '1'; } catch { return false; } };
 // Offline: the browser says so, or the server this site normally has cannot be reached.
-export const isOffline = () => (typeof navigator !== 'undefined' && navigator.onLine === false) || (serverSeen() && !net.available);
+export const isOffline = () => !net.sandbox && ((typeof navigator !== 'undefined' && navigator.onLine === false) || (serverSeen() && !net.available));
 
 export async function loadSession() {
   net.available = !!remote.available;
@@ -54,4 +55,4 @@ export async function login(username, password) { const s = await post('/api/log
 export async function logout() { try { await post('/api/logout'); } catch { /* already out */ } setSession(null); }
 export async function updateProfile(patch) { const s = await put('/api/me', patch); setSession(s); return s; }
 export async function refreshRatings() { try { const s = await get('/api/me'); if (s.authenticated) setSession(s); } catch { /* ignore */ } }
-export const requireOnline = () => { if (!net.available) throw new ApiError(0, 'Online play needs the Rookery server.'); };
+export const requireOnline = () => { if (!net.available) throw new ApiError(0, 'Online play needs the Mateo server.'); };

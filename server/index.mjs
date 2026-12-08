@@ -1,4 +1,4 @@
-// Rookery server: serves the player site, the /admin panel and the JSON API.
+// Mateo server: serves the player site, the /admin panel and the JSON API.
 //   node server/index.mjs [--port 5173] [--host 127.0.0.1]
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -31,7 +31,7 @@ attachRealtime(server);
 server.listen(port, host, async () => {
   const shown = host === '0.0.0.0' ? 'localhost' : host;
   console.log(`\n  Database: ${dbKind() === 'turso' ? 'Turso / libSQL' : 'local file'}`);
-  console.log(`\n  Rookery is running at  http://${shown}:${port}/\n  Admin panel:           http://${shown}:${port}/admin/`);
+  console.log(`\n  Mateo is running at  http://${shown}:${port}/\n  Admin panel:           http://${shown}:${port}/admin/`);
   if (config.adminEmailInvalid) console.log('\n  ADMIN_EMAIL is not a valid e-mail address: admin sign-in is disabled.');
   else if (!config.adminEmail) console.log('\n  ADMIN_EMAIL is not set: admin sign-in is disabled. See .env.example and ADMIN.md.');
   if (!config.google.clientId || !config.google.clientSecret) console.log('  GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are not set: admin sign-in is disabled.');

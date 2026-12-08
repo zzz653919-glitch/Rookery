@@ -1,5 +1,5 @@
 {
- "version": "0db38c8081",
+ "version": "29bb657f2f",
  "files": [
   "./",
   "ADMIN.md",
@@ -7,6 +7,7 @@
   "css/fusion.css",
   "css/platform.css",
   "css/styles.css",
+  "css/tokens.css",
   "css/world.css",
   "engine/stockfish/LICENSE-GPL-3.0.txt",
   "engine/stockfish/NOTICE.md",
@@ -33,6 +34,7 @@
   "js/auth-ui.js",
   "js/chess/engine.js",
   "js/chess/rules.js",
+  "js/chess/strength.js",
   "js/content.js",
   "js/data/countries.js",
   "js/data/endgames.js",

@@ -1,4 +1,4 @@
-// Optional remote content. When Rookery is served by the Node server (server/index.mjs) the admin panel can edit lessons,
+// Optional remote content. When Mateo is served by the Node server (server/index.mjs) the admin panel can edit lessons,
 // puzzles, themes and settings; this module loads that bundle at start-up and applies it IN PLACE to the bundled data.
 // Without the server (static hosting, offline, file served elsewhere) nothing changes: the bundled content is used, and the
 // last successfully loaded bundle is kept in localStorage so an offline visit still sees the latest published content.

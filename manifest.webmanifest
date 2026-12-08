@@ -1,6 +1,6 @@
 {
-  "name": "Rookery — Chess Academy",
-  "short_name": "Rookery",
+  "name": "Mateo — Chess Academy",
+  "short_name": "Mateo",
   "description": "Learn and play chess offline: placement test, lessons, puzzles and a computer opponent.",
   "start_url": "./index.html#/home",
   "scope": "./",

@@ -79,7 +79,7 @@ export async function mount(root, { params, navigate }) {
 
 function ownOffline() {
   const have = store.get('achievements');
-  return `<div class="page-head"><div><div class="eyebrow">${t('Profile')}</div><h1>${t('Your chess profile')}</h1><p>${t('Accounts and ratings need the Rookery server. Your learning progress below is stored on this device.')}</p></div><a class="btn" href="#/progress">${t('Learning progress')}</a></div>
+  return `<div class="page-head"><div><div class="eyebrow">${t('Profile')}</div><h1>${t('Your chess profile')}</h1><p>${t('Accounts and ratings need the Mateo server. Your learning progress below is stored on this device.')}</p></div><a class="btn" href="#/progress">${t('Learning progress')}</a></div>
     <section class="card"><h3>${t('Achievements')} <span class="muted" style="font-weight:400">${Object.keys(have).length}/${ACHIEVEMENTS.length}</span></h3><div class="ach-grid" style="margin-top:12px">${ACHIEVEMENTS.map((a) => `<div class="ach ${have[a.id] ? 'on' : ''}"><div class="ico">${icon(have[a.id] ? a.icon : 'lock', 20)}</div><div><b>${esc(t(a.name))}</b><small>${esc(t(a.desc))}</small></div></div>`).join('')}</div></section>`;
 }
 

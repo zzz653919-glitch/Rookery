@@ -1,10 +1,10 @@
 Language ||| Til ||| Язык
 Main ||| Asosiy ||| Главное меню
-Rookery home ||| Rookery bosh sahifasi ||| Главная Rookery
+Mateo home ||| Mateo bosh sahifasi ||| Главная Mateo
 Chess academy ||| Shaxmat akademiyasi ||| Шахматная академия
 Primary ||| Asosiy menyu ||| Основная навигация
 Learn something today ||| Bugun biror narsa o'rganing ||| Научитесь чему-нибудь сегодня
-Rookery stores everything on this device ||| Rookery hamma narsani shu qurilmada saqlaydi ||| Rookery хранит всё на этом устройстве
+Mateo stores everything on this device ||| Mateo hamma narsani shu qurilmada saqlaydi ||| Mateo хранит всё на этом устройстве
 Switch theme ||| Mavzuni almashtirish ||| Сменить тему
 Primary mobile ||| Asosiy menyu (mobil) ||| Основная навигация (мобильная)
 Light theme ||| Yorug' mavzu ||| Светлая тема
@@ -16,7 +16,7 @@ Offline — all good ||| Oflayn — hammasi joyida ||| Офлайн — всё �
 Loading ||| Yuklanmoqda ||| Загрузка
 Something went wrong ||| Xatolik yuz berdi ||| Что-то пошло не так
 Back to Home ||| Bosh sahifaga qaytish ||| На главную
-Rookery could not start: {error} ||| Rookery ishga tushmadi: {error} ||| Не удалось запустить Rookery: {error}
+Mateo could not start: {error} ||| Mateo ishga tushmadi: {error} ||| Не удалось запустить Mateo: {error}
 Chessboard ||| Shaxmat taxtasi ||| Шахматная доска
 Confirm ||| Tasdiqlash ||| Подтвердить
 Cancel ||| Bekor qilish ||| Отмена
@@ -49,7 +49,7 @@ Good afternoon ||| Xayrli kun ||| Добрый день
 Good evening ||| Xayrli kech ||| Добрый вечер
 Keep climbing, {name}. ||| Olg'a intiling, {name}. ||| Продолжайте расти, {name}.
 Learn chess, one move at a time. ||| Shaxmatni bir yurishdan o'rganing. ||| Учитесь шахматам — ход за ходом.
-Rookery is an offline chess academy: lessons that fit your level, puzzles, and a computer opponent — all on this device. ||| Rookery — internetsiz ishlaydigan shaxmat akademiyasi: darajangizga mos darslar, boshqotirmalar va kompyuter raqib — hammasi shu qurilmada. ||| Rookery — шахматная академия, работающая без интернета: уроки по вашему уровню, задачи и компьютерный соперник — всё на этом устройстве.
+Mateo is an offline chess academy: lessons that fit your level, puzzles, and a computer opponent — all on this device. ||| Mateo — internetsiz ishlaydigan shaxmat akademiyasi: darajangizga mos darslar, boshqotirmalar va kompyuter raqib — hammasi shu qurilmada. ||| Mateo — шахматная академия, работающая без интернета: уроки по вашему уровню, задачи и компьютерный соперник — всё на этом устройстве.
 Continue: {title} ||| Davom etish: {title} ||| Продолжить: {title}
 Review your path ||| Yo'lingizni ko'rib chiqing ||| Просмотреть ваш путь
 Find my level ||| Darajamni aniqlash ||| Определить мой уровень
@@ -305,7 +305,7 @@ Choose level manually ||| Darajani qo'lda tanlash ||| Выбрать урове�
 Computer opponent & offline use ||| Kompyuter raqib va oflayn ishlatish ||| Компьютерный соперник и офлайн-режим
 Checking the engine… ||| Dvigatel tekshirilmoqda… ||| Проверяем движок…
 Your data ||| Ma'lumotlaringiz ||| Ваши данные
-Rookery has no accounts and no server. Your level, progress and settings are stored <b>only on this device and in this browser</b> (IndexedDB). Clearing your browser data erases them, and they do not sync to other devices. ||| Rookery'da akkauntlar ham, server ham yo'q. Darajangiz, yutuqlaringiz va sozlamalaringiz <b>faqat shu qurilma va shu brauzerda</b> (IndexedDB) saqlanadi. Brauzer ma'lumotlarini tozalash ularni o'chiradi va ular boshqa qurilmalar bilan sinxronlanmaydi. ||| В Rookery нет аккаунтов и сервера. Ваш уровень, прогресс и настройки хранятся <b>только на этом устройстве и в этом браузере</b> (IndexedDB). Очистка данных браузера удалит их, а на другие устройства они не синхронизируются.
+Mateo has no accounts and no server. Your level, progress and settings are stored <b>only on this device and in this browser</b> (IndexedDB). Clearing your browser data erases them, and they do not sync to other devices. ||| Mateo'da akkauntlar ham, server ham yo'q. Darajangiz, yutuqlaringiz va sozlamalaringiz <b>faqat shu qurilma va shu brauzerda</b> (IndexedDB) saqlanadi. Brauzer ma'lumotlarini tozalash ularni o'chiradi va ular boshqa qurilmalar bilan sinxronlanmaydi. ||| В Mateo нет аккаунтов и сервера. Ваш уровень, прогресс и настройки хранятся <b>только на этом устройстве и в этом браузере</b> (IndexedDB). Очистка данных браузера удалит их, а на другие устройства они не синхронизируются.
 Export backup ||| Zaxira nusxasini eksport qilish ||| Экспортировать резервную копию
 Import backup ||| Zaxira nusxasini import qilish ||| Импортировать резервную копию
 Reset progress ||| Yutuqlarni tiklash ||| Сбросить прогресс
@@ -326,9 +326,9 @@ offline caching needs the app to be served over http (see README); file:// is no
 main thread ||| asosiy oqim ||| основной поток
 Engine failed to start: {error} ||| Dvigatel ishga tushmadi: {error} ||| Не удалось запустить движок: {error}
 Change your level ||| Darajangizni o'zgartiring ||| Смените свой уровень
-Welcome to Rookery ||| Rookery'ga xush kelibsiz ||| Добро пожаловать в Rookery
+Welcome to Mateo ||| Mateo'ga xush kelibsiz ||| Добро пожаловать в Mateo
 What is your chess level? ||| Shaxmat darajangiz qanday? ||| Каков ваш уровень игры в шахматы?
-Rookery builds a lesson path around you. Take a short placement test, or pick the level that fits. You can change it any time in Settings. ||| Rookery siz uchun dars yo'lini tuzadi. Qisqa daraja aniqlash testini topshiring yoki mos darajani tanlang. Uni istalgan vaqt Sozlamalarda o'zgartirishingiz mumkin. ||| Rookery выстраивает путь обучения под вас. Пройдите короткий тест на определение уровня или выберите подходящий. Его можно сменить в любой момент в настройках.
+Mateo builds a lesson path around you. Take a short placement test, or pick the level that fits. You can change it any time in Settings. ||| Mateo siz uchun dars yo'lini tuzadi. Qisqa daraja aniqlash testini topshiring yoki mos darajani tanlang. Uni istalgan vaqt Sozlamalarda o'zgartirishingiz mumkin. ||| Mateo выстраивает путь обучения под вас. Пройдите короткий тест на определение уровня или выберите подходящий. Его можно сменить в любой момент в настройках.
 Take the placement test ||| Daraja aniqlash testini topshirish ||| Пройти тест на определение уровня
 {n} short questions about rules, tactics, openings and endgames. About 8 minutes. Recommended. ||| Qoidalar, taktika, debyut va endshpil haqida {n} ta qisqa savol. Taxminan 8 daqiqa. Tavsiya etiladi. ||| {n} коротких вопросов о правилах, тактике, дебютах и эндшпилях. Около 8 минут. Рекомендуется.
 You already know roughly how well you play. ||| Qanchalik yaxshi o'ynashingizni taxminan bilasiz. ||| Вы примерно знаете, насколько хорошо играете.
@@ -475,18 +475,19 @@ Solved on the first try. ||| Birinchi urinishda yechildi. ||| Решено с п
 Solved. ||| Yechildi. ||| Решено.
 Remove a piece ||| Donani olib tashlash ||| Убрать фигуру
 Offline mode ||| Oflayn rejim ||| Офлайн-режим
-Online features need the Rookery server ||| Onlayn imkoniyatlar uchun Rookery serveri kerak ||| Для онлайн-функций нужен сервер Rookery
+Online features need the Mateo server ||| Onlayn imkoniyatlar uchun Mateo serveri kerak ||| Для онлайн-функций нужен сервер Mateo
 Sign in ||| Kirish ||| Войти
 Sign up ||| Ro'yxatdan o'tish ||| Регистрация
 Profile ||| Profil ||| Профиль
 Rating ||| Reyting ||| Рейтинг
 Sign out ||| Chiqish ||| Выйти
 Menu ||| Menyu ||| Меню
+Close menu ||| Menyuni yopish ||| Закрыть меню
 Chess platform ||| Shaxmat platformasi ||| Шахматная платформа
 Play chess ||| Shaxmat o'ynash ||| Играть в шахматы
 More ||| Yana ||| Ещё
 Create account ||| Hisob yaratish ||| Создать аккаунт
-Join Rookery ||| Rookery'ga qo'shiling ||| Присоединяйтесь к Rookery
+Join Mateo ||| Mateo'ga qo'shiling ||| Присоединяйтесь к Mateo
 Welcome back ||| Qaytganingiz bilan ||| С возвращением
 Play rated games online, climb the leaderboards and keep your progress on every device. ||| Onlayn reytingli o'yinlar o'ynang, reyting jadvallarida ko'tariling va taraqqiyotingizni barcha qurilmalarda saqlang. ||| Играйте онлайн рейтинговые партии, поднимайтесь в таблицах лидеров и храните прогресс на всех устройствах.
 Sign in to play online and sync your progress. ||| Onlayn o'ynash va taraqqiyotni sinxronlash uchun tizimga kiring. ||| Войдите, чтобы играть онлайн и синхронизировать прогресс.
@@ -541,7 +542,7 @@ Not this time ||| Bu safar emas ||| В этот раз нет
 Try again ||| Qayta urinish ||| Попробовать снова
 Next endgame ||| Keyingi endshpil ||| Следующий эндшпиль
 Try {move} ||| {move} ni sinab ko'ring ||| Попробуйте {move}
-Friends need the Rookery server ||| Do'stlar uchun Rookery serveri kerak ||| Для друзей нужен сервер Rookery
+Friends need the Mateo server ||| Do'stlar uchun Mateo serveri kerak ||| Для друзей нужен сервер Mateo
 Accounts and friends live on the server. ||| Hisoblar va do'stlar serverda saqlanadi. ||| Аккаунты и друзья хранятся на сервере.
 Friends ||| Do'stlar ||| Друзья
 Play with people you know ||| Tanishlar bilan o'ynang ||| Играйте со знакомыми
@@ -568,8 +569,8 @@ Send challenge ||| Chorlov yuborish ||| Отправить вызов
 Game aborted ||| O'yin bekor qilindi ||| Партия прервана
 White wins ||| Oq g'alaba qozondi ||| Белые выиграли
 Black wins ||| Qora g'alaba qozondi ||| Чёрные выиграли
-Online play needs the Rookery server ||| Onlayn o'yin uchun Rookery serveri kerak ||| Для онлайн-игры нужен сервер Rookery
-This copy of Rookery runs without the server, so games against other people are not available. Play the computer instead. ||| Rookery'ning bu nusxasi serversiz ishlayapti, shuning uchun boshqa odamlar bilan o'yinlar mavjud emas. Buning o'rniga kompyuter bilan o'ynang. ||| Эта копия Rookery работает без сервера, поэтому партии с другими людьми недоступны. Играйте с компьютером.
+Online play needs the Mateo server ||| Onlayn o'yin uchun Mateo serveri kerak ||| Для онлайн-игры нужен сервер Mateo
+This copy of Mateo runs without the server, so games against other people are not available. Play the computer instead. ||| Mateo'ning bu nusxasi serversiz ishlayapti, shuning uchun boshqa odamlar bilan o'yinlar mavjud emas. Buning o'rniga kompyuter bilan o'ynang. ||| Эта копия Mateo работает без сервера, поэтому партии с другими людьми недоступны. Играйте с компьютером.
 Game not found ||| O'yin topilmadi ||| Партия не найдена
 No moves yet. ||| Hozircha yurishlar yo'q. ||| Ходов пока нет.
 Chat ||| Chat ||| Чат
@@ -624,13 +625,13 @@ Practise more ||| Ko'proq mashq qilish ||| Тренироваться ещё
 From the first move to master-level ideas. ||| Birinchi yurishdan ustoz darajasidagi g'oyalargacha. ||| От первого хода до идей мастерского уровня.
 Open ||| Ochish ||| Открыть
 Live now ||| Hozir jonli ||| Сейчас в эфире
-Live games need the Rookery server. ||| Jonli o'yinlar uchun Rookery serveri kerak. ||| Для прямых трансляций партий нужен сервер Rookery.
+Live games need the Mateo server. ||| Jonli o'yinlar uchun Mateo serveri kerak. ||| Для прямых трансляций партий нужен сервер Mateo.
 Tournaments ||| Turnirlar ||| Турниры
-Tournaments need the Rookery server. ||| Turnirlar uchun Rookery serveri kerak. ||| Для турниров нужен сервер Rookery.
+Tournaments need the Mateo server. ||| Turnirlar uchun Mateo serveri kerak. ||| Для турниров нужен сервер Mateo.
 Sign in to keep a history of your games. ||| O'yinlaringiz tarixini saqlash uchun kiring. ||| Войдите, чтобы сохранять историю партий.
 Your games against the computer appear in Progress. ||| Kompyuterga qarshi o'yinlaringiz “Taraqqiyot” bo'limida ko'rinadi. ||| Ваши партии с компьютером отображаются в разделе «Прогресс».
 News ||| Yangiliklar ||| Новости
-News needs the Rookery server. ||| Yangiliklar uchun Rookery serveri kerak. ||| Для новостей нужен сервер Rookery.
+News needs the Mateo server. ||| Yangiliklar uchun Mateo serveri kerak. ||| Для новостей нужен сервер Mateo.
 Featured ||| Tavsiya etilgan ||| Рекомендуем
 Opening of the day ||| Kun debyuti ||| Дебют дня
 Explore openings ||| Debyutlarni o'rganish ||| Изучать дебюты
@@ -652,8 +653,8 @@ D ||| D ||| Н
 All games ||| Barcha o'yinlar ||| Все партии
 No games yet. ||| Hozircha o'yinlar yo'q. ||| Партий пока нет.
 Play your first game ||| Birinchi o'yiningizni o'ynang ||| Сыграйте первую партию
-Leaderboards need the Rookery server ||| Reyting jadvallari uchun Rookery serveri kerak ||| Для таблиц лидеров нужен сервер Rookery
-Ratings are kept on the server. Run Rookery with its server to see them. ||| Reytinglar serverda saqlanadi. Ularni ko'rish uchun Rookery'ni server bilan ishga tushiring. ||| Рейтинги хранятся на сервере. Запустите Rookery вместе с сервером, чтобы их увидеть.
+Leaderboards need the Mateo server ||| Reyting jadvallari uchun Mateo serveri kerak ||| Для таблиц лидеров нужен сервер Mateo
+Ratings are kept on the server. Run Mateo with its server to see them. ||| Reytinglar serverda saqlanadi. Ularni ko'rish uchun Mateo'ni server bilan ishga tushiring. ||| Рейтинги хранятся на сервере. Запустите Mateo вместе с сервером, чтобы их увидеть.
 Leaderboards ||| Reyting jadvallari ||| Таблицы лидеров
 Top players ||| Eng yaxshi o'yinchilar ||| Лучшие игроки
 The 50 highest ratings. Play at least 3 rated games to be listed. ||| 50 ta eng yuqori reyting. Ro'yxatga tushish uchun kamida 3 ta reytingli o'yin o'ynang. ||| 50 самых высоких рейтингов. Чтобы попасть в список, сыграйте не менее 3 рейтинговых партий.
@@ -676,11 +677,11 @@ The game in progress will be abandoned. ||| Davom etayotgan o'yin tashlab ketila
 Agree to a draw? ||| Durangga rozimisiz? ||| Согласиться на ничью?
 Both players accept the draw. ||| Ikkala o'yinchi ham durangni qabul qiladi. ||| Оба игрока принимают ничью.
 won the game. ||| o'yinda g'alaba qozondi. ||| выиграл партию.
-News needs the Rookery server ||| Yangiliklar uchun Rookery serveri kerak ||| Для новостей нужен сервер Rookery
+News needs the Mateo server ||| Yangiliklar uchun Mateo serveri kerak ||| Для новостей нужен сервер Mateo
 Articles are published from the admin panel of the server. ||| Maqolalar serverning admin panelidan e'lon qilinadi. ||| Статьи публикуются из админ-панели сервера.
 Article not found ||| Maqola topilmadi ||| Статья не найдена
 All news ||| Barcha yangiliklar ||| Все новости
-What is new at Rookery ||| Rookery'da nima yangilik ||| Что нового в Rookery
+What is new at Mateo ||| Mateo'da nima yangilik ||| Что нового в Mateo
 Announcements, events and chess stories. ||| E'lonlar, tadbirlar va shaxmat hikoyalari. ||| Объявления, события и шахматные истории.
 Read more ||| Batafsil ||| Читать далее
 No news yet ||| Hozircha yangiliklar yo'q ||| Новостей пока нет
@@ -731,13 +732,13 @@ Rated games against real people, friends by link, or a Stockfish opponent at you
 You have a game in progress. ||| Sizda davom etayotgan o'yin bor. ||| У вас есть незавершённая партия.
 Resume ||| Davom ettirish ||| Продолжить
 Quick pairing with a player of your strength. Rated or casual. ||| Kuchingizdagi o'yinchi bilan tez juftlash. Reytingli yoki oddiy. ||| Быстрый подбор соперника вашей силы. Рейтинговая или обычная.
-Needs the Rookery server — not available in this copy. ||| Rookery serveri kerak — bu nusxada mavjud emas. ||| Нужен сервер Rookery — в этой копии недоступно.
+Needs the Mateo server — not available in this copy. ||| Mateo serveri kerak — bu nusxada mavjud emas. ||| Нужен сервер Mateo — в этой копии недоступно.
 Create a private room and share the link — your friend joins in one click. ||| Shaxsiy xona yarating va havolani ulashing — do'stingiz bir bosishda qo'shiladi. ||| Создайте частную комнату и поделитесь ссылкой — друг присоединится в один клик.
 Stockfish 19 with eight levels from beginner to full strength. Works offline. ||| Stockfish 19: boshlovchidan to'liq kuchgacha sakkizta daraja. Oflayn ishlaydi. ||| Stockfish 19: восемь уровней от новичка до полной силы. Работает офлайн.
 Pass the board between you. Clocks, undo and PGN included. ||| Taxtani bir-biringizga uzating. Soat, yurishni qaytarish va PGN bor. ||| Передавайте доску друг другу. Часы, отмена хода и PGN включены.
 Arena events with prizes of glory: score points in a time window. ||| Shon-sharaf uchun arena tadbirlari: vaqt oralig'ida ochko to'plang. ||| Арена-события во славу: набирайте очки в течение отведённого времени.
 Import a PGN, step through the moves and ask Stockfish what it thinks. ||| PGN ni yuklang, yurishlar bo'ylab yuring va Stockfish'dan fikrini so'rang. ||| Загрузите PGN, пройдите по ходам и узнайте мнение Stockfish.
-This copy of Rookery is running without the server: online games, accounts, friends, tournaments and leaderboards are unavailable. Everything else works offline. ||| Rookery'ning bu nusxasi serversiz ishlayapti: onlayn o'yinlar, hisoblar, do'stlar, turnirlar va reyting jadvallari mavjud emas. Qolgan hamma narsa oflayn ishlaydi. ||| Эта копия Rookery работает без сервера: онлайн-партии, аккаунты, друзья, турниры и таблицы лидеров недоступны. Всё остальное работает офлайн.
+This copy of Mateo is running without the server: online games, accounts, friends, tournaments and leaderboards are unavailable. Everything else works offline. ||| Mateo'ning bu nusxasi serversiz ishlayapti: onlayn o'yinlar, hisoblar, do'stlar, turnirlar va reyting jadvallari mavjud emas. Qolgan hamma narsa oflayn ishlaydi. ||| Эта копия Mateo работает без сервера: онлайн-партии, аккаунты, друзья, турниры и таблицы лидеров недоступны. Всё остальное работает офлайн.
 ready (Stockfish 19, runs locally) ||| tayyor (Stockfish 19, mahalliy ishlaydi) ||| готов (Stockfish 19, работает локально)
 Your chess profile ||| Sizning shaxmat profilingiz ||| Ваш шахматный профиль
 Sign in to see your profile ||| Profilingizni ko'rish uchun kiring ||| Войдите, чтобы увидеть профиль
@@ -764,7 +765,7 @@ No rated games yet. ||| Hozircha reytingli o'yinlar yo'q. ||| Рейтингов
 Score rate {n}% ||| Ochko ulushi {n}% ||| Доля очков {n}%
 Favourite openings ||| Sevimli debyutlar ||| Любимые дебюты
 Play more games and the openings you like will show up here. ||| Ko'proq o'yin o'ynang — yoqtirgan debyutlaringiz shu yerda ko'rinadi. ||| Играйте больше партий — любимые дебюты появятся здесь.
-Accounts and ratings need the Rookery server. Your learning progress below is stored on this device. ||| Hisoblar va reytinglar uchun Rookery serveri kerak. Quyidagi o'quv taraqqiyotingiz shu qurilmada saqlanadi. ||| Для аккаунтов и рейтингов нужен сервер Rookery. Ваш прогресс в обучении ниже хранится на этом устройстве.
+Accounts and ratings need the Mateo server. Your learning progress below is stored on this device. ||| Hisoblar va reytinglar uchun Mateo serveri kerak. Quyidagi o'quv taraqqiyotingiz shu qurilmada saqlanadi. ||| Для аккаунтов и рейтингов нужен сервер Mateo. Ваш прогресс в обучении ниже хранится на этом устройстве.
 Profile picture ||| Profil rasmi ||| Фото профиля
 Avatar {n} ||| {n}-avatar ||| Аватар {n}
 Upload your own ||| O'zingiznikini yuklash ||| Загрузить своё
@@ -786,7 +787,7 @@ Current password ||| Joriy parol ||| Текущий пароль
 New password ||| Yangi parol ||| Новый пароль
 <b>Stockfish 19 ready</b> — runs on this device in a background worker, no internet needed. Response {ms} ms. ||| <b>Stockfish 19 tayyor</b> — shu qurilmada fon jarayonida ishlaydi, internet kerak emas. Javob vaqti {ms} ms. ||| <b>Stockfish 19 готов</b> — работает на этом устройстве в фоновом потоке, интернет не нужен. Отклик {ms} мс.
 <b>Built-in engine ready</b> — runs on this device ({mode}), no internet needed. Response {ms} ms. It is a compact alpha-beta search engine (8 levels). ||| <b>O'rnatilgan dvigatel tayyor</b> — shu qurilmada ({mode}) ishlaydi, internet kerak emas. Javob vaqti {ms} ms. Bu ixcham alfa-beta qidiruv dvigateli (8 daraja). ||| <b>Встроенный движок готов</b> — работает на этом устройстве ({mode}), интернет не нужен. Отклик {ms} мс. Это компактный движок с альфа-бета-поиском (8 уровней).
-Tournaments need the Rookery server ||| Turnirlar uchun Rookery serveri kerak ||| Для турниров нужен сервер Rookery
+Tournaments need the Mateo server ||| Turnirlar uchun Mateo serveri kerak ||| Для турниров нужен сервер Mateo
 Events are organised from the admin panel of the server. ||| Tadbirlar serverning admin panelidan tashkil etiladi. ||| События организуются из админ-панели сервера.
 Arena tournaments ||| Arena turnirlari ||| Арена-турниры
 Join, then play as many games as you can before the time runs out. Win 2 points, draw 1 — two wins in a row doubles your points. ||| Qo'shiling va vaqt tugaguncha iloji boricha ko'p o'yin o'ynang. G'alaba — 2 ochko, durang — 1; ketma-ket ikki g'alaba ochkolarni ikki baravar qiladi. ||| Присоединяйтесь и сыграйте как можно больше партий до окончания времени. Победа — 2 очка, ничья — 1; две победы подряд удваивают очки.
@@ -804,8 +805,8 @@ Looking for an opponent in the tournament… ||| Turnirda raqib qidirilmoqda… 
 Points ||| Ochkolar ||| Очки
 W/D/L ||| G'/D/M ||| В/Н/П
 Nobody has joined yet. ||| Hali hech kim qo'shilmagan. ||| Пока никто не присоединился.
-Watching needs the Rookery server ||| Kuzatish uchun Rookery serveri kerak ||| Для просмотра нужен сервер Rookery
-Live games are only available when Rookery runs with its server. ||| Jonli o'yinlar faqat Rookery server bilan ishlaganda mavjud. ||| Прямые трансляции доступны только когда Rookery работает с сервером.
+Watching needs the Mateo server ||| Kuzatish uchun Mateo serveri kerak ||| Для просмотра нужен сервер Mateo
+Live games are only available when Mateo runs with its server. ||| Jonli o'yinlar faqat Mateo server bilan ishlaganda mavjud. ||| Прямые трансляции доступны только когда Mateo работает с сервером.
 moves ||| yurish ||| ходов
 Watch ||| Kuzatish ||| Смотреть
 Live games ||| Jonli o'yinlar ||| Партии онлайн
@@ -959,7 +960,7 @@ Sign in to get a rating ||| Reyting olish uchun tizimga kiring ||| Войдит�
 Progress on this device ||| Shu qurilmadagi natijalar ||| Прогресс на этом устройстве
 Leaderboard ||| Peshqadamlar ||| Лидеры
 See all ||| Hammasini ko'rish ||| Показать всё
-Leaderboards need the Rookery server. ||| Peshqadamlar jadvali uchun Rookery serveri kerak. ||| Для таблиц лидеров нужен сервер Rookery.
+Leaderboards need the Mateo server. ||| Peshqadamlar jadvali uchun Mateo serveri kerak. ||| Для таблиц лидеров нужен сервер Mateo.
 No rated players yet. ||| Reytingli o'yinchilar hali yo'q. ||| Рейтинговых игроков пока нет.
 Live ||| Jonli ||| В эфире
 Starts soon ||| Tez orada boshlanadi ||| Скоро начнётся
@@ -986,7 +987,7 @@ Original source ||| Asl manba ||| Первоисточник
 Location to be announced ||| Joyi e'lon qilinadi ||| Место будет объявлено
 Starts in ||| Boshlanishiga ||| До начала
 Tournament calendar ||| Turnirlar taqvimi ||| Календарь турниров
-Live, upcoming and completed tournaments from official broadcasts and the Rookery editors. A schedule marked Provisional is not officially confirmed. ||| Rasmiy translyatsiyalar va Rookery muharrirlaridan jonli, kutilayotgan va yakunlangan turnirlar. "Taxminiy" belgili jadval rasman tasdiqlanmagan. ||| Текущие, предстоящие и завершённые турниры из официальных трансляций и от редакторов Rookery. Расписание с пометкой «Предварительно» официально не подтверждено.
+Live, upcoming and completed tournaments from official broadcasts and the Mateo editors. A schedule marked Provisional is not officially confirmed. ||| Rasmiy translyatsiyalar va Mateo muharrirlaridan jonli, kutilayotgan va yakunlangan turnirlar. "Taxminiy" belgili jadval rasman tasdiqlanmagan. ||| Текущие, предстоящие и завершённые турниры из официальных трансляций и от редакторов Mateo. Расписание с пометкой «Предварительно» официально не подтверждено.
 Any year ||| Istalgan yil ||| Любой год
 Any country ||| Istalgan davlat ||| Любая страна
 {n} tournaments ||| {n} ta turnir ||| Турниров: {n}
@@ -1004,7 +1005,7 @@ Final standings: top three ||| Yakuniy natijalar: dastlabki uchlik ||| Итог�
 Loading games… ||| O'yinlar yuklanmoqda… ||| Загрузка партий…
 No games have been imported for this tournament yet. ||| Bu turnirning o'yinlari hali import qilinmagan. ||| Партии этого турнира ещё не загружены.
 Team scores ||| Jamoa hisobi ||| Командный счёт
-Standings are calculated from the games stored in Rookery. For tie-breaks see the official standings. ||| Jadval Rookery'da saqlangan o'yinlardan hisoblanadi. Qo'shimcha ko'rsatkichlar uchun rasmiy jadvalga qarang. ||| Таблица рассчитана по партиям, сохранённым в Rookery. Дополнительные показатели смотрите в официальной таблице.
+Standings are calculated from the games stored in Mateo. For tie-breaks see the official standings. ||| Jadval Mateo'da saqlangan o'yinlardan hisoblanadi. Qo'shimcha ko'rsatkichlar uchun rasmiy jadvalga qarang. ||| Таблица рассчитана по партиям, сохранённым в Mateo. Дополнительные показатели смотрите в официальной таблице.
 Standings appear once games have been played. ||| Jadval o'yinlar o'ynalgach paydo bo'ladi. ||| Таблица появится после сыгранных партий.
 Average moves ||| O'rtacha yurishlar ||| Среднее число ходов
 Average rating ||| O'rtacha reyting ||| Средний рейтинг
@@ -1015,7 +1016,7 @@ Statistics appear once games have been played. ||| Statistika o'yinlar o'ynalgac
 Importing games… {done} of {total} rounds ||| O'yinlar import qilinmoqda… {done} / {total} tur ||| Загрузка партий… туров: {done} из {total}
 Live data is temporarily unavailable; showing what is stored. ||| Jonli ma'lumot vaqtincha mavjud emas; saqlangani ko'rsatilmoqda. ||| Живые данные временно недоступны; показаны сохранённые.
 Results and game archive ||| Natijalar va o'yinlar arxivi ||| Результаты и архив партий
-Completed tournaments and every game stored in Rookery: search by player, country, tournament, year and time control, then replay the game move by move. ||| Yakunlangan turnirlar va Rookery'da saqlangan har bir o'yin: o'yinchi, davlat, turnir, yil va vaqt nazorati bo'yicha qidiring, so'ng o'yinni yurishma-yurish ko'ring. ||| Завершённые турниры и все сохранённые партии: ищите по игроку, стране, турниру, году и контролю времени, затем просматривайте партию ход за ходом.
+Completed tournaments and every game stored in Mateo: search by player, country, tournament, year and time control, then replay the game move by move. ||| Yakunlangan turnirlar va Mateo'da saqlangan har bir o'yin: o'yinchi, davlat, turnir, yil va vaqt nazorati bo'yicha qidiring, so'ng o'yinni yurishma-yurish ko'ring. ||| Завершённые турниры и все сохранённые партии: ищите по игроку, стране, турниру, году и контролю времени, затем просматривайте партию ход за ходом.
 games stored ||| saqlangan o'yin ||| партий в базе
 Completed tournaments ||| Yakunlangan turnirlar ||| Завершённые турниры
 No games match ||| Mos o'yinlar yo'q ||| Подходящих партий нет
@@ -1048,7 +1049,7 @@ This broadcast cannot be embedded. ||| Bu translyatsiyani joylashtirib bo'lmaydi
 Watch on the official page ||| Rasmiy sahifada ko'rish ||| Смотреть на официальной странице
 Official ||| Rasmiy ||| Официальная
 Live broadcasts ||| Jonli translyatsiyalar ||| Прямые трансляции
-Official streams of tournaments, embedded from the organisers’ own channels. Only broadcasts added by Rookery editors from official sources appear here. ||| Turnirlarning rasmiy efirlari, tashkilotchilarning o'z kanallaridan joylashtirilgan. Bu yerda faqat Rookery muharrirlari rasmiy manbalardan qo'shgan translyatsiyalar ko'rinadi. ||| Официальные трансляции турниров с каналов организаторов. Здесь только трансляции, добавленные редакторами Rookery из официальных источников.
+Official streams of tournaments, embedded from the organisers’ own channels. Only broadcasts added by Mateo editors from official sources appear here. ||| Turnirlarning rasmiy efirlari, tashkilotchilarning o'z kanallaridan joylashtirilgan. Bu yerda faqat Mateo muharrirlari rasmiy manbalardan qo'shgan translyatsiyalar ko'rinadi. ||| Официальные трансляции турниров с каналов организаторов. Здесь только трансляции, добавленные редакторами Mateo из официальных источников.
 Commentary ||| Sharh ||| Комментарии
 No official stream is live right now ||| Hozir jonli rasmiy efir yo'q ||| Сейчас нет официальных прямых эфиров
 When an official broadcast starts it appears here automatically. Nothing is shown unless the organisers stream it. ||| Rasmiy translyatsiya boshlansa, bu yerda avtomatik paydo bo'ladi. Tashkilotchilar efirga bermagan narsa ko'rsatilmaydi. ||| Когда начнётся официальная трансляция, она появится здесь автоматически. Если организаторы не ведут эфир, ничего не показывается.
@@ -1063,7 +1064,7 @@ Completed broadcasts will be archived here. ||| Tugagan translyatsiyalar shu yer
 Grandmasters ||| Grossmeysterlar ||| Гроссмейстеры
 Profiles of famous players with official FIDE ratings. Ratings are refreshed from FIDE data and show their source. ||| Mashhur o'yinchilar profillari, rasmiy FIDE reytinglari bilan. Reytinglar FIDE ma'lumotlaridan yangilanadi va manbasi ko'rsatiladi. ||| Профили известных игроков с официальными рейтингами FIDE. Рейтинги обновляются по данным FIDE, источник указан.
 No players found ||| O'yinchilar topilmadi ||| Игроки не найдены
-Players are added by the Rookery editors. ||| O'yinchilarni Rookery muharrirlari qo'shadi. ||| Игроков добавляют редакторы Rookery.
+Players are added by the Mateo editors. ||| O'yinchilarni Mateo muharrirlari qo'shadi. ||| Игроков добавляют редакторы Mateo.
 All players ||| Barcha o'yinchilar ||| Все игроки
 Born ||| Tug'ilgan yil ||| Родился
 World ranking ||| Jahon reytingi ||| Место в мировом рейтинге
@@ -1074,12 +1075,12 @@ No biography is available yet. ||| Tarjimai hol hali yo'q. ||| Биографи�
 Career achievements ||| Karyera yutuqlari ||| Достижения в карьере
 Achievements are listed here when the editors add them with a source. ||| Yutuqlar muharrirlar manba bilan qo'shganda shu yerda ko'rsatiladi. ||| Достижения появятся здесь, когда редакторы добавят их с указанием источника.
 Record in stored games ||| Saqlangan o'yinlardagi natija ||| Результаты в сохранённых партиях
-Calculated from the games stored in Rookery, not from the whole career. ||| Butun karyera emas, Rookery'da saqlangan o'yinlar bo'yicha hisoblangan. ||| Рассчитано по партиям, сохранённым в Rookery, а не по всей карьере.
+Calculated from the games stored in Mateo, not from the whole career. ||| Butun karyera emas, Mateo'da saqlangan o'yinlar bo'yicha hisoblangan. ||| Рассчитано по партиям, сохранённым в Mateo, а не по всей карьере.
 No stored games for this player yet. Games are stored when a tournament page is opened. ||| Bu o'yinchining saqlangan o'yinlari hali yo'q. O'yinlar turnir sahifasi ochilganda saqlanadi. ||| Сохранённых партий этого игрока пока нет. Партии сохраняются при открытии страницы турнира.
 Tournament history ||| Turnirlar tarixi ||| История турниров
 Latest news ||| So'nggi yangiliklar ||| Последние новости
-Chess World needs the Rookery server ||| Shaxmat olami uchun Rookery serveri kerak ||| Для «Мира шахмат» нужен сервер Rookery
-News, tournaments, results and broadcasts are served by the Rookery server. ||| Yangiliklar, turnirlar, natijalar va translyatsiyalarni Rookery serveri beradi. ||| Новости, турниры, результаты и трансляции предоставляет сервер Rookery.
+Chess World needs the Mateo server ||| Shaxmat olami uchun Mateo serveri kerak ||| Для «Мира шахмат» нужен сервер Mateo
+News, tournaments, results and broadcasts are served by the Mateo server. ||| Yangiliklar, turnirlar, natijalar va translyatsiyalarni Mateo serveri beradi. ||| Новости, турниры, результаты и трансляции предоставляет сервер Mateo.
 Everything happening in chess, in one place. ||| Shaxmatdagi hamma voqealar bir joyda. ||| Всё, что происходит в шахматах, — в одном месте.
 News, live tournaments, results, broadcasts and grandmasters — from official sources, with the source shown on every item. ||| Yangiliklar, jonli turnirlar, natijalar, translyatsiyalar va grossmeysterlar — rasmiy manbalardan, har bir elementda manba ko'rsatilgan. ||| Новости, турниры в прямом эфире, результаты, трансляции и гроссмейстеры — из официальных источников, с указанием источника у каждого материала.
 Watch now ||| Hozir ko'rish ||| Смотреть сейчас

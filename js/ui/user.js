@@ -10,7 +10,7 @@ export const PRESET_COUNT = PRESETS.length;
 
 export function avatarHtml(user, size = 40) {
   const u = user || {};
-  if (u.avatar === 'upload' && u.username) return `<span class="avatar-img" style="--s:${size}px"><img src="api/users/${encodeURIComponent(u.username)}/avatar" alt="" width="${size}" height="${size}" loading="lazy"></span>`;
+  if (u.avatar === 'upload' && u.username) return `<span class="avatar-img" style="--s:${size}px"><img src="api/users/${encodeURIComponent(u.username)}/avatar" alt="" width="${size}" height="${size}" loading="lazy" decoding="async"></span>`;
   const n = Math.min(PRESETS.length, Math.max(1, parseInt(String(u.avatar || 'preset:1').split(':')[1], 10) || 1));
   const [type, color, hue] = PRESETS[n - 1];
   return `<span class="avatar-img preset" style="--s:${size}px;--h:${hue}">${pieceSvg(type, color)}</span>`;

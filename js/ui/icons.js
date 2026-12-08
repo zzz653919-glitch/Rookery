@@ -46,6 +46,9 @@ const PATHS = {
   wifioff: '<path d="M2.5 9a15 15 0 0 1 6-3.3M21.5 9a15 15 0 0 0-5.2-3.1M5.5 12.5a10 10 0 0 1 3.2-2M18.5 12.5a10 10 0 0 0-3-1.9M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/><path d="m3 3 18 18"/>',
 };
 
+// Shared with the admin panel (admin/js/dom.js draws the same icons).
+export { PATHS as ICON_PATHS };
+
 export function icon(name, size = 20, cls = '') {
   const p = PATHS[name] || '';
   return `<svg class="icon ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;

@@ -7,7 +7,7 @@ import { subnav, bindSubnav, wget, fmtRange, fmtDate, statusChip, confirmChip, f
 
 export async function mount(root, ctx) {
   const { params } = ctx; const page = params.page || 'hub';
-  if (!net.available) { root.innerHTML = emptyState({ emoji: '🌍', title: t('Chess World needs the Rookery server'), body: t('News, tournaments, results and broadcasts are served by the Rookery server.') }); return; }
+  if (!net.available) { root.innerHTML = emptyState({ emoji: '🌍', title: t('Chess World needs the Mateo server'), body: t('News, tournaments, results and broadcasts are served by the Mateo server.') }); return; }
   if (['events', 'event'].includes(page)) return (await import('./world-events.js')).mount(root, ctx);
   if (['results', 'game'].includes(page)) return (await import('./world-games.js')).mount(root, ctx);
   if (['live', 'broadcasts'].includes(page)) return (await import('./world-live.js')).mount(root, ctx);
@@ -51,7 +51,7 @@ async function hub(root, { navigate }) {
         ${section(t('Uzbekistan chess'), [hrefOf('players'), t('Players')], (d.uzbekistan.news.length || d.uzbekistan.events.length || d.uzbekistan.players.length) ? `<div class="wlist">${d.uzbekistan.news.map((a) => `<a class="wrow" href="#/news/${encodeURIComponent(a.id)}"><b>${esc(a.title)}</b><span class="small muted">${fmtDate(a.publishedAt)}</span></a>`).join('')}${d.uzbekistan.events.map((e) => `<a class="wrow ev" href="#/world/event/${e.id}"><b>${esc(e.name)}</b>${statusChip(e.status)}</a>`).join('')}${d.uzbekistan.players.map((p) => `<a class="wrow" href="#/world/player/${esc(p.slug)}"><span>${flagOf(p.country)} <b>${esc(p.name)}</b></span><span class="small muted">${p.ratings?.standard ? p.ratings.standard + ' FIDE' : ''}</span></a>`).join('')}</div>` : empty(t('No Uzbekistan news yet.')))}
       </div>
       ${d.recent.length ? section(t('Recent world events'), [hrefOf('events'), t('Calendar')], `<div class="wgrid">${d.recent.slice(0, 4).map(evCard).join('')}</div>`) : ''}
-      ${d.rookery.length ? section('Rookery', [hrefOf('news'), t('All news')], `<div class="wgrid">${d.rookery.map((a) => artCard(a)).join('')}</div>`) : ''}`;
+      ${d.rookery.length ? section('Mateo', [hrefOf('news'), t('All news')], `<div class="wgrid">${d.rookery.map((a) => artCard(a)).join('')}</div>`) : ''}`;
     bindSubnav(root, navigate); stopCd = startCountdowns(root);
   }
   root.innerHTML = loader(); await draw();

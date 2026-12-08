@@ -1,4 +1,4 @@
-// Test helper: boots the real Rookery server on a free port with a throw-away data directory.
+// Test helper: boots the real Mateo server on a free port with a throw-away data directory.
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdtempSync, rmSync } from 'node:fs';

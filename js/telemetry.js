@@ -1,4 +1,4 @@
-// Anonymous usage statistics for the optional admin dashboard. Sent ONLY when Rookery is served by the admin server
+// Anonymous usage statistics for the optional admin dashboard. Sent ONLY when Mateo is served by the admin server
 // (see content.js) and the player has not switched it off in Settings. No account, name or progress data is sent:
 // just an event type, a lesson/puzzle id, a result and a random per-browser id that is not linked to a person.
 import { store } from './store.js';

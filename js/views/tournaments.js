@@ -12,7 +12,7 @@ const tcl = (x) => `${x.base >= 60 ? x.base / 60 : x.base + 's'}+${x.inc}`;
 const STATE = { upcoming: 'Starts soon', running: 'Running', finished: 'Finished' };
 
 export async function mount(root, { params, navigate }) {
-  if (!net.available) { root.innerHTML = emptyState({ emoji: '🏆', title: t('Tournaments need the Rookery server'), body: t('Events are organised from the admin panel of the server.') }); return; }
+  if (!net.available) { root.innerHTML = emptyState({ emoji: '🏆', title: t('Tournaments need the Mateo server'), body: t('Events are organised from the admin panel of the server.') }); return; }
   let timer = null, offM = null, offA = null, disposed = false;
   let all = false;
   async function list() {

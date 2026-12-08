@@ -99,6 +99,7 @@ export function mount(root, { navigate }) {
       p.level = result.level; p.levelSource = 'placement'; p.levelDate = result.date; p.onboarded = true;
       p.placement = { level: result.level, pct: result.pct, right: result.right, total: result.total, tiers: result.tiers, skills: result.skills, strengths: result.strengths, weaknesses: result.weaknesses, date: result.date, stoppedEarly };
     });
+    await store.update('settings', (s) => { if (s.playSetup) delete s.playSetup.level; }); // next game: difficulty from the new level
     track('placement_completed', result.level, result.level, result.pct);
     await markActivity();
     (await checkAchievements()).forEach((a) => toast(t('🏆 Achievement unlocked: {name}', { name: t(a.name) }), 'good'));

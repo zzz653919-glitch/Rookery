@@ -71,12 +71,12 @@ await go(P, 'news', 2500);
   check('news: articles from the feed appear with their category and source', /FIDE announces new rules/.test(t) && /Mock Chess/.test(t) && /Uzbek grandmaster wins/.test(t), t.slice(150, 700));
   check('news: article images load', (await P.$$eval('.wcard.news img', (i) => i.filter((x) => x.complete && x.naturalWidth > 0).length)) >= 1);
   await P.click('#n-cats button[data-c="fide"]'); await sleep(900);
-  const nn = (await P.$$('.wcard.news')).length; check('news: the category filter narrows the list', nn === 2 && /FIDE announces/.test(await text(P)) && !/Welcome to Rookery/.test(await text(P)), `${nn} cards`);
+  const nn = (await P.$$('.wcard.news')).length; check('news: the category filter narrows the list', nn === 2 && /FIDE announces/.test(await text(P)) && !/Welcome to Mateo/.test(await text(P)), `${nn} cards`);
   await P.click('.wcard.news:has-text("FIDE announces")'); await sleep(900);
   const a = await text(P);
   check('news: a feed article shows its excerpt and a link to the original, not a copy of the article', /council approved changes/.test(a) && /Read the full article at Mock Chess/i.test(a) && (await P.$eval('.notice-card a', (x) => x.href)) === 'https://example.org/a1');
   await go(P, 'news/welcome-to-rookery', 1500);
-  check('news: Rookery articles have a full article page', /Rookery brings everything/.test(await text(P)));
+  check('news: Mateo articles have a full article page', /Mateo brings everything/.test(await text(P)));
 }
 
 // tournaments calendar and event page

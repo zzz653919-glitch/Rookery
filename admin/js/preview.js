@@ -8,6 +8,10 @@ import { registerPieceSets, BOARD_THEMES, PIECE_THEMES, pieceSvg } from '../../j
 import { themeCss } from '../../js/content.js';
 import { LESSONS } from '../../js/data/lessons.js';
 import { t as tl, setLanguage, loadDictionary, pickLanguage } from '../../js/i18n/core.js';
+import { net } from '../../js/net.js';
+
+// The preview is a sandbox: no player account and no "lessons need a connection" gate (that gate is for players).
+net.sandbox = true;
 
 // Same language as the admin panel, so the real lesson player shows its buttons and feedback in it.
 {

@@ -39,8 +39,8 @@ export async function mount(host) {
       stat('chess', ps.tournaments.running + ps.tournaments.upcoming, 'Tournaments', `${ps.tournaments.running} running · ${ps.tournaments.upcoming} upcoming`)) : null,
     h('div', { class: 'grid g2', style: { marginTop: '14px' } },
       h('section', { class: 'card' }, h('h3', null, 'Most popular lessons'),
-        d.popular.length ? h('table', { class: 'data', style: { margin: '0 -14px' } }, h('thead', null, h('tr', null, ['Lesson', 'Completions', 'Starts', 'Learners'].map((t) => h('th', null, t)))),
-          h('tbody', null, d.popular.map((p) => h('tr', null, h('td', null, p.title, h('div', { class: 'sub' }, p.level || p.id)), h('td', null, p.completions), h('td', null, p.starts), h('td', null, p.learners)))))
+        d.popular.length ? h('div', { class: 'table-wrap', style: { margin: '0 -14px' } }, h('table', { class: 'data' }, h('thead', null, h('tr', null, ['Lesson', 'Completions', 'Starts', 'Learners'].map((t) => h('th', null, t)))),
+          h('tbody', null, d.popular.map((p) => h('tr', null, h('td', null, p.title, h('div', { class: 'sub' }, p.level || p.id)), h('td', null, p.completions), h('td', null, p.starts), h('td', null, p.learners))))))
           : emptyState('No lesson activity yet', 'Completions appear here once visitors use lessons on this server.')),
       h('section', { class: 'card' }, h('h3', null, 'Recent activity'),
         d.activity.length ? h('ul', { class: 'list' }, d.activity.map((a) => h('li', { class: 'item' }, h('span', { class: 'dot ' + (a.kind === 'admin' ? 'info' : 'good') }), h('div', { class: 'grow' }, describe(a), h('div', { class: 'sub faint small' }, `${a.kind === 'admin' ? 'Admin' : 'Player'} · ${ago(a.ts)}`)))))

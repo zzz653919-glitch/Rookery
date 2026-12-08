@@ -5,8 +5,8 @@ import { sha256, newToken, hashPassword, verifyPassword } from './security.mjs';
 
 export const USER_COOKIE = 'rk_user';
 export const USERNAME_RE = /^[A-Za-z0-9_-]{3,20}$/;
-const COMMON = new Set(['password', '12345678', '123456789', '1234567890', 'qwertyuiop', 'chessmaster', 'iloveyou1', 'password1', 'letmein123', 'rookery123', 'qwerty123']);
-const RESERVED = new Set(['admin', 'administrator', 'root', 'rookery', 'system', 'moderator', 'support', 'computer', 'stockfish', 'guest', 'anonymous']);
+const COMMON = new Set(['password', '12345678', '123456789', '1234567890', 'qwertyuiop', 'chessmaster', 'iloveyou1', 'password1', 'letmein123', 'rookery123', 'mateo123', 'qwerty123']);
+const RESERVED = new Set(['admin', 'administrator', 'root', 'rookery', 'mateo', 'system', 'moderator', 'support', 'computer', 'stockfish', 'guest', 'anonymous']);
 export const PRESET_AVATARS = 12;
 
 export function usernameProblem(u) {

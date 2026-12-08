@@ -18,7 +18,7 @@ export function openAuth(mode = 'login') {
     m.el.querySelector('#auth-body').innerHTML = `
       <div class="auth-head">
         <div class="segmented auth-tabs" role="tablist"><button type="button" role="tab" data-m="login" aria-pressed="${!reg}">${t('Sign in')}</button><button type="button" role="tab" data-m="register" aria-pressed="${reg}">${t('Create account')}</button></div>
-        <h2>${reg ? t('Join Rookery') : t('Welcome back')}</h2>
+        <h2>${reg ? t('Join Mateo') : t('Welcome back')}</h2>
         <p class="muted">${reg ? t('Play rated games online, climb the leaderboards and keep your progress on every device.') : t('Sign in to play online and sync your progress.')}</p>
       </div>
       <form id="auth-form" novalidate>
@@ -60,7 +60,7 @@ export function openAuth(mode = 'login') {
 
 // Use before any action that needs an account: await ensureSignedIn() — false means the player declined.
 export async function ensureSignedIn(mode = 'login') {
-  if (!net.available) { toast(t('Online play needs the Rookery server.'), 'bad'); return false; }
+  if (!net.available) { toast(t('Online play needs the Mateo server.'), 'bad'); return false; }
   if (net.user) return true;
   return openAuth(mode);
 }
@@ -73,7 +73,7 @@ export function showAuthPrompt() {
   const seen = () => { try { localStorage.setItem(PROMPT_KEY, '1'); } catch { /* ignore */ } };
   let choice = null;
   const m = modal(`<div class="auth-prompt">
-    <h2>${t('Welcome to Rookery')}</h2>
+    <h2>${t('Welcome to Mateo')}</h2>
     <p class="muted">${t('Create an account to play rated games online, save your progress and join tournaments — or sign in if you already have one.')}</p>
     <div class="col" style="gap:10px;margin-top:16px">
       <button class="btn primary lg block" id="ap-signup" type="button">${t('Sign up')}</button>

@@ -26,7 +26,7 @@ if (!process.env.E2E_AUTH_PROMPT) { const _nc = browser.newContext.bind(browser)
   const z = await reg('Zoya'); await reg('Yusuf');
   await J(z, 'POST', '/api/reports', { username: 'Yusuf', reason: 'abuse', detail: 'rude in chat' });
   const ad = client(BASE); if ((await ad.login()).status !== 200) throw new Error('admin sign-in'); // Google sign-in via the mock provider
-  await J(ad, 'POST', '/api/admin/news', { title: 'Welcome to Rookery', summary: 'Hello', body: '<p>First article</p>', status: 'published' });
+  await J(ad, 'POST', '/api/admin/news', { title: 'Welcome to Mateo', summary: 'Hello', body: '<p>First article</p>', status: 'published' });
   await J(ad, 'POST', '/api/admin/tournaments', { name: 'Friday Arena', description: 'Fast fun', base: 180, inc: 0, startsAt: new Date(Date.now() + 86400000).toISOString(), durationMin: 60 });
 }
 process.on('unhandledRejection', (e) => { console.log('FAIL  unexpected error  -> ' + (e?.stack || e)); process.exit(1); });
@@ -60,7 +60,7 @@ const DATA = new Set([...LESSONS.flatMap(lessonStrings), ...PUZZLES.flatMap(puzz
 import uzAdmin from '../../admin/js/i18n/ui.uz.js';
 import ruAdmin from '../../admin/js/i18n/ui.ru.js';
 const DONE = new Set([...Object.values(uzAdmin), ...Object.values(ruAdmin)]); // texts that were translated once already and pass through h() again
-const isData = (s) => /^(?:Fast fun|win 2 points, draw 1)$/.test(s) || /^FIDE \d+$/.test(s) || /^(?:Magnus Carlsen|Hikaru Nakamura|Fabiano Caruana|Gukesh Dommaraju|Nodirbek Abdusattorov|Javokhir Sindarov|Alireza Firouzja|Ian Nepomniachtchi|Rameshbabu Praggnanandhaa|Lichess Blog|FIDE News|Chess\.com News)$/.test(s) || /^(?:Yutuqlar va o'tishlar|Достижения и переходы|Texnologiya va qoidalar|Технологии и правила|Intervyular|Интервью)$/.test(s) || DATA.has(s) || DONE.has(s) || (s.length > 5 && [...DATA].some((d) => d.includes(s))) || /^[a-z][a-z.]*( [a-z]+)*( · \d+)?$/.test(s) || /^[\w.\[\]]+: $/.test(s) || /^[A-Z][a-z]{2} \d+, \d{4}/.test(s) || /^(?:O'zbekcha|Русский|English)$/.test(s) || /^\d\.\w/.test(s) || /^\{.*\}$/.test(s) || /FEN needs|FEN has|FEN:/.test(s) || !/[A-Za-z]{3,}/.test(s) || /^[\w.#:/-]+$/.test(s) || /^[rnbqkpRNBQKP1-8/]+ [wb] /.test(s) || /^(?:boss|Rookery|Rookery Admin)$/.test(s)
+const isData = (s) => /^(?:Fast fun|win 2 points, draw 1)$/.test(s) || /^FIDE \d+$/.test(s) || /^(?:Magnus Carlsen|Hikaru Nakamura|Fabiano Caruana|Gukesh Dommaraju|Nodirbek Abdusattorov|Javokhir Sindarov|Alireza Firouzja|Ian Nepomniachtchi|Rameshbabu Praggnanandhaa|Lichess Blog|FIDE News|Chess\.com News)$/.test(s) || /^(?:Yutuqlar va o'tishlar|Достижения и переходы|Texnologiya va qoidalar|Технологии и правила|Intervyular|Интервью)$/.test(s) || DATA.has(s) || DONE.has(s) || (s.length > 5 && [...DATA].some((d) => d.includes(s))) || /^[a-z][a-z.]*( [a-z]+)*( · \d+)?$/.test(s) || /^[\w.\[\]]+: $/.test(s) || /^[A-Z][a-z]{2} \d+, \d{4}/.test(s) || /^(?:O'zbekcha|Русский|English)$/.test(s) || /^\d\.\w/.test(s) || /^\{.*\}$/.test(s) || /FEN needs|FEN has|FEN:/.test(s) || !/[A-Za-z]{3,}/.test(s) || /^[\w.#:/-]+$/.test(s) || /^[rnbqkpRNBQKP1-8/]+ [wb] /.test(s) || /^(?:boss|Mateo|Mateo Admin)$/.test(s)
   || [...DATA].some((d) => d && s.includes(d)) || /^[a-h][1-8]/.test(s) || /\.(svg|png)$/.test(s) || /^<\/?p>/.test(s);
 
 async function crawl(page) {

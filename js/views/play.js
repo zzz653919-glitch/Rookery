@@ -49,7 +49,7 @@ export async function mount(root) {
         <div><div class="eyebrow">${t('Play')}</div><h1>${t('Play the computer')}</h1>
         <p>${t('The engine runs entirely on this device, so you can play without an internet connection.')}</p></div>
       </div>
-      <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start" id="setup-grid">
+      <div class="grid setup-grid" id="setup-grid">
         <div class="card stack">
           <div class="opt-group"><label class="lbl">${t('You play')}</label>
             <div class="segmented" id="seg-color" role="group" aria-label="${t('Your colour')}">

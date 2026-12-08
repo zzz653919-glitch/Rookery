@@ -132,7 +132,7 @@ export async function backupDatabase(label = 'manual') {
   if (backend.kind !== 'file') return null;
   mkdirSync(config.backupDir, { recursive: true, mode: 0o700 });
   const stamp = now().replace(/[:.]/g, '-');
-  const target = join(config.backupDir, `rookery-${stamp}-${label}.db`);
+  const target = join(config.backupDir, `mateo-${stamp}-${label}.db`);
   await getDb().exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
   return target;
 }

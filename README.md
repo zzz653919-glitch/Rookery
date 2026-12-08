@@ -1,6 +1,6 @@
-# Rookery — a chess platform
+# Mateo — a chess platform
 
-Rookery is a complete chess website: **play rated games online** against real people (matchmaking, private room links, spectating,
+Mateo is a complete chess website: **play rated games online** against real people (matchmaking, private room links, spectating,
 tournaments), **play Stockfish 19** at eight strengths, **learn** with lessons, puzzles, an opening explorer and an endgame trainer,
 and **review games** with an analysis board. It speaks **English, Uzbek and Russian**, has dark and light themes, works on phones,
 and keeps working offline for everything that does not need other people.
@@ -44,7 +44,7 @@ Node 22.13 or newer. `npm install` is only needed for the optional Turso driver 
 
 ## Chess World
 
-A media centre inside Rookery (`#/world`). Nothing in it is invented: every value comes from an upstream response or from an administrator, and every item names its source.
+A media centre inside Mateo (`#/world`). Nothing in it is invented: every value comes from an upstream response or from an administrator, and every item names its source.
 
 | Data | Where it comes from |
 | --- | --- |
@@ -86,7 +86,9 @@ Behaviour worth knowing:
 
 ```
 index.html, manifest.webmanifest, sw.js, precache.json   app shell, PWA, offline cache list
-css/styles.css, css/platform.css                         design system and the platform layer (themes, responsive)
+css/tokens.css                                           design tokens shared by the site and the admin panel (fonts, colours,
+                                                         gold key, glass surfaces, radii, shadows; dark + light)
+css/styles.css, platform.css, fusion.css, world.css      site components, platform layer, emerald-glass-and-gold look, Chess World
 js/app.js                                                shell, hash router, navigation, session bootstrap
 js/net.js, js/realtime.js, js/sync.js, js/auth-ui.js     API client + session, WebSocket/polling, progress sync, sign-in dialog
 js/chess/rules.js, engine.js                             rules (shared with the server) and the built-in engine
@@ -97,7 +99,7 @@ js/data/                                                 lessons, placement, puz
 js/i18n/                                                 core, runtime, dictionaries (uz/ru)
 engine/stockfish/                                        Stockfish 19 lite WASM + notice
 server/                                                  app, routes (users, games, community, admin), games, rating, realtime, db, migrations
-admin/                                                   the admin panel (SPA)
+admin/                                                   the admin panel (SPA); admin/css/admin.css lays it out with css/tokens.css
 api/index.mjs, vercel.json                               Vercel serverless entry
 scripts/                                                 serve, precache, puzzle generators, i18n tools
 tests/                                                   unit + API tests (node --test) and browser e2e (tests/e2e)

@@ -1,6 +1,6 @@
-# Putting Rookery on the internet
+# Putting Mateo on the internet
 
-Rookery is plain static files: no build step, no server code. Any static host works. HTTPS is required for the
+Mateo is plain static files: no build step, no server code. Any static host works. HTTPS is required for the
 service worker (offline mode) and "install as app" — every host below gives you HTTPS automatically.
 
 **Before every deploy** refresh the offline file list:
@@ -19,14 +19,14 @@ npm run precache      # rewrites precache.json (also done automatically by `npm 
 
 ## Option 2 — Netlify
 
-Drag the whole `rookery` folder onto https://app.netlify.com/drop . No settings needed.
+Drag the whole project folder onto https://app.netlify.com/drop . No settings needed.
 (Optional: add a `_headers` file with `/sw.js` → `Cache-Control: no-cache`.)
 
 ## Option 3 — GitHub Pages
 
 1. Create a repository and upload the project files (not `scripts/out`, which is only generator scratch data).
 2. Settings → Pages → *Deploy from a branch* → `main` / root.
-3. The site is served from `https://<user>.github.io/<repo>/`. Rookery uses relative paths, so a sub-folder works.
+3. The site is served from `https://<user>.github.io/<repo>/`. Mateo uses relative paths, so a sub-folder works.
 
 ## After deploying
 

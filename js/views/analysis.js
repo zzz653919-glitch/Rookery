@@ -61,7 +61,7 @@ export async function mount(root, { navigate }) {
     $('#play').onclick = () => { if (auto) { clearInterval(auto); auto = null; return; } if (ply >= plies.length) setPly(0); auto = setInterval(() => { if (ply >= plies.length) { clearInterval(auto); auto = null; return; } setPly(ply + 1); }, 900); };
     $('#analyze').onclick = analyzeAll;
     $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(game.pgn(headers)); toast(t('PGN copied to clipboard'), 'good'); } catch { toast(t('Copy failed'), 'bad'); } };
-    $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([game.pgn(headers)], { type: 'application/x-chess-pgn' })); a.download = 'rookery-game.pgn'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+    $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([game.pgn(headers)], { type: 'application/x-chess-pgn' })); a.download = 'mateo-game.pgn'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
     $('#other').onclick = () => { game = null; token++; analyzing = false; draw(); };
     const keys = (e) => { if (e.target.matches('input,textarea')) return; if (e.key === 'ArrowLeft') { e.preventDefault(); setPly(ply - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); setPly(ply + 1); } };
     document.addEventListener('keydown', keys); wire.keys = keys;

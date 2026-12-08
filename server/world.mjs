@@ -8,7 +8,7 @@ import { parseFeed } from './feeds.mjs';
 import { Chess } from '../js/chess/rules.js';
 import { FIDE_TO_ISO2, countryName } from '../js/data/countries.js';
 
-const UA = 'RookeryChess/1.0 (+https://rookery-play.vercel.app; chess news and broadcast reader)';
+const UA = 'MateoChess/1.0 (+https://www.mateo.uz; chess news and broadcast reader)';
 export class WorldError extends Error { constructor(m, status = 502) { super(m); this.status = status; } }
 
 // ------------------------------------------------------------------------------------------------ safe upstream access

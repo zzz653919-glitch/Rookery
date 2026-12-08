@@ -1,4 +1,4 @@
-// Rookery chess rules engine (original implementation, no dependencies).
+// Mateo chess rules engine (original implementation, no dependencies).
 // 0x88 board, make/unmake, full legality, SAN, FEN, draw detection.
 // Verified against standard perft node counts (see tests/perft.test.mjs).
 
@@ -583,7 +583,7 @@ export class Chess {
 
   pgn(headers = {}) {
     const h = Object.assign({
-      Event: 'Rookery game', Site: 'Rookery', Date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
+      Event: 'Mateo game', Site: 'Mateo', Date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
       Round: '-', White: 'White', Black: 'Black', Result: this.status().result,
     }, headers);
     if (this.startFen !== START_FEN) { h.SetUp = '1'; h.FEN = this.startFen; }

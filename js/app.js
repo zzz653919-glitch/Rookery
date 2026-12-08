@@ -1,4 +1,4 @@
-// Rookery app shell: layout, hash router, theme, offline status.
+// Mateo app shell: layout, hash router, theme, offline status.
 import { store, currentStreak } from './store.js';
 import { icon, LOGO } from './ui/icons.js';
 import { $, $$, esc, toast, modal } from './ui/dom.js';
@@ -84,7 +84,7 @@ export function parseRoute() {
 }
 
 const userCard = () => {
-  if (!net.available) return `<div class="user-card offline">${icon('wifioff', 18)}<div><b>${t('Offline mode')}</b><small>${t('Online features need the Rookery server')}</small></div></div>`;
+  if (!net.available) return `<div class="user-card offline">${icon('wifioff', 18)}<div><b>${t('Offline mode')}</b><small>${t('Online features need the Mateo server')}</small></div></div>`;
   if (!net.user) return `<div class="user-card guest"><div class="row"><button class="btn primary sm grow" id="btn-signin" type="button">${t('Sign in')}</button><button class="btn sm grow" id="btn-signup" type="button">${t('Sign up')}</button></div></div>`;
   const r = net.ratings; const best = r ? Math.max(r.bullet.rating, r.blitz.rating, r.rapid.rating, r.classical.rating) : 1200;
   return `<a class="user-card me" href="#/profile" title="${t('Profile')}">${avatarHtml(net.user, 40)}<div><b>${esc(net.user.username)}</b><small>${flag(net.user.country)} ${t('Rating')} ${best}</small></div></a>`;
@@ -121,13 +121,23 @@ function moreSheet() {
   m.el.querySelector('#lang-sel-sheet').onchange = (e) => changeLanguage(e.target.value);
 }
 
+// Phones and small tablets: the sidebar becomes a drawer opened from the top bar's menu button.
+const LOGO_TOP = LOGO.replace('id="lg"', 'id="lg-top"').replace('url(#lg)', 'url(#lg-top)'); // unique gradient id: the sidebar copy may be hidden
+function setDrawer(open) {
+  document.body.classList.toggle('nav-open', open);
+  const btn = $('#menu-btn'), scrim = $('#nav-scrim'), side = $('#sidebar');
+  if (btn) { btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = icon(open ? 'x' : 'menu', 22); btn.setAttribute('aria-label', open ? t('Close menu') : t('Menu')); }
+  if (scrim) scrim.hidden = !open;
+  if (open) side?.querySelector('.nav a, a, button')?.focus({ preventScroll: true });
+}
+
 function buildShell() {
   const app = appEl();
   app.hidden = false;
   const item = (n, size) => `<a href="#/${n.id}" data-nav="${n.id}">${icon(n.icon, size)}<span>${t(n.label)}</span>${n.badge ? `<i class="nav-badge" data-badge="${n.badge}" hidden></i>` : ''}</a>`;
   app.innerHTML = `
-    <aside class="sidebar" aria-label="${t('Main')}">
-      <a class="brand" href="#/home" aria-label="${t('Rookery home')}">${LOGO}<div><div class="brand-name">Rookery</div><div class="brand-sub">${t('Chess platform')}</div></div></a>
+    <aside class="sidebar" id="sidebar" aria-label="${t('Main')}">
+      <a class="brand" href="#/home" aria-label="${t('Mateo home')}">${LOGO}<div><div class="brand-name">Mateo</div><div class="brand-sub">${t('Chess platform')}</div></div></a>
       <a class="btn primary lg block play-cta" href="#/play">${icon('play', 20)} ${t('Play chess')}</a>
       <nav class="nav" aria-label="${t('Primary')}">${NAV.map((n) => item(n, 20)).join('')}</nav>
       <div class="sidebar-foot">
@@ -139,7 +149,8 @@ function buildShell() {
     </aside>
     <div class="main">
       <header class="topbar">
-        <a class="brand" href="#/home">${LOGO}<div class="brand-name">Rookery</div></a>
+        <button class="btn icon-btn ghost menu-btn" id="menu-btn" type="button" aria-label="${t('Menu')}" aria-controls="sidebar" aria-expanded="false">${icon('menu', 22)}</button>
+        <a class="brand" href="#/home">${LOGO_TOP}<div class="brand-name">Mateo</div></a>
         <div class="grow"></div>
         <a class="btn sm ghost admin-link" href="/admin/">${t('Admin')}</a>
         <div id="top-user"></div>
@@ -147,6 +158,7 @@ function buildShell() {
       </header>
       <main id="view" tabindex="-1"></main>
     </div>
+    <div class="nav-scrim" id="nav-scrim" hidden></div>
     <nav class="bottomnav" aria-label="${t('Primary mobile')}">
       ${NAV.filter((n) => n.id === 'home' || n.main).map((n) => item(n, 22)).join('')}
       <button type="button" id="more-btn" data-nav="more">${icon('menu', 22)}<span>${t('More')}</span><i class="nav-badge" data-badge="friends" hidden></i></button>
@@ -154,6 +166,11 @@ function buildShell() {
   $('#theme-btn').onclick = $('#theme-btn-m').onclick = toggleTheme;
   $('#lang-sel').onchange = (e) => changeLanguage(e.target.value);
   $('#more-btn').onclick = moreSheet;
+  $('#menu-btn').onclick = () => setDrawer(!document.body.classList.contains('nav-open'));
+  $('#nav-scrim').onclick = () => setDrawer(false);
+  $('#sidebar').addEventListener('click', (e) => { if (e.target.closest('a[href]')) setDrawer(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { setDrawer(false); $('#menu-btn').focus(); } });
+  matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) setDrawer(false); });
   updateThemeButtons();
   updateStreak();
   renderUser();
@@ -215,11 +232,13 @@ async function route() {
   [sidebar, topbar, bottom].forEach((el) => { if (el) el.style.display = focus ? 'none' : ''; });
   app.style.gridTemplateColumns = focus ? '1fr' : '';
 
+  setDrawer(false);
   const mount = $('#view');
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   mount.innerHTML = `<div class="view"><div class="row" style="justify-content:center;padding:80px;color:var(--muted)"><span class="spinner"></span><span>${t('Loading')}<span class="dots"></span></span></div></div>`;
   $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === r.nav));
-  document.title = `${t(NAV.find((n) => n.id === r.nav)?.label ?? 'Rookery')} · Rookery`;
+  const navLabel = NAV.find((n) => n.id === r.nav)?.label;
+  document.title = navLabel ? `${t(navLabel)} · Mateo` : 'Mateo';
   document.body.dataset.route = r.name;
 
   try {
@@ -276,5 +295,5 @@ async function boot() {
 
 boot().catch((e) => {
   console.error(e);
-  document.getElementById('splash').innerHTML = `<div class="splash-inner"><div>${t('Rookery could not start: {error}', { error: esc(e.message || e) })}</div></div>`;
+  document.getElementById('splash').innerHTML = `<div class="splash-inner"><div>${t('Mateo could not start: {error}', { error: esc(e.message || e) })}</div></div>`;
 });
