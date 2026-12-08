@@ -10,6 +10,8 @@ import { changeLanguage } from '../i18n/runtime.js';
 
 export async function chooseLevel(levelId, source = 'manual') {
   await store.update('profile', (p) => { p.level = levelId; p.levelSource = source; p.levelDate = new Date().toISOString(); p.onboarded = true; });
+  // the computer's default difficulty follows the new level from the next game on (a level picked earlier is forgotten)
+  await store.update('settings', (s) => { if (s.playSetup) delete s.playSetup.level; });
   await checkAchievements();
 }
 
