@@ -1,5 +1,5 @@
 {
- "version": "c9d5386c3c",
+ "version": "29a0605be1",
  "files": [
   "./",
   "ADMIN.md",
@@ -48,6 +48,7 @@
   "js/auth-ui.js",
   "js/chess/engine.js",
   "js/chess/rules.js",
+  "js/chess/strength.js",
   "js/content.js",
   "js/data/countries.js",
   "js/data/endgames.js",
