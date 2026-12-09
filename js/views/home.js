@@ -11,7 +11,7 @@ import { miniBoard } from '../ui/mini.js';
 import { pieceSvg } from '../ui/pieces.js';
 import { openAuth } from '../auth-ui.js';
 import { dailyPuzzle, puzzleLevelFor } from './puzzles.js';
-import { t, th, tn, getLang } from '../i18n/core.js';
+import { t, th, tn, getLang, fmtLocalDate } from '../i18n/core.js';
 import { levelName, levelFocus } from '../i18n/names.js';
 import { net, get } from '../net.js';
 import { tcLabel, resultText } from './game.js';
@@ -20,7 +20,7 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const FAST = [[60, 0, 'Bullet'], [180, 2, 'Blitz'], [600, 0, 'Rapid'], [1800, 0, 'Classical']];
 const CAT = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', classical: 'Classical' };
 const dayOfYear = () => Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
-const fdate = (iso) => { try { return new Date(iso).toLocaleDateString(getLang(), { month: 'short', day: 'numeric' }); } catch { return ''; } };
+const fdate = (iso) => fmtLocalDate(iso, { month: 'short', day: 'numeric' });
 
 export function mount(root) {
   const profile = store.get('profile'), lv = levelById(profile.level);
@@ -111,7 +111,7 @@ async function loadOnline(root) {
   }).catch(() => fill('#t-body', ''));
   get('/api/world/home?lang=' + getLang()).then((w) => {
     const el = $('#w-strip'); if (!el || !(w.live.length || w.breaking.length || w.featuredBroadcast)) return;
-    const ago = (iso) => { try { return new Date(iso).toLocaleDateString(getLang(), { month: 'short', day: 'numeric' }); } catch { return ''; } };
+    const ago = (iso) => fmtLocalDate(iso, { month: 'short', day: 'numeric' });
     el.hidden = false;
     el.innerHTML = `<div class="row spread"><div class="eyebrow">${icon('globe', 14)} ${t('Chess World')}</div><a class="small more" href="#/world">${t('Open Chess World')} ${icon('arrow', 14)}</a></div>
       <div class="fx-world-grid">

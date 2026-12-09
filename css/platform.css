@@ -100,7 +100,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .tc-group { margin-bottom: 16px; }
 .tc-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .tc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
-.tc-btn { padding: 12px 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); text-align: center; display: grid; gap: 2px; transition: transform .15s var(--ease), border-color .2s, background .2s; }
+.tc-btn { min-width: 0; padding: 12px 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); text-align: center; display: grid; gap: 2px; transition: transform .15s var(--ease), border-color .2s, background .2s; }
 .tc-btn b { font-size: 1.2rem; }
 .tc-btn small { color: var(--muted); font-size: .72rem; }
 .tc-btn:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
@@ -184,7 +184,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .setup-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
-  .online-layout { grid-template-columns: 1fr; }
+  .online-layout { grid-template-columns: minmax(0, 1fr); }
   .home-grid { grid-template-columns: 1fr; } .home-grid .daily { grid-column: auto; }
   .featured-game .fg-grid { grid-template-columns: 1fr; justify-items: center; }
   .profile-head { gap: 14px; } .ph-actions { width: 100%; }
@@ -199,7 +199,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 }
 @media (max-width: 480px) {
   .bottomnav span { font-size: .62rem; }
-  .tc-grid { grid-template-columns: repeat(3, 1fr); }
+  .tc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mode-card .mode-ic { width: 46px; height: 46px; }
   .cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }

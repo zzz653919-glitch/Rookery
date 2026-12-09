@@ -1,7 +1,7 @@
 // Player profile: avatar, ratings, statistics, game history, favourite openings, achievements and learning progress.
 import { esc, icon, modal, toast, emptyState, loader, progressBar } from '../ui/dom.js';
 import { avatarHtml, flag, presetAvatar, PRESET_COUNT, COUNTRIES } from '../ui/user.js';
-import { t, getLang } from '../i18n/core.js';
+import { t, getLang, fmtLocalDate } from '../i18n/core.js';
 import { net, get, post, updateProfile, api, logout, onAuth } from '../net.js';
 import { ensureSignedIn } from '../auth-ui.js';
 import { store, currentStreak } from '../store.js';
@@ -12,7 +12,7 @@ import { Chess } from '../chess/rules.js';
 import { resultText, tcLabel } from './game.js';
 
 const CATS = [['bullet', 'Bullet', 'bolt'], ['blitz', 'Blitz', 'flame'], ['rapid', 'Rapid', 'clock'], ['classical', 'Classical', 'crown'], ['puzzle', 'Puzzles', 'puzzle']];
-const since = (iso) => { try { return new Date(iso).toLocaleDateString(getLang(), { year: 'numeric', month: 'long' }); } catch { return ''; } };
+const since = (iso) => fmtLocalDate(iso, { year: 'numeric', month: 'long' });
 
 export async function mount(root, { params, navigate }) {
   const own = !params.name;

@@ -259,3 +259,6 @@ table.data td.actions { text-align: right; white-space: nowrap; } td .sub { colo
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* phones: form fields at 16px, so iOS does not zoom the page when a field gets focus */
+@media (max-width: 900px) { input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]), select, select.lang-select, textarea { font-size: 16px; } }

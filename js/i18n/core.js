@@ -16,6 +16,33 @@ let lang = 'en';
 let dict = {};
 
 export const getLang = () => lang;
+
+// Dates in the interface language. Some browsers ship without Uzbek month names and print "M12 9" instead of
+// "9-dek"; for them the Uzbek month names below are used.
+const UZ_MONTHS = {
+  short: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'],
+  long: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
+};
+let uzIntlOk;
+const two = (n) => String(n).padStart(2, '0');
+export function fmtLocalDate(value, opts = { year: 'numeric', month: 'short', day: 'numeric' }) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (value == null || value === '' || isNaN(d)) return '';
+  const named = opts.month === 'short' || opts.month === 'long' || opts.dateStyle;
+  if (lang === 'uz' && named) {
+    if (uzIntlOk === undefined) { try { uzIntlOk = !/M\d/.test(new Intl.DateTimeFormat('uz-UZ', { month: 'short' }).format(new Date(2020, 0, 15))); } catch { uzIntlOk = false; } }
+    if (!uzIntlOk) {
+      const withDay = opts.day || opts.dateStyle;
+      const m = UZ_MONTHS[opts.month === 'long' ? 'long' : 'short'][d.getMonth()];
+      let s = withDay ? `${d.getDate()}-${m}` : m;
+      if (opts.year || opts.dateStyle) s += `${withDay ? ',' : ''} ${d.getFullYear()}`;
+      if (opts.timeStyle || opts.hour) s += `, ${two(d.getHours())}:${two(d.getMinutes())}`;
+      return s;
+    }
+  }
+  const loc = lang === 'uz' ? 'uz-UZ' : lang;
+  try { return opts.timeStyle || opts.hour ? d.toLocaleString(loc, opts) : d.toLocaleDateString(loc, opts); } catch { return d.toDateString(); }
+}
 export const isLang = (id) => LANG_IDS.includes(id);
 
 // Best supported language for a browser language list (['uz-UZ', 'ru', 'en-US']).

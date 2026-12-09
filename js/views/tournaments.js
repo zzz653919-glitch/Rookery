@@ -1,12 +1,12 @@
 // Arena tournaments: score as many points as you can in the time window.
 import { esc, icon, toast, emptyState, loader } from '../ui/dom.js';
 import { avatarHtml, flag } from '../ui/user.js';
-import { t, getLang } from '../i18n/core.js';
+import { t, getLang, fmtLocalDate } from '../i18n/core.js';
 import { net, get, post, onAuth } from '../net.js';
 import { onMatched } from '../realtime.js';
 import { ensureSignedIn } from '../auth-ui.js';
 
-const when = (iso) => { try { return new Date(iso).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso; } };
+const when = (iso) => fmtLocalDate(iso, { dateStyle: 'medium', timeStyle: 'short' }) || iso;
 const left = (iso) => { const s = Math.max(0, Math.round((Date.parse(iso) - Date.now()) / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m ${s % 60}s`; };
 const tcl = (x) => `${x.base >= 60 ? x.base / 60 : x.base + 's'}+${x.inc}`;
 const STATE = { upcoming: 'Starts soon', running: 'Running', finished: 'Finished' };

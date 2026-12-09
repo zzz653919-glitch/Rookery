@@ -1,5 +1,5 @@
 // Shared helpers for the Chess World pages: sub-navigation, dates, status chips, countdowns, names, a replay board and an evaluation graph.
-import { t, getLang } from '../i18n/core.js';
+import { t, getLang, fmtLocalDate } from '../i18n/core.js';
 import { esc, icon } from './dom.js';
 import { get } from '../net.js';
 import { flagEmoji, countryName } from '../data/countries.js';
@@ -24,8 +24,8 @@ export function wget(path, params = {}) {
   return get(`/api/world/${path}${path.includes('?') ? '&' : '?'}${q}`);
 }
 
-export const fmtDate = (iso, opts = { year: 'numeric', month: 'short', day: 'numeric' }) => { try { return iso ? new Date(iso).toLocaleDateString(getLang() === 'uz' ? 'uz-UZ' : getLang(), opts) : ''; } catch { return ''; } };
-export const fmtTime = (iso) => { try { return iso ? new Date(iso).toLocaleString(getLang() === 'uz' ? 'uz-UZ' : getLang(), { dateStyle: 'medium', timeStyle: 'short' }) : ''; } catch { return ''; } };
+export const fmtDate = (iso, opts = { year: 'numeric', month: 'short', day: 'numeric' }) => (iso ? fmtLocalDate(iso, opts) : '');
+export const fmtTime = (iso) => (iso ? fmtLocalDate(iso, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 export function fmtRange(a, b) {
   if (!a) return t('Date to be announced');
   const x = new Date(a), y = b ? new Date(b) : null; const o = { month: 'short', day: 'numeric' };

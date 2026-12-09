@@ -92,6 +92,11 @@ input, select, textarea { background: var(--control-bg); border-color: var(--gla
 .home-hero > *, .fx-stage, .fx-mode, .fx-widgets > * { min-width: 0; }
 main#view:focus, #view:focus { outline: none; }
 .fx-chips a, .btn { white-space: nowrap; }
+/* a long label (e.g. Russian "Пройти тест на определение уровня") may wrap on a narrow phone instead of pushing the page sideways */
+.btn-row .btn { max-width: 100%; }
+/* full-width buttons: a long label wraps inside the button instead of running past its edge */
+.btn.block { white-space: normal; text-align: center; }
+@media (max-width: 1180px) { .btn-row .btn { white-space: normal; text-align: center; } }
 .fx-mode.green, .fx-mode.teal { color: #efe8d6; }
 .fx-mode.gold { color: #1b1407; }
 :root[data-theme='light'] .fx-stage .cap b { color: #7d5f12; }
@@ -241,3 +246,52 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 html[data-offline] body::after { content: ''; position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .42); pointer-events: none; animation: fade .4s both; }
 html[data-offline] body { padding-top: 30px; }
 :root[data-theme='light'][data-offline] body::after { background: rgba(10, 20, 15, .3); }
+
+/* ---- responsive pass (checked at 320–1920px in uz / ru / en) ---- */
+/* chips, icon buttons: never squeezed or broken over two lines */
+.chip { white-space: nowrap; }
+.icon-btn { flex: none; }
+/* a row of buttons next to icon buttons (openings explorer …): the text button gives way, not the icons */
+@media (max-width: 560px) { .row > .btn:not(.icon-btn) { min-width: 0; white-space: normal; text-align: center; line-height: 1.15; } }
+/* game controls beside the board: the side panel is narrow on laptops too, so labels wrap inside their button */
+.side-panel .card > .grid.cols-2 .btn { white-space: normal; line-height: 1.15; padding-inline: 10px; text-align: center; }
+/* mode tiles on the home page: the label keeps clear of the piece artwork */
+.fx-mode .tag { right: 128px; flex-wrap: wrap; row-gap: 2px; }
+.fx-mode h3 { overflow-wrap: break-word; }
+@media (min-width: 901px) and (max-width: 1180px) {
+  .fx-modes, .fx-widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx-widgets > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) { .fx-mode .tag { right: 94px; } }
+@media (max-width: 420px) {
+  .fx-modes { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fx-mode { min-height: 0; padding: 44px 104px 16px 18px; justify-content: flex-start; }
+  .fx-mode .art { width: 80px; height: 80px; top: calc(50% - 40px); right: 14px; }
+  .fx-mode .tag { right: 104px; }
+  .fx-mode p { display: block; }
+}
+/* player strip of a game: the avatar lines up with the name, not with the (often empty) captured-pieces line */
+.player-bar > .avatar, .player-bar > .avatar-img { align-self: flex-start; margin-top: 8px; }
+/* phones: a game page starts with the board, the title and the "new game" button share one line */
+@media (max-width: 560px) {
+  .page-head.compact { flex-wrap: nowrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .page-head.compact > div:first-child { min-width: 0; }
+  .page-head.compact h1 { font-size: 1.25rem; line-height: 1.2; }
+  .page-head.compact .btn-row { flex: none; }
+  .player-bar { min-height: 44px; padding: 4px 2px; }
+}
+/* touch: small text links get a full-size hit area */
+@media (pointer: coarse), (max-width: 900px) {
+  a.more, .row.spread > a.small { min-height: 40px; display: inline-flex; align-items: center; }
+  .stack > a:not([class]) { display: block; padding-block: 9px; }
+  a.row.spread { min-height: 44px; }
+  .fx-ticker .items a { display: inline-flex; align-items: center; min-height: 38px; }
+}
+/* phones: form fields at 16px, so iOS does not zoom the page when a field gets focus */
+@media (max-width: 900px) { input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px; } }
+/* bottom navigation: a label that needs two lines on a narrow phone stays centred under its icon */
+.bottomnav span { text-align: center; line-height: 1.12; }
+/* endgame cards: when the card is too narrow for the board and the text side by side, the text goes under the board */
+.eg-card { flex-wrap: wrap; justify-content: center; }
+.eg-card > div:last-child { flex: 1 1 130px; min-width: 0; }
+.eg-card b { overflow-wrap: break-word; }
