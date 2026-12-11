@@ -2,10 +2,10 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, newDataDir, removeDir, client } from './lib/server.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { resolveSiteTheme, isActiveOn, todayIn, BUILTIN_THEMES, SITE_THEME_DEFAULTS, DECORATIONS, REMOVED_THEMES } from '../server/site-themes.mjs';
-import { DESIGNS, DESIGN_IDS, designArt, previewSvg } from '../js/site-theme-art.js';
+import { DESIGNS, DESIGN_IDS, PHOTOS, photoFiles, designArt, previewSvg } from '../js/site-theme-art.js';
 
 const T = BUILTIN_THEMES.map((t) => ({ id: t.id, name: t.name, type: t.type, enabled: true, priority: t.priority, startsOn: t.starts_on, endsOn: t.ends_on, recurring: !!t.recurring, accent: t.accent, accent2: t.accent2, decoration: t.decoration }));
 const auto = (extra = {}) => ({ ...SITE_THEME_DEFAULTS, mode: 'automatic', ...extra });
@@ -73,7 +73,11 @@ test('every holiday and season: its own design, shown on its day, gone the day a
     assert.equal(pick(auto(), after), next, `${t.id} is over on ${after}`);
     const art = designArt(t.id, t.accent, t.accent2);
     for (const k of ['scene', 'badge', 'pattern', 'garland']) assert.ok(art[k] && !/undefined|NaN/.test(art[k]), `${t.id}: ${k}`);
-    assert.ok(art.particles.length >= 2 && art.scene.includes('<g transform="translate'), `${t.id}: particles and chess pieces`);
+    assert.ok(art.particles.length >= 2, `${t.id}: particles`);
+    const ph = PHOTOS[t.id];
+    if (ph) for (const f of photoFiles(ph)) assert.ok(existsSync(new URL(`../img/themes/${t.id}/${f}`, import.meta.url)), `${t.id}: picture ${f} is in the repository`);
+    if (ph?.left || ph?.right) assert.ok(art.photo && /sd-ph-[lr]/.test(art.scene), `${t.id}: pictured corners`);
+    else assert.ok(art.scene.includes('<g transform="translate'), `${t.id}: chess pieces`);
     assert.ok(!/undefined|NaN/.test(previewSvg(t.id, t.accent, t.accent2)), `${t.id}: admin preview`);
     if (t.type === 'holiday') assert.ok(DESIGNS[t.id].greet, `${t.id}: greeting`);
   }
@@ -82,6 +86,10 @@ test('every holiday and season: its own design, shown on its day, gone the day a
     const seen = new Set(T.map((t) => designArt(t.id, '#111111', '#222222')[k].replace(/st\d+-/g, '')));
     assert.equal(seen.size, T.length, `every design has its own ${k}`);
   }
+  // every picture design belongs to a known design, and every picture file in img/themes/ is used by one
+  for (const d of Object.keys(PHOTOS)) assert.ok(DESIGNS[d], `pictures for unknown design ${d}`);
+  const used = new Set(Object.entries(PHOTOS).flatMap(([d, ph]) => photoFiles(ph).map((f) => `${d}/${f}`)));
+  for (const d of readdirSync(new URL('../img/themes/', import.meta.url))) for (const f of readdirSync(new URL(`../img/themes/${d}/`, import.meta.url))) assert.ok(used.has(`${d}/${f}`), `unused picture img/themes/${d}/${f}`);
   // Islamic New Year and Mawlid are not part of the catalogue
   for (const t of T) assert.ok(!/mawlid|islamic|hijri|mavlud/i.test(t.id + t.name), t.id);
   for (const id of REMOVED_THEMES) assert.ok(!DESIGNS[id] && !T.some((t) => t.id === id), id);

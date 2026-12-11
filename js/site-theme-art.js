@@ -1,5 +1,6 @@
-// Artwork for the seasonal & holiday site themes: one complete design per holiday and season. Everything is vector
-// (inline SVG strings, no image files), so a design costs a few kilobytes and is only loaded while a theme is shown.
+// Artwork for the seasonal & holiday site themes: one complete design per holiday and season. Almost everything is
+// vector (inline SVG strings), so a design costs a few kilobytes and is only loaded while a theme is shown. A design
+// listed in PHOTOS also has picture files (transparent WebP in img/themes/<design>/), fetched only while it is shown.
 // Used by the player site (js/site-theme.js) and the admin previews (admin/js/views/site-themes.js); no DOM access here.
 //
 // A design has:
@@ -12,6 +13,10 @@
 //   garland  { w, h, svg(P), alt?(P) }  strip along the top of the page (alt = second layer that blinks)
 //   badge(P) small ornament on the Mateo logo (viewBox 0 0 24 24)
 //   scene(P, id)  the illustration (viewBox 0 0 400 300), always with chess pieces
+//
+// PHOTOS[design] (optional) replaces the illustration, top strip, particles and logo ornament with pictures:
+//   left / right  [file, width, height]  the two bottom corners (drawn to the same scale)
+//   strip         [file, width, height]  repeating top strip       flakes  falling particles       badge  logo ornament
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const pts = (list) => list.map(([x, y]) => `${r2(x)} ${r2(y)}`).join(' ');
@@ -516,6 +521,39 @@ export const DESIGNS = {
 
 export const DESIGN_IDS = Object.keys(DESIGNS);
 
+// ---- picture designs ---------------------------------------------------------------------------------------------
+// Every part is optional; what a design leaves out stays vector.
+//   left / right  [file, width, height, shown width at 1440px, cut?]  bottom corners (cut: the picture is cut off at its
+//                 left edge, so that edge fades out)
+//   strip  [file, width, height]  repeating top strip     flakes  files of falling particles     badge  logo ornament
+const PHOTO_BASE = new URL('../img/themes/', import.meta.url).href;
+const R = 'corner-right.webp';
+export const PHOTOS = {
+  'new-year': {
+    left: ['corner-left.webp', 466, 700, 320, true], right: [R, 338, 482, 232], strip: ['icicles.webp', 644, 104],
+    flakes: ['flake1.webp', 'flake2.webp', 'flake3.webp'], badge: 'bauble.webp',
+  },
+  christmas: { left: ['corner-left.webp', 145, 78, 170], right: [R, 418, 108, 440], badge: 'badge.webp' },
+  'valentines-day': { flakes: ['balloon.webp'] },
+  navruz: { right: [R, 683, 150, 600] },
+  'april-fools': { right: [R, 159, 129, 180], badge: 'badge.webp' },
+  'earth-day': { right: [R, 253, 120, 280] },
+  'childrens-day': { right: [R, 237, 156, 270] },
+  'world-chess-day': { right: [R, 342, 137, 380] },
+  'independence-day': { right: [R, 268, 134, 300] },
+  'teachers-day': { right: [R, 225, 146, 260] },
+  'world-teachers-day': { right: [R, 265, 121, 300] },
+  halloween: { right: [R, 225, 137, 260] },
+  thanksgiving: { right: [R, 271, 109, 300] },
+  'constitution-day': { right: [R, 422, 116, 440] },
+};
+export const photoUrl = (design, file) => PHOTO_BASE + design + '/' + file;
+// every picture file a design uses (for tests and checks)
+export const photoFiles = (ph) => [ph.left?.[0], ph.right?.[0], ph.strip?.[0], ph.badge, ...(ph.flakes || [])].filter(Boolean);
+const photoImg = (design, [file, w, h, shown, cut], side) =>
+  `<img class="sd-ph sd-ph-${side}${cut ? ' sd-cut' : ''}" src="${photoUrl(design, file)}" alt="" width="${w}" height="${h}" style="--w:${shown}" decoding="async" draggable="false">`;
+const plainImg = (design, file) => `<img src="${photoUrl(design, file)}" alt="" decoding="async" draggable="false">`;
+
 // Colours for a theme: the two admin colours plus the design's own.
 export const palette = (design, a, b) => ({ ...(DESIGNS[design]?.c || {}), a, b });
 
@@ -528,7 +566,7 @@ export function designArt(design, a, b) {
   const D = DESIGNS[design];
   if (!D) return null;
   const P = palette(design, a, b), id = 'st' + (++uid) + '-';
-  return {
+  const art = {
     P, motion: D.motion, count: D.count, greet: D.greet, glyph: D.glyph,
     pattern: dataUri(svgDoc(D.pattern.w, D.pattern.h, D.pattern.svg(P))), patternSize: `${D.pattern.w}px ${D.pattern.h}px`,
     garland: dataUri(svgDoc(D.garland.w, D.garland.h, D.garland.svg(P))), garlandAlt: D.garland.alt ? dataUri(svgDoc(D.garland.w, D.garland.h, D.garland.alt(P))) : null,
@@ -536,7 +574,17 @@ export function designArt(design, a, b) {
     badge: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${D.badge(P)}</svg>`,
     scene: `<svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">${D.scene(P, id)}</svg>`,
     particles: D.particles(P).map((s) => `<svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">${s}</svg>`),
+    photo: false,
   };
+  const ph = PHOTOS[design];
+  if (!ph) return art;
+  const out = { ...art, photo: !!(ph.left || ph.right) };
+  if (out.photo) out.scene = (ph.left ? photoImg(design, ph.left, 'l') : '') + (ph.right ? photoImg(design, ph.right, 'r') : '');
+  if (ph.strip) Object.assign(out, { garland: `url("${photoUrl(design, ph.strip[0])}")`, garlandAlt: null, garlandSize: 'auto 100%', garlandH: 64 });
+  if (ph.badge) out.badge = plainImg(design, ph.badge);
+  // pictured particles, plus two of the design's own
+  if (ph.flakes) out.particles = [...ph.flakes.map((f) => plainImg(design, f)), ...art.particles.slice(0, 2)];
+  return out;
 }
 
 // A self-contained picture of the whole design (background, pattern, garland, illustration) for the admin previews.
@@ -547,11 +595,19 @@ export function previewSvg(design, a, b, { dark = true } = {}) {
     return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${vgrad('pvn', bg[0], bg[1])}${glow('pvng', a, 0.5)}</defs><rect width="400" height="240" fill="url(#pvn)"/><ellipse cx="200" cy="0" rx="260" ry="160" fill="url(#pvng)"/></svg>`;
   }
   const P = palette(design, a, b), id = 'pv' + (++uid) + '-';
+  const ph = PHOTOS[design] || {};
+  // corners at the page's proportions (shown width at 1440px → 400px wide preview, a little larger so they read)
+  const corner = ([file, w, h, shown], side) => {
+    const cw = r2(Math.min(shown * 0.42, 170)), ch = r2(cw * h / w);
+    return `<image href="${photoUrl(design, file)}" x="${side === 'l' ? 0 : r2(400 - cw)}" y="${r2(240 - ch)}" width="${cw}" height="${ch}"/>`;
+  };
+  const sh = 28, sw = ph.strip ? r2(ph.strip[1] * sh / ph.strip[2]) : 0;
   return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>${vgrad(id + 'bg', bg[0], bg[1])}${glow(id + 'ga', P.a, 0.45)}${glow(id + 'gb', P.b, 0.32)}`
     + `<pattern id="${id}pt" width="${D.pattern.w}" height="${D.pattern.h}" patternUnits="userSpaceOnUse">${D.pattern.svg(P)}</pattern>`
-    + `<pattern id="${id}gl" width="${D.garland.w}" height="${D.garland.h}" patternUnits="userSpaceOnUse">${D.garland.svg(P)}${D.garland.alt ? D.garland.alt(P) : ''}</pattern></defs>`
+    + (ph.strip ? `<pattern id="${id}gl" width="${sw}" height="${sh}" patternUnits="userSpaceOnUse"><image href="${photoUrl(design, ph.strip[0])}" width="${sw}" height="${sh}"/></pattern></defs>`
+      : `<pattern id="${id}gl" width="${D.garland.w}" height="${D.garland.h}" patternUnits="userSpaceOnUse">${D.garland.svg(P)}${D.garland.alt ? D.garland.alt(P) : ''}</pattern></defs>`)
     + `<rect width="400" height="240" fill="url(#${id}bg)"/><ellipse cx="400" cy="20" rx="260" ry="170" fill="url(#${id}ga)"/><ellipse cx="0" cy="240" rx="230" ry="150" fill="url(#${id}gb)"/>`
     + `<rect width="400" height="240" fill="url(#${id}pt)" opacity=".9"/>`
-    + `<g transform="translate(110 4) scale(.78)">${D.scene(P, id + 's')}</g>`
-    + `<rect width="400" height="${D.garland.h}" fill="url(#${id}gl)"/></svg>`;
+    + (ph.left || ph.right ? (ph.left ? corner(ph.left, 'l') : '') + (ph.right ? corner(ph.right, 'r') : '') : `<g transform="translate(110 4) scale(.78)">${D.scene(P, id + 's')}</g>`)
+    + `<rect width="400" height="${ph.strip ? sh : D.garland.h}" fill="url(#${id}gl)"/></svg>`;
 }

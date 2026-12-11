@@ -48,7 +48,7 @@ function clear() {
   document.getElementById('site-decor-preview')?.remove();
   document.querySelectorAll('.st-badge').forEach((b) => b.remove());
   const root = document.documentElement;
-  root.classList.remove('st-on', 'st-deco', 'st-move');
+  root.classList.remove('st-on', 'st-deco', 'st-move', 'st-photo');
   for (const v of ROOT_VARS) root.style.removeProperty(v);
   delete root.dataset.siteThemeId;
   root.dataset.siteTheme = 'standard';
@@ -105,6 +105,7 @@ async function render() {
   root.classList.add('st-on');
   root.classList.toggle('st-move', moving);
   root.classList.toggle('st-deco', deco);
+  root.classList.toggle('st-photo', deco && art.photo);
   root.style.setProperty('--st-a', theme.accent);
   root.style.setProperty('--st-b', theme.accent2);
   root.style.setProperty('--st-c', art?.P.c || theme.accent2);
@@ -125,7 +126,7 @@ async function render() {
     pattern.style.backgroundImage = art.pattern;
     pattern.style.backgroundSize = art.patternSize;
     const scene = document.createElement('div');
-    scene.className = 'sd-scene';
+    scene.className = art.photo ? 'sd-scene sd-photo' : 'sd-scene';
     scene.innerHTML = art.scene;
     const garland = document.createElement('div');
     garland.className = 'sd-garland';
