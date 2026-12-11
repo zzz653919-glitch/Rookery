@@ -88,7 +88,6 @@ function lantern(x, y, s, body, glow, line) {
     + `<path d="M-7 42H7L4 47H-4z" fill="${body}"/><path d="M0 47V55" stroke="${body}" stroke-width="1.6"/><circle cx="0" cy="56" r="1.8" fill="${body}"/></g>`;
 }
 const balloon = (cx, cy, r, fill, len = 60, sx = 0) => `<path d="M${r2(cx)} ${r2(cy + r * 1.2)}c-4 ${r2(len * 0.3)} 4 ${r2(len * 0.5)} ${r2(sx)} ${r2(len)}" stroke="#e9e4d6" stroke-width="1" fill="none" opacity=".7"/><ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="${r}" ry="${r2(r * 1.2)}" fill="${fill}"/><ellipse cx="${r2(cx - r * 0.35)}" cy="${r2(cy - r * 0.45)}" rx="${r2(r * 0.22)}" ry="${r2(r * 0.34)}" fill="#fff" opacity=".45"/><path d="M${r2(cx - 3)} ${r2(cy + r * 1.28)}h6l-3-4z" fill="${fill}"/>`;
-const book = (x, y, w, h, cover, page = '#f3ead2') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="${cover}"/><rect x="${x + 4}" y="${y + 2}" width="${w - 6}" height="${h - 5}" rx="1.5" fill="${page}"/><path d="M${x + 6} ${y + 5}H${x + w - 4}M${x + 6} ${y + 8.5}H${x + w - 4}" stroke="#000" stroke-width=".6" opacity=".12"/><rect x="${x}" y="${y + h - 3}" width="${w}" height="3" rx="1.5" fill="${cover}"/>`;
 const flower = (cx, cy, r, petal, center, n = 5, op = 1) => {
   let s = `<g opacity="${op}">`;
   for (let i = 0; i < n; i++) s += `<ellipse cx="${r2(cx)}" cy="${r2(cy - r * 0.55)}" rx="${r2(r * 0.36)}" ry="${r2(r * 0.55)}" fill="${petal}" transform="rotate(${r2((360 / n) * i)} ${r2(cx)} ${r2(cy)})"/>`;
@@ -161,7 +160,6 @@ const board = (x, y, cell, cols, rows, light, dark, op = 1) => {
 };
 const glow = (id, col, op = 0.5) => `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
 const vgrad = (id, top, bottom) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>`;
-const hgrad = (id, left, mid, right) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${left}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${right}"/></linearGradient>`;
 const swag = (w, y0, sag, stroke, sw = 1.2, op = 0.8) => `<path d="M0 ${y0}Q${w / 2} ${y0 + sag} ${w} ${y0}" stroke="${stroke}" stroke-width="${sw}" fill="none" opacity="${op}"/>`;
 const swagY = (w, y0, sag, x) => { const t = x / w; return y0 + 2 * sag * t * (1 - t); };
 const text = (x, y, s, size, fill, o = '') => `<text x="${x}" y="${y}" font-family="Cormorant Garamond, Georgia, serif" font-size="${size}" font-weight="600" fill="${fill}" text-anchor="middle"${o}>${s}</text>`;
@@ -305,39 +303,6 @@ export const DESIGNS = {
       + piece('k', 162, 292, 160, `url(#${id}i)`, { stroke: '#a69e86', sw: 1 }) + piece('k', 345, 292, 150, `url(#${id}m)`, { stroke: P.a, sw: 1.2 })
       + sparkle(248, 40, 9, P.a) + sparkle(200, 70, 5, P.e) + sparkle(300, 64, 6, P.e) + sparkle(110, 120, 5, P.a),
   },
-  'independence-day': {
-    c: { c: '#ffffff', d: '#ce1126', e: '#0f5d86' },
-    greet: 'Happy Independence Day!', glyph: '☾', motion: 'fall', count: 20,
-    particles: (P) => ['<rect x="-4" y="-2.5" width="8" height="5" fill="' + P.a + '"/>', '<rect x="-4" y="-2.5" width="8" height="5" fill="' + P.b + '"/>', '<rect x="-4" y="-2.5" width="8" height="5" fill="#ffffff"/>', star(0, 0, 6, '#ffffff')],
-    pattern: { w: 80, h: 80, svg: (P) => star(20, 20, 4, P.c, 5, 0.42, -90, ' opacity=".35"') + star(60, 60, 3, P.a, 5, 0.42, -90, ' opacity=".45"') },
-    garland: { w: 120, h: 38, svg: (P) => swag(120, 2, 10, P.c, 1, 0.7) + [P.a, P.c, P.b, P.a, P.c, P.b].map((c, i) => { const x = 10 + i * 20, y = swagY(120, 2, 10, x); return `<path d="M${x - 8} ${r2(y)}H${x + 8}L${x} ${r2(y + 20)}z" fill="${c}"/><path d="M${x - 8} ${r2(y + 1.6)}H${x + 8}" stroke="${P.d}" stroke-width="1"/>`; }).join('') },
-    badge: (P) => crescent(8, 10, 6.5, P.c, 180) + star(15, 6, 2.2, P.c) + star(19.5, 6, 2.2, P.c) + star(15, 11, 2.2, P.c) + star(19.5, 11, 2.2, P.c) + `<rect x="2" y="18" width="20" height="2.5" fill="${P.a}"/><rect x="2" y="20.5" width="20" height="2.5" fill="${P.b}"/>`,
-    scene: (P, id) => {
-      let stars = '';
-      [[3, 66], [4, 82], [5, 98]].forEach(([n, y], row) => { for (let i = 0; i < n; i++) stars += star(160 + (5 - n) * 8 + i * 16 + row * 0, y - 20, 5.2, P.c); });
-      return `<defs>${vgrad(id + 'r', '#59c3ea', P.e)}${vgrad(id + 'k', '#4fd36a', '#14802a')}${glow(id + 'h', P.a, 0.4)}</defs>`
-        + `<ellipse cx="270" cy="150" rx="160" ry="140" fill="url(#${id}h)"/>`
-        + crescent(118, 62, 26, P.c, 180) + stars
-        + `<path d="M60 178C140 150 220 206 400 170V196C220 232 140 176 60 204z" fill="${P.a}" opacity=".85"/><path d="M60 204C140 176 220 232 400 196V200C220 236 140 180 60 208z" fill="${P.d}"/><path d="M60 208C140 180 220 236 400 200V222C220 258 140 202 60 230z" fill="${P.c}" opacity=".9"/><path d="M60 230C140 202 220 258 400 222V226C220 262 140 206 60 234z" fill="${P.d}"/><path d="M60 234C140 206 220 262 400 226V250C220 286 140 230 60 258z" fill="${P.b}" opacity=".85"/>`
-        + piece('r', 286, 296, 150, `url(#${id}r)`, { stroke: P.c, sw: 1 }) + piece('k', 356, 296, 170, `url(#${id}k)`, { stroke: P.c, sw: 1 })
-        + firework(330, 60, 40, P.c, 14, 0.8) + firework(238, 34, 24, P.b, 12, 0.8) + firework(390, 130, 22, P.a, 10, 0.8);
-    },
-  },
-  'teachers-day': {
-    c: { c: '#f3ead2', d: '#8a5a2b', e: '#c0392b' },
-    greet: "Happy Teachers' Day!", glyph: '✎', motion: 'drift', count: 12,
-    particles: (P) => [text(0, 6, 'A', 18, P.a), text(0, 6, 'Б', 18, P.b), book(-8, -6, 16, 12, P.d, P.c), text(0, 6, 'a', 18, P.c)],
-    pattern: { w: 120, h: 30, svg: (P) => `<path d="M0 29.5H120" stroke="${P.b}" stroke-width=".8" opacity=".35"/><path d="M18 0V30" stroke="${P.e}" stroke-width=".7" opacity=".25"/>` },
-    garland: { w: 120, h: 40, svg: (P) => swag(120, 2, 10, P.c, 1, 0.6) + [[20, 12, P.b], [60, 18, P.d], [100, 12, P.e]].map(([x, len, c]) => { const y = swagY(120, 2, 10, x); return `<path d="M${x} ${r2(y)}V${r2(y + len)}" stroke="${P.c}" stroke-width=".8" opacity=".6"/>` + book(x - 8, y + len, 16, 12, c, P.c); }).join('') + `<g transform="translate(40 14) rotate(70)"><rect x="-2.5" y="-14" width="5" height="22" fill="${P.a}"/><path d="M-2.5 8h5L0 14z" fill="${P.c}"/></g>` },
-    badge: (P) => `<path d="M12 4L23 9 12 14 1 9z" fill="${P.b}"/><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5L12 14z" fill="${P.b}"/><path d="M21 9.5V16" stroke="${P.a}" stroke-width="1.2"/><circle cx="21" cy="17" r="1.5" fill="${P.a}"/>`,
-    scene: (P, id) => `<defs>${vgrad(id + 'b', '#ffffff', P.c)}${glow(id + 'h', P.a, 0.4)}</defs><ellipse cx="260" cy="170" rx="150" ry="120" fill="url(#${id}h)"/>`
-      + laurel(250, 116, 70, P.a, 110, 250, 8)
-      + book(150, 270, 190, 22, P.d, P.c) + book(164, 250, 160, 20, P.b, P.c) + book(178, 232, 132, 18, P.e, P.c)
-      + piece('b', 244, 232, 140, `url(#${id}b)`, { stroke: '#a69e86', sw: 1, detail: '#8a7f62' })
-      + apple(126, 272, 16, P.e)
-      + `<path d="M350 290h40c0-26-6-32-20-32s-20 6-20 32z" fill="#20304a"/><rect x="356" y="252" width="28" height="8" rx="3" fill="#2f4466"/><path d="M370 254C380 210 394 172 398 140 388 168 374 200 366 252z" fill="${P.c}" stroke="${P.a}" stroke-width="1"/>`
-      + text(108, 120, 'e4', 30, P.a, ' font-style="italic" opacity=".8"') + text(370, 90, 'Nf3', 24, P.b, ' font-style="italic" opacity=".8"'),
-  },
   'world-teachers-day': {
     c: { c: '#e8eef5', d: '#1e3b2f', e: '#8a5a2b' },
     greet: "Happy World Teachers' Day!", glyph: '✏', motion: 'drift', count: 12,
@@ -387,24 +352,6 @@ export const DESIGNS = {
       + maple(324, 140, 1.4, -20, P.a) + maple(356, 140, 1.2, 30, P.d) + maple(340, 128, 1.1, 5, P.b)
       + pumpkin(248, 266, 30, P.a) + pumpkin(292, 280, 18, P.b) + pumpkin(212, 284, 14, '#d96a1f')
       + maple(110, 80, 1.6, -30, P.d, 0.9) + maple(220, 50, 1.2, 40, P.b, 0.9) + maple(390, 60, 1.1, 10, P.a, 0.8) + leaf(80, 180, 1.4, 50, P.c),
-  },
-  'constitution-day': {
-    c: { c: '#f4f1e6', d: '#16305e', e: '#fff2c2' },
-    greet: 'Happy Constitution Day!', glyph: '✧', motion: 'twinkle', count: 22,
-    particles: (P) => [sparkle(0, 0, 7, P.b), sparkle(0, 0, 5, P.e), '<circle r="1.8" fill="#fff"/>'],
-    pattern: { w: 80, h: 80, svg: (P) => `<g fill="none" stroke="${P.b}" stroke-width=".8" opacity=".35"><circle cx="40" cy="40" r="22"/><circle cx="18" cy="18" r="22"/><circle cx="62" cy="62" r="22"/></g>` },
-    garland: { w: 90, h: 24, svg: (P) => `<rect width="90" height="12" fill="${P.d}"/><path d="M0 12.5H90M0 1H90" stroke="${P.b}" stroke-width="1.2"/>` + rosette(22, 6.5, 5, P.b, 0.9) + rosette(67, 6.5, 5, P.b, 0.9) + `<path d="M34 6.5h22" stroke="${P.b}" stroke-width=".8" stroke-dasharray="2 2"/>` + `<path d="M45 13v6" stroke="${P.b}" stroke-width="1"/><circle cx="45" cy="20" r="2" fill="${P.b}"/>` },
-    badge: (P) => laurel(12, 13, 9, P.b, 120, 250, 4) + star(12, 11, 5, P.b),
-    scene: (P, id) => {
-      let rays = '';
-      for (let i = 0; i < 13; i++) { const a = -160 + i * 11.6; rays += `<path d="M270 132L${r2(270 + 260 * Math.cos((a * Math.PI) / 180))} ${r2(132 + 260 * Math.sin((a * Math.PI) / 180))}" stroke="${P.b}" stroke-width="10" opacity=".07"/>`; }
-      return `<defs>${vgrad(id + 'k', '#6fa0f0', P.a)}${glow(id + 'h', P.b, 0.45)}${hgrad(id + 'p', '#e6dfc8', P.c, '#e6dfc8')}</defs>${rays}<circle cx="270" cy="132" r="110" fill="url(#${id}h)"/>`
-        + laurel(270, 118, 48, P.b, 100, 250, 8) + `<circle cx="270" cy="118" r="32" fill="${P.d}" stroke="${P.b}" stroke-width="2"/>` + rosette(270, 118, 22, P.b, 1.4) + star(270, 118, 7, P.b)
-        + `<path d="M180 262Q225 240 270 256Q315 240 360 262V286Q315 266 270 282Q225 266 180 286z" fill="url(#${id}p)" stroke="${P.b}" stroke-width="1.6"/><path d="M270 256V282" stroke="${P.b}" stroke-width="1.4"/>`
-        + `<g stroke="${P.d}" stroke-width="1" opacity=".35"><path d="M196 260Q226 250 258 260M196 266Q226 256 258 266M284 260Q314 250 344 260M284 266Q314 256 344 266"/></g>`
-        + piece('k', 140, 292, 160, `url(#${id}k)`, { stroke: P.b, sw: 1.4 }) + piece('r', 394, 292, 120, `url(#${id}k)`, { stroke: P.b, sw: 1.4 })
-        + sparkle(206, 70, 6, P.b) + sparkle(338, 64, 5, P.e);
-    },
   },
   ramadan: {
     c: { c: '#1b2f5a', d: '#ffd98a', e: '#f7f2e4' },
@@ -540,12 +487,9 @@ export const PHOTOS = {
   'earth-day': { right: [R, 253, 120, 280] },
   'childrens-day': { right: [R, 237, 156, 270] },
   'world-chess-day': { right: [R, 342, 137, 380] },
-  'independence-day': { right: [R, 268, 134, 300] },
-  'teachers-day': { right: [R, 225, 146, 260] },
   'world-teachers-day': { right: [R, 265, 121, 300] },
   halloween: { right: [R, 225, 137, 260] },
   thanksgiving: { right: [R, 271, 109, 300] },
-  'constitution-day': { right: [R, 422, 116, 440] },
 };
 export const photoUrl = (design, file) => PHOTO_BASE + design + '/' + file;
 // every picture file a design uses (for tests and checks)

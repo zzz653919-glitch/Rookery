@@ -8,8 +8,7 @@ import { previewSvg } from '../../../js/site-theme-art.js';
 // Every holiday and season has its own design (artwork in js/site-theme-art.js); custom themes reuse one of them.
 const DESIGN_NAMES = { 'new-year': 'New Year', christmas: 'Christmas', 'valentines-day': "Valentine's Day", 'womens-day': "International Women's Day", navruz: 'Navruz',
   'april-fools': "April Fools' Day", 'earth-day': 'Earth Day', 'childrens-day': "International Children's Day", 'world-chess-day': 'World Chess Day',
-  'independence-day': 'Independence Day of Uzbekistan', 'teachers-day': "Teachers' Day", 'world-teachers-day': "World Teachers' Day", halloween: 'Halloween',
-  thanksgiving: 'Thanksgiving', 'constitution-day': 'Constitution Day of Uzbekistan', ramadan: 'Ramadan', 'eid-al-fitr': 'Eid al-Fitr', 'eid-al-adha': 'Eid al-Adha',
+  'world-teachers-day': "World Teachers' Day", halloween: 'Halloween', thanksgiving: 'Thanksgiving', ramadan: 'Ramadan', 'eid-al-fitr': 'Eid al-Fitr', 'eid-al-adha': 'Eid al-Adha',
   winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn', none: 'Colours only (no artwork)' };
 const TYPE_NAMES = { holiday: 'Holiday', season: 'Season', custom: 'Custom' };
 const REASONS = { automatic: 'Chosen automatically for today', manual: 'Activated manually', standard: 'Standard mode is on', 'no-detection': 'Automatic detection is off', none: 'No theme is scheduled for today' };

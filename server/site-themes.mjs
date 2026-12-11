@@ -6,7 +6,7 @@ import { getDb, getSetting, setSetting, now } from './db.mjs';
 // `decoration` column holds the design id. Custom themes pick one of these designs and their own colours.
 // 'none' = only the colour glow, no artwork.
 export const HOLIDAY_DESIGNS = ['new-year', 'christmas', 'valentines-day', 'womens-day', 'navruz', 'april-fools', 'earth-day', 'childrens-day',
-  'world-chess-day', 'independence-day', 'teachers-day', 'world-teachers-day', 'halloween', 'thanksgiving', 'constitution-day',
+  'world-chess-day', 'world-teachers-day', 'halloween', 'thanksgiving',
   'ramadan', 'eid-al-fitr', 'eid-al-adha'];
 export const SEASON_DESIGNS = ['winter', 'spring', 'summer', 'autumn'];
 export const DECORATIONS = [...HOLIDAY_DESIGNS, ...SEASON_DESIGNS, 'none'];
@@ -35,12 +35,9 @@ export const BUILTIN_THEMES = [
   { id: 'earth-day', name: 'Earth Day', type: 'holiday', priority: 60, starts_on: '2027-04-20', ends_on: '2027-04-22', recurring: 1, accent: '#4cb86a', accent2: '#3b8fd9', decoration: 'earth-day' },
   { id: 'childrens-day', name: "International Children's Day", type: 'holiday', priority: 70, starts_on: '2027-05-30', ends_on: '2027-06-01', recurring: 1, accent: '#ff5f6d', accent2: '#ffc93c', decoration: 'childrens-day' },
   { id: 'world-chess-day', name: 'World Chess Day', type: 'holiday', priority: 85, starts_on: '2027-07-17', ends_on: '2027-07-20', recurring: 1, accent: '#e6c86e', accent2: '#f4f1e6', decoration: 'world-chess-day' },
-  { id: 'independence-day', name: 'Independence Day of Uzbekistan', type: 'holiday', priority: 90, starts_on: '2027-08-28', ends_on: '2027-09-01', recurring: 1, accent: '#2aa7d6', accent2: '#1eb53a', decoration: 'independence-day' },
-  { id: 'teachers-day', name: "Teachers' Day", type: 'holiday', priority: 75, starts_on: '2027-09-28', ends_on: '2027-10-01', recurring: 1, accent: '#d9b46a', accent2: '#7d9be0', decoration: 'teachers-day' },
   { id: 'world-teachers-day', name: "World Teachers' Day", type: 'holiday', priority: 70, starts_on: '2027-10-04', ends_on: '2027-10-05', recurring: 1, accent: '#7fc4ef', accent2: '#f2c14e', decoration: 'world-teachers-day' },
   { id: 'halloween', name: 'Halloween', type: 'holiday', priority: 60, starts_on: '2027-10-29', ends_on: '2027-10-31', recurring: 1, accent: '#ff8c1a', accent2: '#9b6cff', decoration: 'halloween' },
   { id: 'thanksgiving', name: 'Thanksgiving', type: 'holiday', priority: 60, starts_on: '2027-11-23', ends_on: '2027-11-25', recurring: 0, accent: '#d9822b', accent2: '#e6b84a', decoration: 'thanksgiving' },
-  { id: 'constitution-day', name: 'Constitution Day of Uzbekistan', type: 'holiday', priority: 85, starts_on: '2026-12-06', ends_on: '2026-12-08', recurring: 1, accent: '#3d7be0', accent2: '#e6c86e', decoration: 'constitution-day' },
   { id: 'ramadan', name: 'Ramadan', type: 'holiday', priority: 75, starts_on: '2027-02-08', ends_on: '2027-03-09', recurring: 0, accent: '#e6c86e', accent2: '#3fb3a5', decoration: 'ramadan' },
   { id: 'eid-al-fitr', name: 'Eid al-Fitr', type: 'holiday', priority: 95, starts_on: '2027-03-10', ends_on: '2027-03-12', recurring: 0, accent: '#f3d27a', accent2: '#3ab795', decoration: 'eid-al-fitr' },
   { id: 'eid-al-adha', name: 'Eid al-Adha', type: 'holiday', priority: 95, starts_on: '2027-05-16', ends_on: '2027-05-19', recurring: 0, accent: '#d9a94a', accent2: '#26a06a', decoration: 'eid-al-adha' },
@@ -49,8 +46,9 @@ export const BUILTIN_THEMES = [
   { id: 'summer', name: 'Summer', type: 'season', priority: 10, starts_on: '2027-06-01', ends_on: '2027-08-31', recurring: 1, accent: '#f2b544', accent2: '#3fb8c4', decoration: 'summer' },
   { id: 'autumn', name: 'Autumn', type: 'season', priority: 10, starts_on: '2027-09-01', ends_on: '2027-11-30', recurring: 1, accent: '#d2742f', accent2: '#e8a94a', decoration: 'autumn' },
 ];
-// Never shown: removed from the catalogue on purpose (and deleted from existing databases by migration 012).
-export const REMOVED_THEMES = ['islamic-new-year', 'mawlid', 'mawlid-an-nabi'];
+// Never shown: removed from the catalogue on purpose and deleted from existing databases (Islamic New Year and Mawlid by
+// migration 012; the national holidays of Uzbekistan by migration 015, so only international holidays remain).
+export const REMOVED_THEMES = ['islamic-new-year', 'mawlid', 'mawlid-an-nabi', 'independence-day', 'teachers-day', 'constitution-day'];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;

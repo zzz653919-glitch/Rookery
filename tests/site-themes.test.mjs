@@ -27,10 +27,11 @@ test('resolution: automatic picks by priority, standard always wins, manual over
   assert.equal(pick(auto(), '2027-03-21'), 'navruz');
   assert.equal(pick(auto(), '2026-12-25'), 'christmas');
   assert.equal(pick(auto(), '2026-12-28'), 'new-year');
-  assert.equal(pick(auto(), '2026-12-07'), 'constitution-day');
+  assert.equal(pick(auto(), '2026-12-07'), 'winter', 'national holidays of Uzbekistan are not in the catalogue');
   assert.equal(pick(auto(), '2026-12-10'), 'winter');
   assert.equal(pick(auto(), '2026-12-11'), 'new-year');
-  assert.equal(pick(auto(), '2027-09-01'), 'independence-day');
+  assert.equal(pick(auto(), '2027-09-01'), 'autumn');
+  assert.equal(pick(auto(), '2027-10-01'), 'autumn');
   assert.equal(pick(auto(), '2027-03-11'), 'eid-al-fitr');
   assert.equal(pick(auto(), '2027-03-08'), 'womens-day', "Women's Day outranks Ramadan");
   assert.equal(pick(auto(), '2027-02-14'), 'ramadan', 'Ramadan outranks Valentine’s Day by default');
@@ -59,14 +60,14 @@ const HOLIDAY_DAYS = {
   'new-year': ['2027-01-01', '2027-01-06', 'winter'], christmas: ['2026-12-25', '2026-12-27', 'new-year'], 'valentines-day': ['2028-02-14', '2028-02-15', 'winter'],
   'womens-day': ['2027-03-08', '2028-03-09', 'spring'], navruz: ['2027-03-21', '2027-03-24', 'spring'], 'april-fools': ['2027-04-01', '2027-04-02', 'spring'],
   'earth-day': ['2027-04-22', '2027-04-23', 'spring'], 'childrens-day': ['2027-06-01', '2027-06-02', 'summer'], 'world-chess-day': ['2027-07-20', '2027-07-21', 'summer'],
-  'independence-day': ['2027-09-01', '2027-09-02', 'autumn'], 'teachers-day': ['2027-10-01', '2027-10-02', 'autumn'], 'world-teachers-day': ['2027-10-05', '2027-10-06', 'autumn'],
-  halloween: ['2027-10-31', '2027-11-01', 'autumn'], thanksgiving: ['2027-11-25', '2027-11-26', 'autumn'], 'constitution-day': ['2026-12-08', '2026-12-09', 'winter'],
+  'world-teachers-day': ['2027-10-05', '2027-10-06', 'autumn'],
+  halloween: ['2027-10-31', '2027-11-01', 'autumn'], thanksgiving: ['2027-11-25', '2027-11-26', 'autumn'],
   ramadan: ['2027-02-20', '2027-03-10', 'eid-al-fitr'], 'eid-al-fitr': ['2027-03-10', '2027-03-13', 'spring'], 'eid-al-adha': ['2027-05-16', '2027-05-20', 'spring'],
-  winter: ['2027-01-20', '2028-03-01', 'spring'], spring: ['2027-04-15', '2027-06-01', 'childrens-day'], summer: ['2027-07-01', '2027-09-01', 'independence-day'], autumn: ['2027-10-15', '2027-12-01', 'winter'],
+  winter: ['2027-01-20', '2028-03-01', 'spring'], spring: ['2027-04-15', '2027-06-01', 'childrens-day'], summer: ['2027-07-01', '2027-09-01', 'autumn'], autumn: ['2027-10-15', '2027-12-01', 'winter'],
 };
 
 test('every holiday and season: its own design, shown on its day, gone the day after', () => {
-  assert.deepEqual(T.map((t) => t.id).sort(), Object.keys(HOLIDAY_DAYS).sort(), 'exactly the 18 holidays and 4 seasons');
+  assert.deepEqual(T.map((t) => t.id).sort(), Object.keys(HOLIDAY_DAYS).sort(), 'exactly the 15 international holidays and 4 seasons');
   assert.deepEqual([...DESIGN_IDS, 'none'], DECORATIONS, 'server and artwork know the same designs');
   for (const t of T) {
     const [day, after, next] = HOLIDAY_DAYS[t.id];
@@ -92,8 +93,8 @@ test('every holiday and season: its own design, shown on its day, gone the day a
   for (const d of Object.keys(PHOTOS)) assert.ok(DESIGNS[d], `pictures for unknown design ${d}`);
   const used = new Set(Object.entries(PHOTOS).flatMap(([d, ph]) => photoFiles(ph).map((f) => `${d}/${f}`)));
   for (const d of readdirSync(new URL('../img/themes/', import.meta.url))) for (const f of readdirSync(new URL(`../img/themes/${d}/`, import.meta.url))) assert.ok(used.has(`${d}/${f}`), `unused picture img/themes/${d}/${f}`);
-  // Islamic New Year and Mawlid are not part of the catalogue
-  for (const t of T) assert.ok(!/mawlid|islamic|hijri|mavlud/i.test(t.id + t.name), t.id);
+  // Islamic New Year, Mawlid and the national holidays of Uzbekistan are not part of the catalogue
+  for (const t of T) assert.ok(!/mawlid|islamic|hijri|mavlud|uzbekistan|independence|constitution/i.test(t.id + t.name), t.id);
   for (const id of REMOVED_THEMES) assert.ok(!DESIGNS[id] && !T.some((t) => t.id === id), id);
 });
 
@@ -107,6 +108,19 @@ test('migration 012 removes Islamic New Year and Mawlid, re-seeds built-ins and 
   ins.run('custom-chess-week', 'Chess week', 'custom', 0, '2027-08-14', '2027-08-15', '#000000', '#ffffff', 'confetti', 'x', 'x');
   db.exec(readFileSync(new URL('../server/migrations/012_holiday_designs.sql', import.meta.url), 'utf8'));
   assert.deepEqual(db.prepare('SELECT id, decoration FROM site_themes').all().map((r) => ({ ...r })), [{ id: 'custom-chess-week', decoration: 'independence-day' }]);
+});
+
+test('migration 015 removes the national holidays of Uzbekistan; custom themes that used their designs keep only colours', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../server/migrations/011_site_themes.sql', import.meta.url), 'utf8'));
+  const ins = db.prepare('INSERT INTO site_themes VALUES (?,?,?,?,1,50,?,?,1,?,?,?,?,?)');
+  for (const id of ['navruz', 'independence-day', 'teachers-day', 'world-teachers-day', 'constitution-day']) ins.run(id, id, 'holiday', 1, '2027-01-01', '2027-01-02', '#000000', '#ffffff', id, 'x', 'x');
+  ins.run('custom-flag-week', 'Flag week', 'custom', 0, '2027-08-14', '2027-08-15', '#000000', '#ffffff', 'independence-day', 'x', 'x');
+  ins.run('custom-chess-week', 'Chess week', 'custom', 0, '2027-08-14', '2027-08-15', '#000000', '#ffffff', 'world-chess-day', 'x', 'x');
+  db.exec(readFileSync(new URL('../server/migrations/015_remove_uzbek_holidays.sql', import.meta.url), 'utf8'));
+  assert.deepEqual(db.prepare('SELECT id, decoration FROM site_themes ORDER BY id').all().map((r) => ({ ...r })), [
+    { id: 'custom-chess-week', decoration: 'world-chess-day' }, { id: 'custom-flag-week', decoration: 'none' },
+    { id: 'navruz', decoration: 'navruz' }, { id: 'world-teachers-day', decoration: 'world-teachers-day' }]);
 });
 
 let dir, srv, admin, anon;

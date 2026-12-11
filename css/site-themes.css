@@ -120,7 +120,7 @@
 @keyframes st-flicker { 0%, 46%, 50%, 100% { opacity: 1; } 47%, 49% { opacity: .55; } }
 .st-move[data-site-theme='april-fools'] .home-hero h1 em { animation: st-wobble 3.6s ease-in-out infinite; transform-origin: 10% 70%; }
 @keyframes st-wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-2.2deg); } 40% { transform: rotate(1.6deg) translateY(-2px); } 60% { transform: rotate(-.8deg); } }
-.st-move:is([data-site-theme='world-chess-day'], [data-site-theme='new-year'], [data-site-theme='eid-al-fitr'], [data-site-theme='independence-day']) .home-hero h1 em { animation: st-shimmer 6s linear infinite; }
+.st-move:is([data-site-theme='world-chess-day'], [data-site-theme='new-year'], [data-site-theme='eid-al-fitr']) .home-hero h1 em { animation: st-shimmer 6s linear infinite; }
 @keyframes st-shimmer { from { background-position: 0 0; } to { background-position: -200% 0; } }
 .st-move:is([data-site-theme='valentines-day'], [data-site-theme='womens-day']) .st-badge { animation: st-beat 2.4s ease-in-out infinite; }
 @keyframes st-beat { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(1.18); } }
