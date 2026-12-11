@@ -8,11 +8,23 @@ import { USER_COOKIE, usernameProblem, playerPasswordProblems, createUserSession
 
 const AVATAR_MIME = { svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp' };
 const COUNTRY_RE = /^[A-Z]{2}$/;
+const LEVEL_IDS = new Set(['beginner', 'elementary', 'intermediate', 'advanced', 'expert']); // js/data/levels.js
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
+
+// The chess level saved with the account (null until the player picks one).
+function levelOf(user) {
+  let placement = null;
+  if (user.level_placement) { try { placement = JSON.parse(user.level_placement); } catch { /* ignore a damaged value */ } }
+  return {
+    onboarded: !!user.onboarded,
+    level: user.chess_level ? { id: user.chess_level, source: user.level_source || 'manual', date: user.level_set_at || null, placement } : null,
+  };
+}
 const sessionCookie = (ctx, token) => ({ 'set-cookie': cookie(USER_COOKIE, token, { maxAge: 30 * 86400, secure: isHttps(ctx.req) }) });
 
 // Everything the signed-in player may see about themself.
 export async function selfView(user, csrf) {
-  return { authenticated: true, csrf, user: { ...publicUser(user), lang: user.lang, muted: !!user.muted }, ratings: await ratingsOf(user.id) };
+  return { authenticated: true, csrf, user: { ...publicUser(user), lang: user.lang, muted: !!user.muted, ...levelOf(user) }, ratings: await ratingsOf(user.id) };
 }
 
 export function register(router) {
@@ -72,6 +84,24 @@ export function register(router) {
     if (keys.length) await d.prepare(`UPDATE users SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ?`).run(...keys.map((k) => up[k]), ctx.user.id);
     return selfView(await d.prepare('SELECT * FROM users WHERE id = ?').get(ctx.user.id), ctx.userSession.csrf);
   }, { user: true });
+
+  // The chess level the player chose (placement test or manual pick). Saving it also marks the account as onboarded,
+  // so the level step is never shown again on any device.
+  router.add('PUT', '/api/me/level', async (ctx) => {
+    const b = await ctx.json(16 * 1024);
+    if (!LEVEL_IDS.has(b.level)) throw bad('Choose one of the levels.', [{ path: 'level', message: 'Unknown level.' }]);
+    const source = b.source === 'placement' ? 'placement' : 'manual';
+    const date = typeof b.date === 'string' && ISO_RE.test(b.date) && !Number.isNaN(Date.parse(b.date)) ? new Date(b.date).toISOString() : now();
+    let placement = null;
+    if (source === 'placement' && b.placement != null) {
+      if (typeof b.placement !== 'object' || Array.isArray(b.placement)) throw bad('Send the placement result as an object.');
+      placement = JSON.stringify(b.placement);
+      if (placement.length > 8 * 1024) throw new HttpError(413, 'The placement result is too large.');
+    }
+    const d = getDb();
+    await d.prepare('UPDATE users SET chess_level = ?, level_source = ?, level_set_at = ?, level_placement = ?, onboarded = 1 WHERE id = ?').run(b.level, source, date, placement, ctx.user.id);
+    return selfView(await d.prepare('SELECT * FROM users WHERE id = ?').get(ctx.user.id), ctx.userSession.csrf);
+  }, { user: true, maxBody: 16 * 1024 });
 
   // Profile picture upload: PUT raw image bytes (SVG, PNG or WebP, validated by content, 100 KB max).
   router.add('PUT', '/api/me/avatar', async (ctx) => {

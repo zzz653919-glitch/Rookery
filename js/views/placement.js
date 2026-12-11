@@ -1,5 +1,6 @@
 // Placement test: mixed multiple-choice and interactive board tasks. The result is an ESTIMATE.
 import { track } from '../telemetry.js';
+import { saveLevel } from '../sync.js';
 import { Chess, START_FEN } from '../chess/rules.js';
 import { BoardView, piecesFromGame } from '../ui/board.js';
 import { runTask } from '../ui/task.js';
@@ -99,6 +100,7 @@ export function mount(root, { navigate }) {
       p.level = result.level; p.levelSource = 'placement'; p.levelDate = result.date; p.onboarded = true;
       p.placement = { level: result.level, pct: result.pct, right: result.right, total: result.total, tiers: result.tiers, skills: result.skills, strengths: result.strengths, weaknesses: result.weaknesses, date: result.date, stoppedEarly };
     });
+    saveLevel(); // keep it with the account
     await store.update('settings', (s) => { if (s.playSetup) delete s.playSetup.level; }); // next game: difficulty from the new level
     track('placement_completed', result.level, result.level, result.pct);
     await markActivity();

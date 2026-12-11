@@ -68,6 +68,30 @@ test('profile: validated fields, preset avatars, image upload validated by conte
   assert.equal((await player().signin('Boris', 'Another-9988')).status, 200);
 });
 
+test('the chess level is saved with the account and is never asked again after sign-in', async () => {
+  const p = player(); assert.equal((await p.register('Lena', 'Bishop-4455')).status, 201);
+  let me = (await p.get('/api/me')).json.user;
+  assert.equal(me.onboarded, false, 'a new account still has to choose a level'); assert.equal(me.level, null);
+  assert.equal((await p.put('/api/me/level', { level: 'grandmaster' })).status, 400);
+  assert.equal((await p.put('/api/me/level', { level: 'advanced', source: 'placement', placement: 'x' })).status, 400);
+  assert.equal((await p.put('/api/me/level', { level: 'advanced', source: 'placement', placement: { pad: 'x'.repeat(9000) } })).status, 413);
+  const date = '2026-12-01T10:00:00.000Z';
+  const saved = await p.put('/api/me/level', { level: 'intermediate', source: 'placement', date, placement: { level: 'intermediate', pct: 61 } });
+  assert.equal(saved.status, 200, saved.text);
+  assert.deepEqual(saved.json.user.level, { id: 'intermediate', source: 'placement', date, placement: { level: 'intermediate', pct: 61 } });
+  assert.equal(saved.json.user.onboarded, true);
+  assert.equal((await p.post('/api/logout', {})).status, 200);
+  // another device: sign in again and the level is there, with no other data touched
+  const q = player(); const r = await q.signin('lena', 'Bishop-4455');
+  assert.equal(r.status, 200); assert.equal(r.json.user.onboarded, true); assert.equal(r.json.user.level.id, 'intermediate');
+  assert.equal(r.json.ratings.blitz.rating, 1200);
+  const m = await q.put('/api/me/level', { level: 'expert', source: 'manual', placement: { ignored: true } });
+  assert.deepEqual([m.json.user.level.id, m.json.user.level.source, m.json.user.level.placement], ['expert', 'manual', null]);
+  assert.equal((await player().put('/api/me/level', { level: 'expert' }, { noCookie: true })).status, 401);
+  // other players never see it
+  assert.ok(!('level' in ((await q.get('/api/users/Lena')).json?.user || {})));
+});
+
 test('learning progress follows the account', async () => {
   const p = player(); await p.register('Carla', 'Bishop-5566');
   assert.deepEqual((await p.get('/api/me/progress')).json, { data: null, updatedAt: null });

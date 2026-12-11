@@ -54,5 +54,6 @@ export async function register(username, password) { const s = await post('/api/
 export async function login(username, password) { const s = await post('/api/login', { username, password }); setSession(s); return s; }
 export async function logout() { try { await post('/api/logout'); } catch { /* already out */ } setSession(null); }
 export async function updateProfile(patch) { const s = await put('/api/me', patch); setSession(s); return s; }
+export async function saveAccountLevel(body) { const s = await put('/api/me/level', body); setSession(s); return s; }
 export async function refreshRatings() { try { const s = await get('/api/me'); if (s.authenticated) setSession(s); } catch { /* ignore */ } }
 export const requireOnline = () => { if (!net.available) throw new ApiError(0, 'Online play needs the Mateo server.'); };

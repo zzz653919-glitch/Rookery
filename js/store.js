@@ -18,6 +18,8 @@ export const DEFAULTS = {
     autoQueen: false,
     engine: 'stockfish',  // 'stockfish' | 'builtin'
     telemetry: true,      // anonymous usage statistics, sent only when the optional admin server is present
+    siteTheme: 'follow',  // seasonal & holiday decorations: 'follow' the website | 'standard' design only
+    decorAnimations: true, // decorations may move
   },
   profile: {
     level: null,          // 'beginner' | ... | 'expert'

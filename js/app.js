@@ -6,7 +6,8 @@ import { engineClient } from './engine-client.js';
 import { loadRemoteContent } from './content.js';
 import { net, onAuth, loadSession, logout, get, isOffline, serverSeen } from './net.js';
 import { connect, reconnect, onNotify } from './realtime.js';
-import { startSync } from './sync.js';
+import { startSync, reconcileLevel } from './sync.js';
+import { startSiteTheme } from './site-theme.js';
 import { openAuth, showAuthPrompt } from './auth-ui.js';
 import { avatarHtml, flag } from './ui/user.js';
 import { installErrorReporting, track } from './telemetry.js';
@@ -223,7 +224,8 @@ async function route() {
   const token = ++navToken;
   const r = parseRoute();
   const profile = store.get('profile');
-  if (!profile.onboarded && !FOCUS_ROUTES.has(r.name)) { location.hash = '/welcome'; return; }
+  // Only a visitor who has never chosen a level (in this browser or on their account) is sent to the level step.
+  if (!profile.onboarded && !net.user?.onboarded && !FOCUS_ROUTES.has(r.name)) { location.hash = '/welcome'; return; }
 
   const app = appEl();
   const focus = FOCUS_ROUTES.has(r.name);
@@ -272,6 +274,15 @@ async function boot() {
   await loadRemoteContent();   // optional: admin-managed lessons, puzzles, themes and settings (no-op without the server)
   await store.init();
   await loadSession();
+  if (net.available) {
+    await reconcileLevel();
+    onAuth(async () => {
+      if (!net.user) return;
+      const before = !!store.get('profile').onboarded;
+      const done = await reconcileLevel();
+      if (!before && done && FOCUS_ROUTES.has(parseRoute().name)) navigate('/home'); // signed in to an account that already has a level
+    });
+  }
   if (net.available) { connect(); startSync(); let uid = net.user?.id ?? null; onAuth(() => { const n = net.user?.id ?? null; if (n !== uid) { uid = n; reconnect(); } }); }
   if (reconcileLanguage()) { location.reload(); return; } // saved language differs from the early hint (e.g. restored backup)
   await applyBundledTranslations(getLang());
@@ -279,6 +290,7 @@ async function boot() {
   try { if (!sessionStorage.getItem('rk_visit')) { sessionStorage.setItem('rk_visit', '1'); track('visit', null, getLang()); } } catch { /* storage blocked */ }
   applyTheme();
   buildShell();
+  startSiteTheme();
   syncOffline();
   window.addEventListener('offline', syncOffline);
   window.addEventListener('online', () => { if (serverSeen() && !net.available) { location.reload(); return; } syncOffline(); });

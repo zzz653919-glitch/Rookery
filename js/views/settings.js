@@ -42,6 +42,9 @@ export function mount(root, { navigate }) {
               <div class="theme-swatches" id="sw-board">${BOARD_THEMES.map((bt) => `<button class="swatch" type="button" data-v="${bt.id}" aria-pressed="${resolveBoardTheme(s.boardTheme) === bt.id}" title="${esc(t(bt.name))}"><div class="sw"><i style="background:${bt.light}"></i><i style="background:${bt.dark}"></i></div>${esc(t(bt.name))}</button>`).join('')}</div></div>
             <div class="opt-group"><label class="lbl">${t('Pieces')}</label>
               <div class="theme-swatches" id="sw-pieces">${PIECE_THEMES.map((pt) => `<button class="swatch" type="button" data-v="${pt.id}" aria-pressed="${resolvePieceTheme(s.pieceTheme) === pt.id}" title="${esc(t(pt.name))}"><div class="sw-piece board" data-pieces="${pt.id}" style="position:relative"><span class="piece-prev" style="width:32px;height:32px;display:block">${pieceSvg('n', 'w', pt.id)}</span></div>${esc(t(pt.name))}</button>`).join('')}</div></div>
+            ${remote.available ? `<div class="opt-group"><label class="lbl">${t('Seasonal decorations')}</label>
+              <div class="segmented" id="seg-site-theme" role="group" aria-label="${t('Seasonal decorations')}"><button type="button" data-v="follow" aria-pressed="${s.siteTheme !== 'standard'}">${t('Follow website theme')}</button><button type="button" data-v="standard" aria-pressed="${s.siteTheme === 'standard'}">${t('Always Standard theme')}</button></div>
+              <label class="row spread" style="gap:16px;margin-top:10px"><span><b>${t('Decorative animations')}</b><br><small class="muted">${t('Moving snow, petals and other holiday decorations.')}</small></span><span class="switch"><input type="checkbox" data-opt="decorAnimations" ${s.decorAnimations !== false ? 'checked' : ''}><span></span></span></label></div>` : ''}
           </section>
           <section class="card stack" aria-labelledby="h-opt"><h3 id="h-opt">${t('Board & sound')}</h3>
             ${[['coords', t('Show coordinates'), t('Letters and numbers around the board.')], ['highlightMoves', t('Highlight legal moves'), t('Dots on the squares a selected piece can reach.')], ['autoQueen', t('Always promote to a queen'), t('Skip the promotion picker.')], ['animations', t('Animations'), t('Smooth piece movement.')], ['sound', t('Sound effects'), t('Synthesised sounds — no files to download.')]]
@@ -92,6 +95,7 @@ export function mount(root, { navigate }) {
     $q('#chg-pw') && ($q('#chg-pw').onclick = changePassword);
     root.querySelectorAll('#seg-lang button').forEach((b) => b.onclick = () => changeLanguage(b.dataset.v));
     root.querySelectorAll('#seg-theme button').forEach((b) => b.onclick = async () => { await set('theme', b.dataset.v); applyTheme(); render(); });
+    root.querySelectorAll('#seg-site-theme button').forEach((b) => b.onclick = async () => { await set('siteTheme', b.dataset.v); render(); });
     root.querySelectorAll('#sw-board .swatch').forEach((b) => b.onclick = async () => { await set('boardTheme', b.dataset.v); render(); });
     root.querySelectorAll('#sw-pieces .swatch').forEach((b) => b.onclick = async () => { await set('pieceTheme', b.dataset.v); render(); });
     root.querySelectorAll('[data-opt]').forEach((c) => c.onchange = async () => { await set(c.dataset.opt, c.checked); if (c.dataset.opt === 'sound' && c.checked) sfx('correct'); });

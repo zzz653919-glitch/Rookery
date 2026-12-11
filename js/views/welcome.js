@@ -7,12 +7,16 @@ import { checkAchievements } from '../progress.js';
 import { t, th, tn, LANGS, getLang } from '../i18n/core.js';
 import { levelName, levelBlurb } from '../i18n/names.js';
 import { changeLanguage } from '../i18n/runtime.js';
+import { saveLevel } from '../sync.js';
+import { net } from '../net.js';
+import { openAuth } from '../auth-ui.js';
 
 export async function chooseLevel(levelId, source = 'manual') {
   await store.update('profile', (p) => { p.level = levelId; p.levelSource = source; p.levelDate = new Date().toISOString(); p.onboarded = true; });
   // the computer's default difficulty follows the new level from the next game on (a level picked earlier is forgotten)
   await store.update('settings', (s) => { if (s.playSetup) delete s.playSetup.level; });
   await checkAchievements();
+  saveLevel();
 }
 
 export function mount(root, { navigate }) {
@@ -36,9 +40,11 @@ export function mount(root, { navigate }) {
         </div>
         <p class="muted" style="margin-top:12px;font-size:.88rem">${t('Unsure? The placement test will tell you — your result is an estimate, and you can always change level later.')}</p>
       </div>
-      ${returning ? `<p style="margin-top:20px"><a href="#/settings">${t('Cancel')}</a></p>` : ''}
+      ${returning ? `<p style="margin-top:20px"><a href="#/settings">${t('Cancel')}</a></p>` : net.available && !net.user ? `<p class="muted" style="margin-top:20px">${t('Already have an account?')} <a href="#" id="w-signin">${t('Sign in')}</a></p>` : ''}
     </div></div>`;
   root.querySelectorAll('.lang-btn').forEach((b) => { b.onclick = () => changeLanguage(b.dataset.lang); });
+  const signIn = root.querySelector('#w-signin');
+  if (signIn) signIn.onclick = (e) => { e.preventDefault(); openAuth('login'); }; // after sign-in the app leaves this page if the account already has a level
   root.querySelector('#c-test').onclick = () => navigate('/test');
   root.querySelector('#c-manual').onclick = () => { root.querySelector('#manual').hidden = false; root.querySelector('#manual').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   root.querySelectorAll('.level-card').forEach((b) => {
