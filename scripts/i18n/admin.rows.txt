@@ -1096,3 +1096,150 @@ To hand over the admin panel, change ADMIN_EMAIL and restart or redeploy the ser
 Accounts from the old username/password sign-in are kept for the audit history but can no longer sign in. ||| Eski login/parol orqali kirish hisoblari audit tarixi uchun saqlanadi, lekin endi ular bilan kirib bo‘lmaydi. ||| Аккаунты старого входа по имени и паролю сохраняются для истории аудита, но войти с ними больше нельзя.
 Sign-in refused (not the admin account) ||| Kirish rad etildi (admin hisobi emas) ||| Вход отклонён (не аккаунт администратора)
 Signed out everywhere ||| Hamma joydan chiqildi ||| Выход на всех устройствах
+Profile pictures ||| Profil rasmlari ||| Фото профиля
+Players may upload JPG, PNG or WebP pictures up to this size. The site shrinks each picture and makes a thumbnail before saving it; the server checks every file again. ||| O'yinchilar shu hajmgacha JPG, PNG yoki WebP rasm yuklashi mumkin. Sayt har bir rasmni saqlashdan oldin kichraytiradi va kichik nusxasini yaratadi; server har bir faylni qayta tekshiradi. ||| Игроки могут загружать изображения JPG, PNG или WebP до этого размера. Сайт уменьшает каждое изображение и создаёт миниатюру перед сохранением; сервер повторно проверяет каждый файл.
+Largest profile picture (MB) ||| Profil rasmining eng katta hajmi (MB) ||| Максимальный размер фото профиля (МБ)
+0.5–10 MB · default 5 MB ||| 0.5–10 MB · standart 5 MB ||| 0,5–10 МБ · по умолчанию 5 МБ
+Theme Management ||| Mavzularni boshqarish ||| Управление темами
+Automatic seasonal and holiday themes, or the Standard Mateo design. Changes reach the player site within a minute, without a new deployment. ||| Avtomatik fasl va bayram mavzulari yoki standart Mateo dizayni. O'zgarishlar saytga bir daqiqa ichida, qayta deploy qilmasdan yetib boradi. ||| Автоматические сезонные и праздничные темы или стандартный дизайн Mateo. Изменения доходят до сайта в течение минуты, без нового деплоя.
+You have read-only access to themes. ||| Mavzularni faqat ko'rish huquqingiz bor. ||| У вас доступ к темам только для чтения.
+Current active theme ||| Hozirgi faol mavzu ||| Текущая активная тема
+Standard theme ||| Standart mavzu ||| Стандартная тема
+Automatic mode ||| Avtomatik rejim ||| Автоматический режим
+Standard mode ||| Standart rejim ||| Стандартный режим
+Holiday ||| Bayram ||| Праздник
+Season ||| Fasl ||| Сезон
+Custom ||| Maxsus ||| Своя
+Chosen automatically for today ||| Bugun uchun avtomatik tanlangan ||| Выбрана автоматически на сегодня
+Activated manually ||| Qo'lda yoqilgan ||| Включена вручную
+Standard mode is on ||| Standart rejim yoqilgan ||| Включён стандартный режим
+Automatic detection is off ||| Avtomatik aniqlash o'chirilgan ||| Автоопределение выключено
+No theme is scheduled for today ||| Bugunga hech qanday mavzu rejalashtirilmagan ||| На сегодня темы не запланированы
+until ||| gacha ||| до
+Today ||| Bugun ||| Сегодня
+Tashkent time ||| Toshkent vaqti ||| время Ташкента
+Activate Automatic Mode ||| Avtomatik rejimni yoqish ||| Включить автоматический режим
+Activate Standard Mode ||| Standart rejimni yoqish ||| Включить стандартный режим
+Disable Current Theme ||| Joriy mavzuni o'chirish ||| Отключить текущую тему
+Preview Theme ||| Mavzuni ko'rish ||| Предпросмотр темы
+Automatic mode is on. ||| Avtomatik rejim yoqildi. ||| Автоматический режим включён.
+Standard theme is on everywhere. ||| Hamma joyda standart mavzu yoqildi. ||| Стандартная тема включена везде.
+Disable the current theme? ||| Joriy mavzu o'chirilsinmi? ||| Отключить текущую тему?
+The manual activation ends and the site returns to automatic selection (or the Standard theme). ||| Qo'lda yoqish tugaydi va sayt avtomatik tanlovga (yoki standart mavzuga) qaytadi. ||| Ручное включение завершится, и сайт вернётся к автоматическому выбору (или стандартной теме).
+“{name}” will be disabled until you enable it again in the table. ||| «{name}» jadvalda qayta yoqmaguningizcha o'chiriladi. ||| «{name}» будет отключена, пока вы снова не включите её в таблице.
+Disable ||| O'chirish ||| Отключить
+Theme disabled. ||| Mavzu o'chirildi. ||| Тема отключена.
+Theme enabled. ||| Mavzu yoqildi. ||| Тема включена.
+Main controls ||| Asosiy boshqaruv ||| Основные настройки
+Automatic Themes ||| Avtomatik mavzular ||| Автоматические темы
+Seasonal and holiday themes switch on and off by their dates. Off = Standard theme. ||| Fasl va bayram mavzulari o'z sanalarida yoqiladi va o'chadi. O'chiq = standart mavzu. ||| Сезонные и праздничные темы включаются и выключаются по датам. Выкл = стандартная тема.
+Automatic Theme Detection ||| Mavzuni avtomatik aniqlash ||| Автоопределение темы
+Detect today’s season or holiday. Off = only a manually activated theme is shown. ||| Bugungi fasl yoki bayramni aniqlaydi. O'chiq = faqat qo'lda yoqilgan mavzu ko'rsatiladi. ||| Определяет сегодняшний сезон или праздник. Выкл = показывается только тема, включённая вручную.
+Seasonal Effects ||| Fasl effektlari ||| Сезонные эффекты
+Allow the four season themes (winter, spring, summer, autumn). ||| To'rt fasl mavzulariga ruxsat (qish, bahor, yoz, kuz). ||| Разрешить темы четырёх сезонов (зима, весна, лето, осень).
+Holiday Decorations ||| Bayram bezaklari ||| Праздничные украшения
+Draw decorations such as snow, petals or confetti. Off = only the soft colour glow. ||| Qor, gulbarg yoki konfetti kabi bezaklarni chizadi. O'chiq = faqat yumshoq rangli nur. ||| Рисует украшения: снег, лепестки, конфетти. Выкл = только мягкое цветное свечение.
+Animations ||| Animatsiyalar ||| Анимации
+Decorations move. Off = they stay still. ||| Bezaklar harakatlanadi. O'chiq = joyida turadi. ||| Украшения движутся. Выкл = остаются неподвижными.
+Theme switching ||| Mavzuni almashtirish ||| Переключение темы
+A manually activated theme overrides automatic detection. When it ends or is disabled, the site goes back to automatic selection if detection is on, otherwise to the Standard theme. ||| Qo'lda yoqilgan mavzu avtomatik aniqlashdan ustun turadi. U tugaganda yoki o'chirilganda, aniqlash yoqiq bo'lsa sayt avtomatik tanlovga, aks holda standart mavzuga qaytadi. ||| Тема, включённая вручную, важнее автоопределения. Когда она закончится или будет отключена, сайт вернётся к автоматическому выбору (если определение включено), иначе — к стандартной теме.
+Show until (optional) ||| Qachongacha ko'rsatilsin (ixtiyoriy) ||| Показывать до (необязательно)
+Inclusive. Empty = until you disable it. ||| Shu kun ham kiradi. Bo'sh = o'zingiz o'chirmaguningizcha. ||| Включительно. Пусто = пока вы её не отключите.
+Activate Selected Theme ||| Tanlangan mavzuni yoqish ||| Включить выбранную тему
+Theme activated. ||| Mavzu yoqildi. ||| Тема включена.
+Reset to default? ||| Standart holatga qaytarilsinmi? ||| Сбросить к настройкам по умолчанию?
+Standard mode, all switches on, no manual theme, and every built-in theme back to its original dates, colours and priority. Custom themes are kept. ||| Standart rejim, barcha kalitlar yoqiq, qo'lda yoqilgan mavzu yo'q, o'rnatilgan mavzular asl sanalari, ranglari va ustuvorligiga qaytadi. Maxsus mavzular saqlanadi. ||| Стандартный режим, все переключатели включены, ручной темы нет, встроенные темы возвращаются к исходным датам, цветам и приоритету. Свои темы сохраняются.
+Reset to Default ||| Standart holatga qaytarish ||| Сбросить по умолчанию
+Theme settings reset. ||| Mavzu sozlamalari qayta tiklandi. ||| Настройки тем сброшены.
+Active · manual ||| Faol · qo'lda ||| Активна · вручную
+Active now ||| Hozir faol ||| Активна сейчас
+Manual · expired ||| Qo'lda · muddati tugagan ||| Вручную · истекла
+Seasons off ||| Fasllar o'chiq ||| Сезоны выкл.
+Scheduled ||| Rejalashtirilgan ||| Запланирована
+every year ||| har yili ||| каждый год
+Priority must be a whole number from 0 to 100. ||| Ustuvorlik 0 dan 100 gacha butun son bo'lishi kerak. ||| Приоритет должен быть целым числом от 0 до 100.
+Priority saved. ||| Ustuvorlik saqlandi. ||| Приоритет сохранён.
+Priority of {name} ||| {name} ustuvorligi ||| Приоритет: {name}
+Delete custom theme? ||| Maxsus mavzu o'chirilsinmi? ||| Удалить свою тему?
+Delete “{name}”? This cannot be undone. ||| «{name}» o'chirilsinmi? Buni qaytarib bo'lmaydi. ||| Удалить «{name}»? Это нельзя отменить.
+Theme deleted. ||| Mavzu o'chirildi. ||| Тема удалена.
+Create custom theme ||| Maxsus mavzu yaratish ||| Создать свою тему
+When several themes overlap, the highest priority wins (0–100). Ramadan and the two Eids follow the lunar calendar: update their dates every year. ||| Bir nechta mavzu bir vaqtga to'g'ri kelsa, eng yuqori ustuvorlik g'olib (0–100). Ramazon va ikki hayit oy taqvimiga bog'liq: sanalarini har yili yangilang. ||| Если темы пересекаются, побеждает наивысший приоритет (0–100). Рамадан и оба Ида идут по лунному календарю: обновляйте их даты каждый год.
+Theme Name ||| Mavzu nomi ||| Название темы
+Theme Type ||| Mavzu turi ||| Тип темы
+Activation Date ||| Boshlanish sanasi ||| Дата начала
+Expiration Date ||| Tugash sanasi ||| Дата окончания
+Priority ||| Ustuvorlik ||| Приоритет
+Actions ||| Amallar ||| Действия
+Enable ||| Yoqish ||| Включить
+Theme name ||| Mavzu nomi ||| Название темы
+Theme type ||| Mavzu turi ||| Тип темы
+Activation date ||| Boshlanish sanasi ||| Дата начала
+Expiration date ||| Tugash sanasi ||| Дата окончания
+Priority (0–100) ||| Ustuvorlik (0–100) ||| Приоритет (0–100)
+Holidays 70–95, seasons 10 by default. ||| Odatda bayramlar 70–95, fasllar 10. ||| По умолчанию праздники 70–95, сезоны 10.
+Decoration ||| Bezak ||| Украшение
+Glow colour ||| Nur rangi ||| Цвет свечения
+Decoration colour ||| Bezak rangi ||| Цвет украшений
+Repeat every year ||| Har yili takrorlash ||| Повторять каждый год
+Repeat every year (the year is ignored) ||| Har yili takrorlash (yil hisobga olinmaydi) ||| Повторять каждый год (год не учитывается)
+Save theme ||| Mavzuni saqlash ||| Сохранить тему
+Edit theme: {name} ||| Mavzuni tahrirlash: {name} ||| Редактировать тему: {name}
+Theme created. ||| Mavzu yaratildi. ||| Тема создана.
+Theme saved. ||| Mavzu saqlandi. ||| Тема сохранена.
+Snowfall ||| Qor yog'ishi ||| Снегопад
+Golden sparkles ||| Oltin uchqunlar ||| Золотые искры
+String lights ||| Girlyanda chiroqlari ||| Гирлянда
+Blossom petals ||| Gul barglari ||| Лепестки цветов
+Tulips ||| Lolalar ||| Тюльпаны
+Crescent & stars ||| Hilol va yulduzlar ||| Полумесяц и звёзды
+Flag confetti ||| Bayroq rangidagi konfetti ||| Конфетти цветов флага
+Falling leaves ||| Tushayotgan barglar ||| Падающие листья
+Sun rays ||| Quyosh nurlari ||| Солнечные лучи
+No decoration ||| Bezaksiz ||| Без украшений
+Built-in ||| O'rnatilgan ||| Встроенная
+New Year ||| Yangi yil ||| Новый год
+Christmas ||| Rojdestvo ||| Рождество
+Navruz ||| Navro'z ||| Навруз
+Ramadan ||| Ramazon ||| Рамадан
+Eid al-Fitr ||| Ramazon hayiti ||| Ураза-байрам
+Eid al-Adha ||| Qurbon hayiti ||| Курбан-байрам
+Independence Day ||| Mustaqillik kuni ||| День независимости
+Winter ||| Qish ||| Зима
+Spring ||| Bahor ||| Весна
+Summer ||| Yoz ||| Лето
+Autumn ||| Kuz ||| Осень
+Jan ||| yan ||| янв
+Feb ||| fev ||| фев
+Mar ||| mar ||| мар
+Apr ||| apr ||| апр
+May ||| may ||| май
+Jun ||| iyn ||| июн
+Jul ||| iyl ||| июл
+Aug ||| avg ||| авг
+Sep ||| sen ||| сен
+Oct ||| okt ||| окт
+Nov ||| noy ||| ноя
+Dec ||| dek ||| дек
+Valentine's Day ||| Sevishganlar kuni ||| День святого Валентина
+International Women's Day ||| Xalqaro xotin-qizlar kuni ||| Международный женский день
+April Fools' Day ||| Kulgu kuni ||| День смеха
+Earth Day ||| Yer kuni ||| День Земли
+International Children's Day ||| Xalqaro bolalarni himoya qilish kuni ||| Международный день защиты детей
+World Chess Day ||| Xalqaro shaxmat kuni ||| Международный день шахмат
+Independence Day of Uzbekistan ||| O'zbekiston Mustaqillik kuni ||| День независимости Узбекистана
+Teachers' Day ||| O'qituvchi va murabbiylar kuni ||| День учителя
+World Teachers' Day ||| Xalqaro o'qituvchilar kuni ||| Всемирный день учителя
+Halloween ||| Xellouin ||| Хэллоуин
+Thanksgiving ||| Minnatdorchilik kuni ||| День благодарения
+Constitution Day of Uzbekistan ||| O'zbekiston Konstitutsiyasi kuni ||| День Конституции Узбекистана
+Colours only (no artwork) ||| Faqat ranglar (rasmsiz) ||| Только цвета (без иллюстраций)
+Own design ||| O'z dizayni ||| Собственный дизайн
+Design ||| Dizayn ||| Дизайн
+Built-in themes keep their own design; you can change its colours. ||| Tayyor mavzular o'z dizaynini saqlaydi; ranglarini o'zgartirish mumkin. ||| Встроенные темы сохраняют свой дизайн; можно изменить его цвета.
+Main colour ||| Asosiy rang ||| Основной цвет
+Second colour ||| Ikkinchi rang ||| Второй цвет
+Draw each theme’s artwork: illustration, pattern, top garland, logo ornament and particles. Off = only the theme colours. ||| Har bir mavzuning rasmlari: illyustratsiya, naqsh, yuqoridagi gulchambar, logodagi bezak va uchib yuruvchi bezaklar. O'chiq = faqat mavzu ranglari. ||| Оформление каждой темы: иллюстрация, узор, гирлянда сверху, украшение у логотипа и частицы. Выкл. = только цвета темы.
+Particles, garland lights and small accents move gently. Off = everything stays still. ||| Bezaklar, gulchambar chiroqlari va kichik detallar sekin harakatlanadi. O'chiq = hammasi qimirlamaydi. ||| Частицы, огоньки гирлянды и мелкие детали плавно двигаются. Выкл. = всё неподвижно.
+When several themes overlap, the highest priority wins (0–100). Ramadan and the two Eids follow the lunar calendar and Thanksgiving moves every year: update their dates every year. ||| Bir nechta mavzu bir vaqtga to'g'ri kelsa, ustuvorligi eng yuqorisi tanlanadi (0–100). Ramazon va ikki hayit oy taqvimiga bog'liq, Minnatdorchilik kuni ham har yili siljiydi: ularning sanalarini har yili yangilang. ||| Если темы пересекаются, побеждает наибольший приоритет (0–100). Рамадан и оба Байрама следуют лунному календарю, а День благодарения каждый год сдвигается: обновляйте их даты ежегодно.
+Design: {name} ||| Dizayn: {name} ||| Дизайн: {name}

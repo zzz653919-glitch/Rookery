@@ -53,4 +53,6 @@ export const DEFAULT_SETTINGS = {
   assessment: { master: 0.6, bridgeLo: 0.4, bridgeNext: 0.8 },
   lessons: { quizPassRatio: 0.6, levelEngine: Object.fromEntries(LEARN_LEVELS.map((l) => [l.id, l.engine])) },
   appearance: { defaultTheme: 'dark', coords: true, animations: true, highlightMoves: true },
+  // Largest profile picture a player may choose (the page shrinks it before sending, the server checks it again).
+  uploads: { avatarMaxMB: 5 },
 };

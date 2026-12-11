@@ -4,6 +4,7 @@ import { avatarHtml, flag, presetAvatar, PRESET_COUNT, COUNTRIES } from '../ui/u
 import { t, getLang, fmtLocalDate } from '../i18n/core.js';
 import { net, get, post, updateProfile, api, logout, onAuth } from '../net.js';
 import { ensureSignedIn } from '../auth-ui.js';
+import { openAvatarEditor, fmtBytes } from '../ui/avatar-editor.js';
 import { store, currentStreak } from '../store.js';
 import { LESSONS } from '../data/lessons.js';
 import { ACHIEVEMENTS, puzzleAccuracy } from '../progress.js';
@@ -53,7 +54,7 @@ export async function mount(root, { params, navigate }) {
     <section class="card"><h3>${t('Achievements')} <span class="muted" style="font-weight:400">${Object.keys(have).length}/${ACHIEVEMENTS.length}</span></h3><div class="ach-grid" style="margin-top:12px">${ACHIEVEMENTS.map((a) => `<div class="ach ${have[a.id] ? 'on' : ''}"><div class="ico">${icon(have[a.id] ? a.icon : 'lock', 20)}</div><div><b>${esc(t(a.name))}</b><small>${esc(t(a.desc))}</small></div></div>`).join('')}</div></section>` : '';
 
   root.innerHTML = `
-    <section class="card profile-head"><div class="ph-avatar">${avatarHtml(u, 96)}</div>
+    <section class="card profile-head"><div class="ph-avatar">${avatarHtml(u, 96)}${isMe ? `<button class="ph-cam" id="cam" type="button" aria-label="${t('Change profile picture')}" title="${t('Change profile picture')}">${icon('upload', 16)}</button>` : ''}</div>
       <div class="ph-main"><h1>${esc(u.username)} ${flag(u.country)}</h1><div class="muted">${u.online ? `<i class="dot on"></i> ${t('Online')}` : `<i class="dot"></i> ${t('Offline')}`} · ${t('Member since {date}', { date: since(u.createdAt) })}</div>${u.bio ? `<p style="margin-top:8px">${esc(u.bio)}</p>` : ''}</div>
       <div class="btn-row ph-actions">${isMe ? `<button class="btn" id="edit" type="button">${icon('gear', 16)} ${t('Edit profile')}</button><button class="btn ghost" id="out" type="button">${icon('x', 16)} ${t('Sign out')}</button>`
         : `${net.user ? (isFriend ? `<span class="chip good">${t('Friends')}</span>` : pending ? `<span class="chip">${t('Request sent')}</span>` : `<button class="btn primary" id="addf" type="button">${icon('users', 16)} ${t('Add friend')}</button>`) : ''}${net.user ? `<button class="btn ghost" id="rep" type="button">${icon('flag', 16)} ${t('Report')}</button>` : ''}`}</div></section>
@@ -72,6 +73,7 @@ export async function mount(root, { params, navigate }) {
   const on = (id, fn) => { const b = root.querySelector('#' + id); if (b) b.onclick = fn; };
   on('out', async () => { await logout(); navigate('/home'); });
   on('edit', () => editProfile(() => mount(root, { params, navigate })));
+  on('cam', () => openAvatarEditor({ onSaved: () => mount(root, { params, navigate }) }));
   on('addf', async () => { try { await post('/api/friends/request', { username: u.username }); toast(t('Friend request sent'), 'good'); mount(root, { params, navigate }); } catch (e) { toast(t(e.message), 'bad'); } });
   on('rep', () => reportUser(u.username));
   return () => {};
@@ -88,7 +90,7 @@ function editProfile(done) {
   const m = modal(`<h2>${t('Edit profile')}</h2>
     <div class="field-label">${t('Profile picture')}</div>
     <div class="avatar-grid" id="av">${Array.from({ length: PRESET_COUNT }, (_, i) => `<button type="button" class="av-btn" data-a="preset:${i + 1}" aria-pressed="${avatar === 'preset:' + (i + 1)}" aria-label="${t('Avatar {n}', { n: i + 1 })}">${presetAvatar(i + 1, 48)}</button>`).join('')}</div>
-    <div class="row wrap" style="margin:10px 0"><label class="btn sm" for="av-up">${icon('upload', 16)} ${t('Upload your own')}</label><input type="file" id="av-up" accept=".svg,image/svg+xml,image/png,image/webp" class="sr-only"><small class="muted">${t('SVG, PNG or WebP, up to 100 KB')}</small>${me.avatar === 'upload' ? `<span class="chip">${t('Custom picture in use')}</span>` : ''}</div>
+    <div class="row wrap" style="margin:10px 0"><button class="btn sm" id="av-up" type="button">${icon('upload', 16)} ${me.avatar === 'upload' ? t('Change or remove your picture') : t('Upload your own')}</button><small class="muted">${t('JPG, PNG or WebP, up to {max}', { max: fmtBytes(net.limits?.avatarMaxBytes || 5 * 1024 * 1024) })}</small>${me.avatar === 'upload' ? `<span class="chip">${avatarHtml(me, 22)} ${t('Custom picture in use')}</span>` : ''}</div>
     <label class="field"><span>${t('Country')}</span><select id="pf-country"><option value="">—</option>${COUNTRIES.map(([c, n]) => `<option value="${c}" ${me.country === c ? 'selected' : ''}>${flag(c)} ${esc(n)}</option>`).join('')}</select></label>
     <label class="field"><span>${t('About you')}</span><textarea id="pf-bio" maxlength="300" style="min-height:80px;font-family:inherit">${esc(me.bio || '')}</textarea></label>
     <div class="notice bad" id="pf-err" hidden></div>
@@ -96,11 +98,7 @@ function editProfile(done) {
   const err = m.el.querySelector('#pf-err');
   m.el.querySelectorAll('.av-btn').forEach((b) => { b.onclick = () => { avatar = b.dataset.a; m.el.querySelectorAll('.av-btn').forEach((o) => o.setAttribute('aria-pressed', o === b)); }; });
   m.el.querySelector('[data-x]').onclick = () => m.close();
-  m.el.querySelector('#av-up').onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    if (f.size > 100 * 1024) { err.hidden = false; err.textContent = t('Larger than 100 KB.'); return; }
-    try { await api('PUT', '/api/me/avatar', new Uint8Array(await f.arrayBuffer())); await net.user && (await import('../net.js')).refreshRatings(); toast(t('Picture updated'), 'good'); m.close(); done(); } catch (ex) { err.hidden = false; err.textContent = t(ex.message); }
-  };
+  m.el.querySelector('#av-up').onclick = () => { m.close(); openAvatarEditor({ onSaved: done }); };
   m.el.querySelector('#pf-save').onclick = async () => {
     try { const patch = { country: m.el.querySelector('#pf-country').value, bio: m.el.querySelector('#pf-bio').value }; if (avatar !== me.avatar && avatar.startsWith('preset:')) patch.avatar = avatar; await updateProfile(patch); toast(t('Profile saved'), 'good'); m.close(); done(); }
     catch (ex) { err.hidden = false; err.textContent = t(ex.message); }

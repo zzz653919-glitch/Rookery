@@ -50,10 +50,11 @@ export async function loadUserSession(token) {
   return { user: row, csrf: row.csrf, hash: row.token_hash };
 }
 
-export const avatarUrl = (u) => (u.avatar === 'upload' ? `/api/users/${encodeURIComponent(u.username)}/avatar` : null);
+// The versioned address changes with every upload, so browsers may cache a picture for good and still show a new one at once.
+export const avatarUrl = (u, size = '') => (u.avatar === 'upload' ? `/api/users/${encodeURIComponent(u.username)}/avatar?v=${u.avatar_version || 0}${size ? '&s=' + size : ''}` : null);
 export const presetOf = (u) => { const m = /^preset:(\d+)$/.exec(u.avatar); return m ? Math.min(PRESET_AVATARS, Math.max(1, +m[1])) : 1; };
 // What other players may see.
-export const publicUser = (u) => ({ id: u.id, username: u.username, avatar: u.avatar === 'upload' ? 'upload' : 'preset:' + presetOf(u), avatarUrl: avatarUrl(u), country: u.country || '', bio: u.bio || '', createdAt: u.created_at, lastSeenAt: u.last_seen_at, banned: !!u.banned });
+export const publicUser = (u) => ({ id: u.id, username: u.username, avatar: u.avatar === 'upload' ? 'upload' : 'preset:' + presetOf(u), avatarUrl: avatarUrl(u), avatarThumb: avatarUrl(u, 'thumb'), avatarVersion: u.avatar_version || 0, country: u.country || '', bio: u.bio || '', createdAt: u.created_at, lastSeenAt: u.last_seen_at, banned: !!u.banned });
 
 export async function ratingsOf(userId) {
   const rows = await getDb().prepare('SELECT category, rating, games, wins, losses, draws, peak FROM ratings WHERE user_id = ?').all(userId);

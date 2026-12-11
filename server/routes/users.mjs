@@ -1,12 +1,15 @@
 // Player accounts: register, sign in/out, profile, avatar and learning-progress sync.
-import { getDb, now } from '../db.mjs';
+import { getDb, tx, now } from '../db.mjs';
 import { HttpError, bad, cookie, isHttps, readBody } from '../http.mjs';
 import { rateLimit, loginBlocked, recordLogin } from '../security.mjs';
-import { checkImageUpload } from '../validate.mjs';
+import { checkAvatarImage } from '../validate.mjs';
+import { settingsNow } from '../content.mjs';
+import { leavePresence } from '../social.mjs';
 import { config } from '../config.mjs';
 import { USER_COOKIE, usernameProblem, playerPasswordProblems, createUserSession, destroyUserSession, destroyUserSessions, publicUser, ratingsOf, hashPassword, verifyPassword, PRESET_AVATARS } from '../accounts.mjs';
 
-const AVATAR_MIME = { svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp' };
+// Largest profile picture (admin setting "uploads.avatarMaxMB"; the page checks the chosen file against it too).
+export const avatarMaxBytes = async () => Math.round(((await settingsNow()).uploads?.avatarMaxMB || 5) * 1024 * 1024);
 const COUNTRY_RE = /^[A-Z]{2}$/;
 const LEVEL_IDS = new Set(['beginner', 'elementary', 'intermediate', 'advanced', 'expert']); // js/data/levels.js
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
@@ -24,7 +27,7 @@ const sessionCookie = (ctx, token) => ({ 'set-cookie': cookie(USER_COOKIE, token
 
 // Everything the signed-in player may see about themself.
 export async function selfView(user, csrf) {
-  return { authenticated: true, csrf, user: { ...publicUser(user), lang: user.lang, muted: !!user.muted, ...levelOf(user) }, ratings: await ratingsOf(user.id) };
+  return { authenticated: true, csrf, user: { ...publicUser(user), lang: user.lang, muted: !!user.muted, ...levelOf(user) }, ratings: await ratingsOf(user.id), limits: { avatarMaxBytes: await avatarMaxBytes() } };
 }
 
 export function register(router) {
@@ -64,6 +67,7 @@ export function register(router) {
   });
 
   router.add('POST', '/api/logout', async (ctx) => {
+    await leavePresence(ctx.userSession.hash);
     await destroyUserSession(ctx.userToken);
     return { headers: { 'set-cookie': cookie(USER_COOKIE, '', { maxAge: 0, secure: isHttps(ctx.req) }) }, body: { ok: true } };
   }, { user: true });
@@ -103,22 +107,51 @@ export function register(router) {
     return selfView(await d.prepare('SELECT * FROM users WHERE id = ?').get(ctx.user.id), ctx.userSession.csrf);
   }, { user: true, maxBody: 16 * 1024 });
 
-  // Profile picture upload: PUT raw image bytes (SVG, PNG or WebP, validated by content, 100 KB max).
+  // Profile picture upload. The page crops and shrinks the chosen picture, then sends the main picture (≤ 1024 px)
+  // followed by its thumbnail in one body; the header x-avatar-main-bytes says where the first one ends (without it the
+  // whole body is one picture, used for both). Both are checked by their bytes. Only after every check passes is the
+  // stored picture replaced, so a failed upload keeps the previous one.
   router.add('PUT', '/api/me/avatar', async (ctx) => {
-    const buf = await readBody(ctx.req, 100 * 1024);
-    const chk = checkImageUpload(buf);
-    if (chk.error) throw new HttpError(422, chk.error);
+    if (!rateLimit('av:' + ctx.user.id, 30, 3600000)) throw new HttpError(429, 'Too many uploads. Try again later.');
+    const max = await avatarMaxBytes();
+    let buf;
+    try { buf = await readBody(ctx.req, max); } catch (e) { if (e.status === 413) throw new HttpError(413, 'The picture is larger than the allowed size.', [{ path: 'file', message: `max ${max} bytes`, maxBytes: max }]); throw e; }
+    const declared = ctx.req.headers['x-avatar-main-bytes'];
+    const split = declared === undefined ? buf.length : parseInt(declared, 10);
+    if (!(split > 0 && split <= buf.length)) throw bad('The upload is incomplete.');
+    const main = buf.subarray(0, split), thumb = split < buf.length ? buf.subarray(split) : null;
+    const m = checkAvatarImage(main);
+    if (m.error) throw new HttpError(422, m.error);
+    let t = null;
+    if (thumb) { t = checkAvatarImage(thumb); if (t.error) throw new HttpError(422, t.error); if (t.width > 512 || t.height > 512) throw new HttpError(422, 'The thumbnail must be at most 512 pixels.'); }
     const d = getDb();
-    await d.prepare('INSERT INTO user_avatars(user_id, mime, data, updated_at) VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET mime = excluded.mime, data = excluded.data, updated_at = excluded.updated_at').run(ctx.user.id, AVATAR_MIME[chk.ext], buf, now());
-    await d.prepare("UPDATE users SET avatar = 'upload' WHERE id = ?").run(ctx.user.id);
+    await tx(async (db) => {
+      await db.prepare(`INSERT INTO user_avatars(user_id, mime, data, thumb, thumb_mime, updated_at) VALUES (?,?,?,?,?,?)
+        ON CONFLICT(user_id) DO UPDATE SET mime = excluded.mime, data = excluded.data, thumb = excluded.thumb, thumb_mime = excluded.thumb_mime, updated_at = excluded.updated_at`)
+        .run(ctx.user.id, m.type, Buffer.from(main), thumb ? Buffer.from(thumb) : null, t ? t.type : null, now());
+      await db.prepare("UPDATE users SET avatar = 'upload', avatar_version = avatar_version + 1 WHERE id = ?").run(ctx.user.id);
+    });
     return selfView(await d.prepare('SELECT * FROM users WHERE id = ?').get(ctx.user.id), ctx.userSession.csrf);
   }, { user: true });
 
+  // Remove the uploaded picture: back to one of the drawn avatars (the one sent, or a default).
+  router.add('DELETE', '/api/me/avatar', async (ctx) => {
+    const n = Math.max(1, Math.min(PRESET_AVATARS, parseInt(ctx.query.preset, 10) || (ctx.user.id % PRESET_AVATARS) + 1));
+    const d = getDb();
+    await tx(async (db) => {
+      await db.prepare('DELETE FROM user_avatars WHERE user_id = ?').run(ctx.user.id);
+      await db.prepare('UPDATE users SET avatar = ?, avatar_version = avatar_version + 1 WHERE id = ?').run('preset:' + n, ctx.user.id);
+    });
+    return selfView(await d.prepare('SELECT * FROM users WHERE id = ?').get(ctx.user.id), ctx.userSession.csrf);
+  }, { user: true });
+
+  // ?s=thumb gives the small version for lists; ?v=<version> addresses are never reused, so they may be cached for good.
   router.add('GET', '/api/users/:name/avatar', async (ctx) => {
     const u = await getDb().prepare('SELECT id, avatar FROM users WHERE username = ?').get(ctx.params.name);
-    const row = u && u.avatar === 'upload' ? await getDb().prepare('SELECT mime, data FROM user_avatars WHERE user_id = ?').get(u.id) : null;
+    const row = u && u.avatar === 'upload' ? await getDb().prepare('SELECT mime, data, thumb, thumb_mime FROM user_avatars WHERE user_id = ?').get(u.id) : null;
     if (!row) throw new HttpError(404, 'Not found');
-    return { raw: true, status: 200, body: Buffer.from(row.data), headers: { 'content-type': row.mime, 'cache-control': 'public, max-age=300', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox", 'content-disposition': 'inline' } };
+    const small = ctx.query.s === 'thumb' && row.thumb;
+    return { raw: true, status: 200, body: Buffer.from(small ? row.thumb : row.data), headers: { 'content-type': small ? row.thumb_mime : row.mime, 'cache-control': ctx.query.v ? 'public, max-age=31536000, immutable' : 'public, max-age=300', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox", 'content-disposition': 'inline' } };
   });
 
   router.add('POST', '/api/me/password', async (ctx) => {

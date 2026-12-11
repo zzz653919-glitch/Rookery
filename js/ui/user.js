@@ -10,7 +10,12 @@ export const PRESET_COUNT = PRESETS.length;
 
 export function avatarHtml(user, size = 40) {
   const u = user || {};
-  if (u.avatar === 'upload' && u.username) return `<span class="avatar-img" style="--s:${size}px"><img src="api/users/${encodeURIComponent(u.username)}/avatar" alt="" width="${size}" height="${size}" loading="lazy" decoding="async"></span>`;
+  if (u.avatar === 'upload' && u.username) {
+    // the versioned address changes with every new picture, so a replaced picture shows at once everywhere;
+    // lists and small sizes use the thumbnail
+    const src = ((size <= 64 && u.avatarThumb) || u.avatarUrl || `/api/users/${encodeURIComponent(u.username)}/avatar`).replace(/^\//, '');
+    return `<span class="avatar-img" style="--s:${size}px"><img src="${esc(src)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async"></span>`;
+  }
   const n = Math.min(PRESETS.length, Math.max(1, parseInt(String(u.avatar || 'preset:1').split(':')[1], 10) || 1));
   const [type, color, hue] = PRESETS[n - 1];
   return `<span class="avatar-img preset" style="--s:${size}px;--h:${hue}">${pieceSvg(type, color)}</span>`;

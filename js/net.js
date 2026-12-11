@@ -3,7 +3,7 @@
 import { remote } from './content.js';
 
 // `sandbox`: the admin panel's lesson preview runs the player without an account or a connection check.
-export const net = { available: false, user: null, ratings: null, csrf: null, sandbox: false };
+export const net = { available: false, user: null, ratings: null, csrf: null, sandbox: false, limits: null };
 const listeners = new Set();
 export const onAuth = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = () => { for (const fn of listeners) { try { fn(net); } catch (e) { console.error(e); } } };
@@ -34,9 +34,11 @@ export const put = (p, b) => api('PUT', p, b);
 export const del = (p) => api('DELETE', p);
 
 function setSession(s) {
-  net.user = s?.user || null; net.ratings = s?.ratings || null; net.csrf = s?.csrf || null;
+  net.user = s?.user || null; net.ratings = s?.ratings || null; net.csrf = s?.csrf || null; net.limits = s?.limits || null;
   emit();
 }
+// A fresh copy of the signed-in player from the server (e.g. after a new profile picture): every view updates at once.
+export const applySession = (s) => { if (s?.authenticated) setSession(s); };
 
 // This site has an account server (it answered at least once in this browser). Without one — plain static hosting — there is nothing to wait for.
 export const serverSeen = () => { try { return localStorage.getItem('rk_server_seen') === '1'; } catch { return false; } };

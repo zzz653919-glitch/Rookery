@@ -5,6 +5,7 @@ import { rateLimit } from '../security.mjs';
 import { publicUser, ratingsOf } from '../accounts.mjs';
 import { CATEGORIES } from '../rating.mjs';
 import * as G from '../games.mjs';
+import { isOnline } from '../social.mjs';
 
 const withYou = (view, user) => ({ ...view, you: user ? (view.players.w?.id === user.id ? 'w' : view.players.b?.id === user.id ? 'b' : null) : null });
 const idOk = (id) => /^[a-z0-9]{8}$/.test(id);
@@ -42,8 +43,8 @@ export function register(router) {
     if (!u) throw new HttpError(404, 'Player not found.');
     const ratings = await ratingsOf(u.id);
     const totals = Object.values(ratings).reduce((a, r) => ({ games: a.games + r.games, wins: a.wins + r.wins, losses: a.losses + r.losses, draws: a.draws + r.draws }), { games: 0, wins: 0, losses: 0, draws: 0 });
-    const online = u.last_seen_at && Date.now() - Date.parse(u.last_seen_at) < 5 * 60000;
-    return { user: { ...publicUser(u), online: !!online }, ratings, totals, games: await G.gamesOfUser(u.id, { limit: 10 }) };
+    const online = await isOnline(u.id); // server-side presence (server/social.mjs)
+    return { user: { ...publicUser(u), online }, ratings, totals, games: await G.gamesOfUser(u.id, { limit: 10 }) };
   });
   router.add('GET', '/api/users/:name/games', async (ctx) => {
     const u = await getDb().prepare('SELECT id FROM users WHERE username = ?').get(ctx.params.name);

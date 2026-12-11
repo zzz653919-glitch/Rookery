@@ -6,6 +6,7 @@ import { engineClient } from './engine-client.js';
 import { loadRemoteContent } from './content.js';
 import { net, onAuth, loadSession, logout, get, isOffline, serverSeen } from './net.js';
 import { connect, reconnect, onNotify } from './realtime.js';
+import { startSocial, onSocial } from './social.js';
 import { startSync, reconcileLevel } from './sync.js';
 import { startSiteTheme } from './site-theme.js';
 import { openAuth, showAuthPrompt } from './auth-ui.js';
@@ -177,6 +178,7 @@ function buildShell() {
   renderUser();
   onAuth(() => { renderUser(); pollBadges(); });
   onNotify((m) => { if (m.kind === 'challenge') toast(t('{name} challenged you to a game', { name: m.from }), 'good'); pollBadges(); });
+  onSocial((s, news) => { if (news.length) pollBadges(); });
   setInterval(pollBadges, 45000);
   store.onChange((k) => { if (k === 'activity') updateStreak(); });
 }
@@ -283,7 +285,7 @@ async function boot() {
       if (!before && done && FOCUS_ROUTES.has(parseRoute().name)) navigate('/home'); // signed in to an account that already has a level
     });
   }
-  if (net.available) { connect(); startSync(); let uid = net.user?.id ?? null; onAuth(() => { const n = net.user?.id ?? null; if (n !== uid) { uid = n; reconnect(); } }); }
+  if (net.available) { connect(); startSync(); startSocial(); let uid = net.user?.id ?? null; onAuth(() => { const n = net.user?.id ?? null; if (n !== uid) { uid = n; reconnect(); } }); }
   if (reconcileLanguage()) { location.reload(); return; } // saved language differs from the early hint (e.g. restored backup)
   await applyBundledTranslations(getLang());
   installErrorReporting();

@@ -1160,3 +1160,159 @@ Photo ||| Surat ||| Фото
 Lessons need an internet connection ||| Darslar uchun internet kerak ||| Для уроков нужен интернет
 Connect to the internet and sign in to continue. Puzzles, games against the computer and the analysis board still work offline. ||| Davom etish uchun internetga ulaning va tizimga kiring. Masalalar, kompyuterga qarshi o'yin va tahlil taxtasi internetsiz ham ishlaydi. ||| Подключитесь к интернету и войдите, чтобы продолжить. Задачи, игра с компьютером и доска анализа работают и без интернета.
 You are offline: lessons and online features are unavailable. ||| Siz internetsizsiz: darslar va onlayn imkoniyatlar mavjud emas. ||| Вы офлайн: уроки и онлайн-функции недоступны.
+Already have an account? ||| Hisobingiz bormi? ||| Уже есть аккаунт?
+Seasonal decorations ||| Bayram bezaklari ||| Праздничное оформление
+Follow website theme ||| Sayt mavzusiga ergashish ||| Как на сайте
+Always Standard theme ||| Doim standart mavzu ||| Всегда стандартная тема
+Decorative animations ||| Bezak animatsiyalari ||| Анимация украшений
+Moving snow, petals and other holiday decorations. ||| Harakatlanuvchi qor, gulbarglar va boshqa bayram bezaklari. ||| Движущийся снег, лепестки и другие праздничные украшения.
+Theme preview: {name} ||| Mavzuni ko'rish: {name} ||| Предпросмотр темы: {name}
+New Year ||| Yangi yil ||| Новый год
+Christmas ||| Rojdestvo ||| Рождество
+Navruz ||| Navro'z ||| Навруз
+Ramadan ||| Ramazon ||| Рамадан
+Eid al-Fitr ||| Ramazon hayiti ||| Ураза-байрам
+Eid al-Adha ||| Qurbon hayiti ||| Курбан-байрам
+Independence Day ||| Mustaqillik kuni ||| День независимости
+Winter ||| Qish ||| Зима
+Spring ||| Bahor ||| Весна
+Summer ||| Yoz ||| Лето
+Autumn ||| Kuz ||| Осень
+Valentine's Day ||| Sevishganlar kuni ||| День святого Валентина
+International Women's Day ||| Xalqaro xotin-qizlar kuni ||| Международный женский день
+April Fools' Day ||| Kulgu kuni ||| День смеха
+Earth Day ||| Yer kuni ||| День Земли
+International Children's Day ||| Xalqaro bolalarni himoya qilish kuni ||| Международный день защиты детей
+World Chess Day ||| Xalqaro shaxmat kuni ||| Международный день шахмат
+Independence Day of Uzbekistan ||| O'zbekiston Mustaqillik kuni ||| День независимости Узбекистана
+Teachers' Day ||| O'qituvchi va murabbiylar kuni ||| День учителя
+World Teachers' Day ||| Xalqaro o'qituvchilar kuni ||| Всемирный день учителя
+Halloween ||| Xellouin ||| Хэллоуин
+Thanksgiving ||| Minnatdorchilik kuni ||| День благодарения
+Constitution Day of Uzbekistan ||| O'zbekiston Konstitutsiyasi kuni ||| День Конституции Узбекистана
+Happy New Year! ||| Yangi yilingiz bilan! ||| С Новым годом!
+Merry Christmas! ||| Rojdestvo bayramingiz bilan! ||| С Рождеством!
+Happy Valentine's Day! ||| Sevishganlar kuni muborak! ||| С Днём святого Валентина!
+Happy International Women's Day! ||| 8-mart bayramingiz muborak! ||| С Международным женским днём!
+Happy Navruz! ||| Navro'z muborak! ||| С праздником Навруз!
+Happy April Fools' Day! ||| Kulgu kuni muborak! ||| С Днём смеха!
+Happy Earth Day! ||| Yer kuni muborak! ||| С Днём Земли!
+Happy Children's Day! ||| Bolalar kuni muborak! ||| С Днём защиты детей!
+Happy World Chess Day! ||| Xalqaro shaxmat kuni muborak! ||| С Международным днём шахмат!
+Happy Independence Day! ||| Mustaqillik kuni muborak! ||| С Днём независимости!
+Happy Teachers' Day! ||| O'qituvchi va murabbiylar kuni muborak! ||| С Днём учителя!
+Happy World Teachers' Day! ||| Xalqaro o'qituvchilar kuni muborak! ||| С Всемирным днём учителя!
+Happy Halloween! ||| Xellouin muborak! ||| Счастливого Хэллоуина!
+Happy Thanksgiving! ||| Minnatdorchilik kuni muborak! ||| С Днём благодарения!
+Happy Constitution Day! ||| Konstitutsiya kuni muborak! ||| С Днём Конституции!
+Ramadan Mubarak! ||| Ramazon oyi muborak! ||| Благословенного Рамадана!
+Eid Mubarak! ||| Ramazon hayiti muborak! ||| С праздником Ураза-байрам!
+Eid al-Adha Mubarak! ||| Qurbon hayiti muborak! ||| С праздником Курбан-байрам!
+Friends and players ||| Do'stlar va o'yinchilar ||| Друзья и игроки
+See who is online, invite players to a game and grow your circle. ||| Kim onlayn ekanini ko'ring, o'yinchilarni o'yinga taklif qiling va do'stlaringizni ko'paytiring. ||| Смотрите, кто в сети, приглашайте игроков на партию и расширяйте круг общения.
+My friends ||| Do'stlarim ||| Мои друзья
+Online players ||| Onlayn o'yinchilar ||| Игроки в сети
+Requests ||| So'rovlar ||| Запросы
+No friends yet ||| Hozircha do'stlar yo'q ||| Пока нет друзей
+See who is online ||| Kim onlayn ekanini ko'rish ||| Посмотреть, кто в сети
+Leaves a challenge they can accept later ||| Keyinroq qabul qilishi mumkin bo'lgan chorlov qoldiradi ||| Оставляет вызов, который можно принять позже
+Remove friend ||| Do'stlikdan chiqarish ||| Удалить из друзей
+Answer invitation ||| Taklifga javob berish ||| Ответить на приглашение
+Invitation sent ||| Taklif yuborildi ||| Приглашение отправлено
+Challenge to game ||| O'yinga chorlash ||| Вызвать на игру
+Friend ||| Do'st ||| Друг
+Cancel request ||| So'rovni bekor qilish ||| Отменить запрос
+Accept friend ||| Do'stlikni qabul qilish ||| Принять в друзья
+Search online players ||| Onlayn o'yinchilarni qidirish ||| Поиск игроков в сети
+{n} online now ||| Hozir {n} kishi onlayn ||| Сейчас в сети: {n}
+No one else is online right now ||| Hozir boshqa hech kim onlayn emas ||| Сейчас больше никого нет в сети
+Players appear here the moment they open Mateo. Invite a friend, or try again in a little while. ||| O'yinchilar Mateo'ni ochishlari bilan shu yerda paydo bo'ladi. Do'stingizni taklif qiling yoki birozdan keyin qayta urinib ko'ring. ||| Игроки появляются здесь, как только открывают Mateo. Пригласите друга или загляните чуть позже.
+No online player matches "{q}". ||| "{q}" bo'yicha onlayn o'yinchi topilmadi. ||| Нет игроков в сети по запросу «{q}».
+Game invitations ||| O'yin takliflari ||| Приглашения на игру
+Sent invitations ||| Yuborilgan takliflar ||| Отправленные приглашения
+Waiting ||| Kutilmoqda ||| Ожидание
+No requests ||| So'rovlar yo'q ||| Запросов нет
+Friend requests and game invitations will appear here. ||| Do'stlik so'rovlari va o'yin takliflari shu yerda ko'rinadi. ||| Здесь появятся запросы в друзья и приглашения на игру.
+Remove {name} from your friends? ||| {name} do'stlaringizdan chiqarilsinmi? ||| Удалить {name} из друзей?
+A casual game: ratings and XP do not change. The game starts only when {name} accepts. ||| Oddiy o'yin: reyting va XP o'zgarmaydi. O'yin faqat {name} qabul qilgandan keyin boshlanadi. ||| Товарищеская партия: рейтинг и XP не меняются. Игра начнётся, только когда {name} примет приглашение.
+Send invitation ||| Taklif yuborish ||| Отправить приглашение
+Waiting for {name} ||| {name} kutilmoqda ||| Ждём {name}
+The invitation was sent. The game starts as soon as it is accepted. ||| Taklif yuborildi. U qabul qilinishi bilan o'yin boshlanadi. ||| Приглашение отправлено. Игра начнётся, как только его примут.
+Cancel invitation ||| Taklifni bekor qilish ||| Отменить приглашение
+Hide ||| Yashirish ||| Скрыть
+{name} accepted — the game begins! ||| {name} qabul qildi — o'yin boshlanadi! ||| {name} принял(а) — игра начинается!
+{name} declined the invitation. ||| {name} taklifni rad etdi. ||| {name} отклонил(а) приглашение.
+No answer — the invitation expired. ||| Javob bo'lmadi — taklif muddati tugadi. ||| Ответа нет — срок приглашения истёк.
+The invitation was cancelled. ||| Taklif bekor qilindi. ||| Приглашение отменено.
+Challenge sent — waiting for {name} ||| Chorlov yuborildi — {name} kutilmoqda ||| Вызов отправлен — ждём {name}
+Open game ||| O'yinni ochish ||| Открыть игру
+View ||| Ko'rish ||| Открыть
+Random colours ||| Ranglar tasodifiy ||| Цвет случайно
+Game invitation ||| O'yin taklifi ||| Приглашение на игру
+invites you to a game ||| sizni o'yinga taklif qilmoqda ||| приглашает вас на игру
+Casual · rating unchanged ||| Oddiy · reyting o'zgarmaydi ||| Товарищеская · рейтинг не меняется
+{name} invites you to a game ||| {name} sizni o'yinga taklif qilmoqda ||| {name} приглашает вас на игру
+{name} accepted your game invitation ||| {name} o'yin taklifingizni qabul qildi ||| {name} принял(а) ваше приглашение на игру
+{name} declined your game invitation ||| {name} o'yin taklifingizni rad etdi ||| {name} отклонил(а) ваше приглашение на игру
+{name} cancelled the game invitation ||| {name} o'yin taklifini bekor qildi ||| {name} отменил(а) приглашение на игру
+Your invitation to {name} expired ||| {name}ga yuborgan taklifingiz muddati tugadi ||| Срок вашего приглашения для {name} истёк
+{name} wants to be your friend ||| {name} siz bilan do'st bo'lmoqchi ||| {name} хочет добавить вас в друзья
+{name} accepted your friend request ||| {name} do'stlik so'rovingizni qabul qildi ||| {name} принял(а) ваш запрос в друзья
+{name} declined your friend request ||| {name} do'stlik so'rovingizni rad etdi ||| {name} отклонил(а) ваш запрос в друзья
+Choose a picture. ||| Rasm tanlang. ||| Выберите изображение.
+Only JPG, PNG and WebP pictures are accepted. ||| Faqat JPG, PNG va WebP rasmlar qabul qilinadi. ||| Принимаются только изображения JPG, PNG и WebP.
+This picture is {size}. The largest allowed size is {max}. ||| Bu rasm hajmi {size}. Ruxsat etilgan eng katta hajm — {max}. ||| Размер изображения — {size}. Максимально допустимый — {max}.
+The file is empty. ||| Fayl bo'sh. ||| Файл пустой.
+This file is not a JPG, PNG or WebP picture. ||| Bu fayl JPG, PNG yoki WebP rasm emas. ||| Этот файл не является изображением JPG, PNG или WebP.
+The picture is too small (at least 16 × 16 pixels). ||| Rasm juda kichik (kamida 16 × 16 piksel). ||| Изображение слишком маленькое (не меньше 16 × 16 пикселей).
+This picture is damaged and cannot be opened. ||| Bu rasm buzilgan va uni ochib bo'lmaydi. ||| Изображение повреждено и не открывается.
+Upload failed. Your previous picture was kept. ||| Yuklab bo'lmadi. Avvalgi rasmingiz saqlab qolindi. ||| Не удалось загрузить. Прежнее изображение сохранено.
+Cannot reach the server. ||| Serverga ulanib bo'lmadi. ||| Не удаётся связаться с сервером.
+Choose a picture ||| Rasm tanlang ||| Выберите изображение
+or drop it here ||| yoki shu yerga tashlang ||| или перетащите сюда
+up to {max} ||| {max} gacha ||| до {max}
+Remove picture ||| Rasmni olib tashlash ||| Удалить изображение
+Drag to move the picture, use the slider or the mouse wheel to zoom ||| Rasmni surish uchun torting, kattalashtirish uchun slayder yoki sichqoncha g'ildiragidan foydalaning ||| Перетащите, чтобы сдвинуть изображение; ползунок или колесо мыши — масштаб
+Zoom ||| Kattalashtirish ||| Масштаб
+Choose another ||| Boshqasini tanlash ||| Выбрать другое
+Save picture ||| Rasmni saqlash ||| Сохранить изображение
+Optimising… ||| Optimallashtirilmoqda… ||| Оптимизация…
+Uploading… {n}% ||| Yuklanmoqda… {n}% ||| Загрузка… {n}%
+Done ||| Tayyor ||| Готово
+Picture updated ||| Rasm yangilandi ||| Изображение обновлено
+Picture removed ||| Rasm olib tashlandi ||| Изображение удалено
+Change profile picture ||| Profil rasmini o'zgartirish ||| Сменить фото профиля
+Change or remove your picture ||| Rasmni o'zgartirish yoki olib tashlash ||| Изменить или удалить изображение
+JPG, PNG or WebP, up to {max} ||| JPG, PNG yoki WebP, {max} gacha ||| JPG, PNG или WebP, до {max}
+Profile saved ||| Profil saqlandi ||| Профиль сохранён
+Thank you — a moderator will look at it. ||| Rahmat — moderator ko'rib chiqadi. ||| Спасибо — модератор рассмотрит жалобу.
+Browsing ||| Saytni ko'rmoqda ||| Просматривает сайт
+Playing a game ||| O'yin o'ynamoqda ||| Играет партию
+Watching a game ||| O'yin tomosha qilmoqda ||| Смотрит партию
+Solving puzzles ||| Masala yechmoqda ||| Решает задачи
+In a lesson ||| Darsda ||| На уроке
+Analysing ||| Tahlil qilmoqda ||| Анализирует
+In a tournament ||| Turnirda ||| На турнире
+This player is offline now. ||| Bu o'yinchi hozir onlayn emas. ||| Этот игрок сейчас не в сети.
+The picture is larger than the allowed size. ||| Rasm ruxsat etilgan hajmdan katta. ||| Изображение больше допустимого размера.
+Too many invitations. Try again later. ||| Takliflar juda ko'p. Keyinroq urinib ko'ring. ||| Слишком много приглашений. Попробуйте позже.
+Choose a player. ||| O'yinchini tanlang. ||| Выберите игрока.
+Too many uploads. Try again later. ||| Yuklashlar juda ko'p. Keyinroq urinib ko'ring. ||| Слишком много загрузок. Попробуйте позже.
+The upload is incomplete. ||| Yuklash to'liq emas. ||| Загрузка неполная.
+The file contains more than a picture. ||| Faylda rasmdan boshqa narsa ham bor. ||| Файл содержит не только изображение.
+The picture is too large (at most 4096 × 4096 pixels). ||| Rasm juda katta (ko'pi bilan 4096 × 4096 piksel). ||| Изображение слишком большое (не больше 4096 × 4096 пикселей).
+The PNG file is damaged. ||| PNG fayl buzilgan. ||| Файл PNG повреждён.
+The PNG file is damaged or incomplete. ||| PNG fayl buzilgan yoki to'liq emas. ||| Файл PNG повреждён или неполный.
+The JPEG file is damaged or incomplete. ||| JPEG fayl buzilgan yoki to'liq emas. ||| Файл JPEG повреждён или неполный.
+The JPEG file is damaged. ||| JPEG fayl buzilgan. ||| Файл JPEG повреждён.
+The WebP file is damaged or incomplete. ||| WebP fayl buzilgan yoki to'liq emas. ||| Файл WebP повреждён или неполный.
+The WebP file is damaged. ||| WebP fayl buzilgan. ||| Файл WebP повреждён.
+The thumbnail must be at most 512 pixels. ||| Kichik rasm ko'pi bilan 512 piksel bo'lishi kerak. ||| Миниатюра должна быть не больше 512 пикселей.
+Your opponent has too many running games right now. ||| Raqibingizda hozir juda ko'p davom etayotgan o'yinlar bor. ||| У соперника сейчас слишком много незавершённых партий.
+You cannot invite yourself. ||| O'zingizni taklif qila olmaysiz. ||| Нельзя пригласить самого себя.
+You have already invited this player. Wait for the answer. ||| Siz bu o'yinchini allaqachon taklif qilgansiz. Javobni kuting. ||| Вы уже пригласили этого игрока. Дождитесь ответа.
+This player has already invited you. Answer their invitation. ||| Bu o'yinchi sizni allaqachon taklif qilgan. Uning taklifiga javob bering. ||| Этот игрок уже пригласил вас. Ответьте на его приглашение.
+You have several invitations waiting for an answer. Wait for them or cancel one. ||| Sizda javob kutayotgan bir nechta taklif bor. Ularni kuting yoki bittasini bekor qiling. ||| У вас несколько приглашений ждут ответа. Дождитесь их или отмените одно.
+Invitation not found. ||| Taklif topilmadi. ||| Приглашение не найдено.
+This invitation has expired. ||| Bu taklifning muddati tugagan. ||| Срок этого приглашения истёк.
+This invitation is no longer open. ||| Bu taklif endi faol emas. ||| Это приглашение больше не действует.

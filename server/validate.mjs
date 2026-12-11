@@ -429,10 +429,55 @@ export function validateSettings(input, { boardThemeIds, pieceSetIds, categoryUs
   only(P, 'appearance', ap, ['defaultTheme', 'coords', 'animations', 'highlightMoves']);
   if (!['dark', 'light'].includes(ap.defaultTheme)) P.add('appearance.defaultTheme', "Use 'dark' or 'light'.");
   v.appearance = { defaultTheme: ap.defaultTheme === 'light' ? 'light' : 'dark', coords: ap.coords !== false, animations: ap.animations !== false, highlightMoves: ap.highlightMoves !== false };
+
+  const up = pick('uploads') || {};
+  only(P, 'uploads', up, ['avatarMaxMB']);
+  v.uploads = { avatarMaxMB: num(P, 'uploads.avatarMaxMB', up.avatarMaxMB, 0.5, 10) };
   return { P, value: v };
 }
 
 // ---- uploads ------------------------------------------------------------------------------------
+// Profile pictures: JPEG, PNG or WebP, recognised by their bytes (never by the file name or the Content-Type),
+// structurally complete, 16–4096 pixels on each side. Anything else — SVG, HTML, scripts, executables, cut-off or
+// damaged files — is rejected. Returns { ext, type, width, height } or { error }.
+export const AVATAR_TYPES = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+export function checkAvatarImage(buf) {
+  if (!buf || !buf.length) return { error: 'The file is empty.' };
+  let info = null;
+  if (buf.length >= 33 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    if (buf.subarray(12, 16).toString('latin1') !== 'IHDR') return { error: 'The PNG file is damaged.' };
+    if (buf.subarray(buf.length - 8, buf.length - 4).toString('latin1') !== 'IEND') return { error: 'The PNG file is damaged or incomplete.' };
+    info = { ext: 'png', width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  } else if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    let end = buf.length; while (end > 2 && buf[end - 1] === 0) end--;          // some cameras pad the file with zeros
+    if (buf[end - 2] !== 0xff || buf[end - 1] !== 0xd9) return { error: 'The JPEG file is damaged or incomplete.' };
+    for (let i = 2; i + 9 < buf.length;) {                                       // walk the segments to the frame header
+      if (buf[i] !== 0xff) return { error: 'The JPEG file is damaged.' };
+      const m = buf[i + 1];
+      if (m === 0xff) { i++; continue; }
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; }
+      const len = buf.readUInt16BE(i + 2);
+      if (len < 2) return { error: 'The JPEG file is damaged.' };
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { info = { ext: 'jpeg', height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) }; break; }
+      if (m === 0xda || m === 0xd9) break;
+      i += 2 + len;
+    }
+    if (!info) return { error: 'The JPEG file is damaged.' };
+  } else if (buf.length >= 30 && buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') {
+    if (buf.readUInt32LE(4) + 8 !== buf.length) return { error: 'The WebP file is damaged or incomplete.' };
+    const chunk = buf.subarray(12, 16).toString('latin1');
+    if (chunk === 'VP8 ') { if (buf[23] !== 0x9d || buf[24] !== 0x01 || buf[25] !== 0x2a) return { error: 'The WebP file is damaged.' }; info = { ext: 'webp', width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff }; }
+    else if (chunk === 'VP8L') { if (buf[20] !== 0x2f) return { error: 'The WebP file is damaged.' }; const b = buf.readUInt32LE(21); info = { ext: 'webp', width: (b & 0x3fff) + 1, height: ((b >> 14) & 0x3fff) + 1 }; }
+    else if (chunk === 'VP8X') info = { ext: 'webp', width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 };
+    else return { error: 'The WebP file is damaged.' };
+  } else return { error: 'Only JPG, PNG and WebP pictures are accepted.' };
+  if (!(info.width >= 16 && info.height >= 16)) return { error: 'The picture is too small (at least 16 × 16 pixels).' };
+  if (info.width > 4096 || info.height > 4096) return { error: 'The picture is too large (at most 4096 × 4096 pixels).' };
+  // an image with a web page or a script glued to it (a "polyglot" file) is not a picture
+  if (/<\s*(script|html|svg|iframe)\b|<\?php/i.test(buf.subarray(0, 4096).toString('latin1') + buf.subarray(-4096).toString('latin1'))) return { error: 'The file contains more than a picture.' };
+  return { ...info, type: AVATAR_TYPES[info.ext] };
+}
+
 export const PIECE_CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'];
 
 // Detects the real type from the bytes (never from the filename or Content-Type) and rejects everything else.

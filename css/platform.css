@@ -213,3 +213,106 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 }
 .admin-link { text-decoration: none; justify-content: center; margin-bottom: 8px; }
 .topbar .admin-link { margin-right: 6px; }
+
+/* ---------------------------------------------------------------- friends, online players, invitations */
+.social-head { align-items: flex-end; }
+.social-tabs { display: flex; gap: 6px; padding: 5px; margin: 4px 0 18px; border-radius: 18px; background: var(--bg-2); border: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.social-tabs::-webkit-scrollbar { display: none; }
+.social-tabs button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 16px; border: 0; border-radius: 13px; background: transparent; color: var(--muted); font-weight: 700; white-space: nowrap; transition: background .2s, color .2s; }
+.social-tabs button:hover { color: var(--text); }
+.social-tabs button.on { color: var(--text); background: linear-gradient(180deg, color-mix(in srgb, var(--emerald, var(--accent)) 22%, var(--card-2)), var(--card-2)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold, var(--accent)) 45%, transparent), 0 6px 18px -10px color-mix(in srgb, var(--emerald, var(--accent)) 80%, transparent); }
+.social-tabs button b { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; display: inline-grid; place-items: center; font-size: .74rem; background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+.social-tabs button b.hot { background: var(--gold, var(--accent)); color: #1f1a0c; border-color: transparent; }
+.social-tabs .dot { margin: 0; }
+.social-tools { justify-content: space-between; margin-bottom: 14px; gap: 8px 12px; flex-wrap: wrap; }
+.social-tools .small { white-space: nowrap; }
+.social-tools input { flex: 1 1 240px; max-width: 380px; }
+.player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.player-card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform .18s var(--ease), border-color .2s; overflow: hidden; }
+.player-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold, var(--accent)) 70%, transparent), transparent); opacity: 0; transition: opacity .2s; }
+.player-card.is-online::before { opacity: 1; background: linear-gradient(90deg, transparent, var(--good), color-mix(in srgb, var(--gold, var(--accent)) 70%, transparent), transparent); }
+.player-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold, var(--accent)) 40%, var(--border)); }
+.pc-who { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; min-width: 0; }
+.pc-av { position: relative; flex: none; display: inline-grid; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, color-mix(in srgb, var(--gold, var(--accent)) 75%, transparent), color-mix(in srgb, var(--emerald, var(--accent)) 60%, transparent)); }
+.pc-dot { position: absolute; right: 1px; bottom: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--good); border: 3px solid var(--card); box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); animation: pc-pulse 2.4s ease-out infinite; }
+@keyframes pc-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+.pc-text { display: grid; gap: 3px; min-width: 0; }
+.pc-text b { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-text small { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; color: var(--muted); font-size: .8rem; }
+.pc-rating { color: var(--gold, var(--accent)); font-weight: 700; }
+.st-on { color: var(--good); font-weight: 600; } .st-on .dot, .pc-text .dot { margin-right: 5px; }
+.pc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pc-actions .btn { flex: 1 1 auto; justify-content: center; }
+.pc-actions .icon-only, .pc-actions .chip { flex: none; }
+.btn.icon-only { padding-inline: 10px; }
+.spinner.sm { width: 14px; height: 14px; border-width: 2px; vertical-align: -2px; }
+.req-sec h3 { margin-bottom: 12px; }
+.invite-dialog .id-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.invite-dialog .id-head h2 { margin: 2px 0; }
+.invite-dialog .field-label { margin: 12px 0 6px; }
+.invite-dialog .tc-grid { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
+.invite-dialog .id-note { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold, var(--accent)) 10%, transparent); border: 1px solid color-mix(in srgb, var(--gold, var(--accent)) 30%, transparent); }
+.invite-dialog.wait { text-align: center; display: grid; justify-items: center; gap: 8px; }
+.invite-dialog.wait .actions { justify-content: center; }
+.wait-ring { position: relative; display: grid; place-items: center; width: 92px; height: 92px; margin: 6px 0; }
+.wait-ring .spinner { position: absolute; inset: 0; width: 92px; height: 92px; border-width: 4px; border-top-color: var(--gold, var(--accent)); }
+.wait-ring b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.wait-ring.done .spinner { animation: none; border-top-color: var(--border); }
+
+/* the invitation card that appears on any page */
+#invite-stack { position: fixed; top: 76px; right: 18px; z-index: 90; display: grid; gap: 12px; width: min(360px, calc(100vw - 24px)); }
+.invite-card { padding: 16px; border-radius: 20px; background: var(--dialog-bg, var(--card)); border: 1px solid color-mix(in srgb, var(--gold, var(--accent)) 50%, var(--border)); box-shadow: var(--dialog-shadow, var(--shadow)), 0 0 0 4px color-mix(in srgb, var(--gold, var(--accent)) 12%, transparent); display: grid; gap: 12px; animation: ic-in .35s var(--ease) both; }
+.invite-card.out { animation: ic-out .25s ease both; }
+@keyframes ic-in { from { opacity: 0; transform: translateY(-12px) scale(.97); } }
+@keyframes ic-out { to { opacity: 0; transform: translateX(30px); } }
+.invite-card .ic-head { display: flex; gap: 12px; align-items: center; }
+.invite-card .ic-head > div { display: grid; gap: 1px; }
+.invite-card .ic-head b { font-size: 1.08rem; }
+.invite-card .ic-tc { display: flex; flex-wrap: wrap; gap: 6px; }
+.invite-card .ic-bar { height: 4px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.invite-card .ic-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--emerald, var(--accent)), var(--gold, var(--accent))); transition: width .25s linear; }
+.invite-card .btn-row .btn { flex: 1; justify-content: center; }
+.social-toast { display: flex; align-items: center; gap: 10px; max-width: 380px; }
+.social-toast .st-text { flex: 1; }
+.social-toast .btn { flex: none; text-decoration: none; }
+
+/* profile picture editor */
+.ph-avatar { position: relative; }
+.ph-cam { position: absolute; right: -2px; bottom: -2px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--card); background: var(--gold, var(--accent)); color: #1f1a0c; box-shadow: var(--shadow); }
+.ph-cam:hover { transform: scale(1.06); }
+.av-editor h2 { margin-bottom: 12px; }
+.ave-pick { display: grid; justify-items: center; gap: 14px; }
+.ave-drop { width: 100%; display: grid; justify-items: center; gap: 6px; padding: 26px 16px; border-radius: 18px; border: 2px dashed color-mix(in srgb, var(--gold, var(--accent)) 45%, var(--border)); background: color-mix(in srgb, var(--emerald, var(--accent)) 6%, transparent); cursor: pointer; text-align: center; transition: background .2s, border-color .2s; }
+.ave-drop:hover, .ave-drop.over { background: color-mix(in srgb, var(--emerald, var(--accent)) 14%, transparent); border-color: var(--gold, var(--accent)); }
+.ave-drop small { color: var(--muted); }
+.danger-text { color: var(--danger); }
+.ave-crop { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.ave-stage { position: relative; width: 300px; height: 300px; border-radius: 16px; overflow: hidden; background: repeating-conic-gradient(var(--card-2) 0 25%, var(--card) 0 50%) 0 0 / 20px 20px; touch-action: none; cursor: grab; flex: none; }
+.ave-stage:active { cursor: grabbing; }
+.ave-stage:focus-visible { outline: 3px solid var(--focus-line, var(--accent)); outline-offset: 3px; }
+.ave-stage canvas { display: block; }
+.ave-mask { position: absolute; inset: 0; pointer-events: none; border-radius: 16px; background: radial-gradient(circle at center, transparent calc(50% - 1px), rgb(10 14 12 / .58) 50%); }
+.ave-mask::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold, #d4af37) 85%, transparent); }
+.ave-side { display: grid; justify-items: center; gap: 8px; min-width: 150px; }
+.ave-previews { display: flex; align-items: flex-end; gap: 12px; }
+.ave-pv { border-radius: 50%; background: var(--card-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold, var(--accent)) 60%, transparent); }
+.ave-pv.big { width: 96px; height: 96px; } .ave-pv.small { width: 40px; height: 40px; }
+.ave-zoom { display: flex; align-items: center; gap: 8px; width: 100%; color: var(--muted); }
+.ave-zoom input { flex: 1; accent-color: var(--gold, var(--accent)); }
+.ave-progress { position: relative; height: 26px; margin-top: 14px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--border); overflow: hidden; }
+.ave-progress i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--emerald, var(--accent)), var(--gold, var(--accent))); transition: width .2s; }
+.ave-progress span { position: relative; display: block; text-align: center; line-height: 24px; font-size: .8rem; font-weight: 700; }
+.av-editor .notice { margin-top: 12px; }
+@media (max-width: 640px) {
+  .social-head #add-form { width: 100%; flex-wrap: nowrap; }
+  .social-head #add-form input { flex: 1 1 auto; min-width: 0; }
+  .social-head #add-form .btn { flex: none; }
+  .social-tabs { overflow: visible; }
+  .social-tabs button { position: relative; flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 8px 4px; min-height: 58px; font-size: .78rem; line-height: 1.15; white-space: normal; text-align: center; }
+  .social-tabs button b { position: absolute; top: 4px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; font-size: .68rem; }
+  .social-tools input { max-width: none; flex-basis: 100%; }
+  .player-grid { grid-template-columns: 1fr; }
+  #invite-stack { top: auto; bottom: calc(76px + env(safe-area-inset-bottom)); right: 12px; left: 12px; width: auto; }
+  .ave-side { min-width: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .pc-dot, .invite-card { animation: none; } }

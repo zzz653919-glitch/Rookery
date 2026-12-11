@@ -81,6 +81,12 @@ export async function mount(host, ctx) {
     h('div', null, h('div', { class: 'lbl' }, 'Suggested computer level per learning level'),
       h('div', { class: 'grid g4' }, LEVELS.map((lv) => field(lv.name, select(S.computerLevels.map((c) => [c.id, `${c.id} · ${c.name}`]), LS.levelEngine[lv.id], { ...dis, onchange: (e) => { LS.levelEngine[lv.id] = +e.target.value; } }))))));
 
+  // ---- uploads
+  S.uploads = S.uploads || { avatarMaxMB: 5 };
+  const uploadsCard = h('section', { class: 'card stack' }, h('h3', null, 'Profile pictures'),
+    h('p', { class: 'muted small', style: { margin: 0 } }, 'Players may upload JPG, PNG or WebP pictures up to this size. The site shrinks each picture and makes a thumbnail before saving it; the server checks every file again.'),
+    h('div', { class: 'grid g3' }, field('Largest profile picture (MB)', num(S.uploads.avatarMaxMB, 0.5, 10, 0.5, (v) => { S.uploads.avatarMaxMB = v; }, 'Largest profile picture (MB)'), { hint: '0.5–10 MB · default 5 MB' })));
+
   const note = h('div', { class: 'notice' }, h('strong', null, 'Chess rules are not configurable. '), 'Legal-move generation, check/checkmate/draw detection and game-result validation are part of the program and cannot be switched off or changed from this page.');
   const saveBtn = h('button', { class: 'btn primary', type: 'button', onclick: save }, 'Save settings');
   async function save() {
@@ -100,6 +106,6 @@ export async function mount(host, ctx) {
   } }, 'Reset to defaults');
   host.replaceChildren(
     h('div', { class: 'page-head' }, h('div', null, h('h2', null, 'Chess settings'), h('p', null, 'Changes apply to the player site the next time it loads.')), h('div', { class: 'row' }, ...(writable ? [resetBtn, saveBtn] : []))),
-    !writable ? h('div', { class: 'notice', style: { marginBottom: '14px' } }, 'You have read-only access to settings.') : h('span', { hidden: true }), problems, h('div', { class: 'stack' }, note, defaultsCard, levelsCard, timeCard, catCard, learnCard));
+    !writable ? h('div', { class: 'notice', style: { marginBottom: '14px' } }, 'You have read-only access to settings.') : h('span', { hidden: true }), problems, h('div', { class: 'stack' }, note, defaultsCard, levelsCard, timeCard, catCard, learnCard, uploadsCard));
   void defaults;
 }

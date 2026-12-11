@@ -111,7 +111,7 @@ function queueEvent(id, finishedRow) { setImmediate(() => { events.emit('game', 
 // ------------------------------------------------------------------------------------------------ views
 async function playerInfo(db, userId, category) {
   if (!userId) return null;
-  const u = await db.prepare('SELECT id, username, avatar, country, created_at, last_seen_at, banned, bio FROM users WHERE id = ?').get(userId);
+  const u = await db.prepare('SELECT id, username, avatar, avatar_version, country, created_at, last_seen_at, banned, bio FROM users WHERE id = ?').get(userId);
   if (!u) return { id: userId, username: 'deleted' };
   const r = await db.prepare('SELECT rating, games FROM ratings WHERE user_id = ? AND category = ?').get(userId, category);
   return { ...publicUser(u), rating: Math.round(r?.rating ?? 1200), provisional: (r?.games ?? 0) < 30 };
@@ -162,6 +162,22 @@ export async function createRoom(user, { base, inc, color = 'random' }) {
   const open = await getDb().prepare("SELECT count(*) n FROM games WHERE creator_id = ? AND status = 'waiting'").get(user.id);
   if (open.n >= 5) throw new HttpError(429, 'You already have several open rooms. Wait for a friend to join or let them expire.');
   const id = await tx((db) => createGame(db, { white: mine === 'w' ? user.id : null, black: mine === 'b' ? user.id : null, creator: user.id, kind: 'casual', tc, status: 'waiting' }));
+  return id;
+}
+
+// A game between two players who agreed to it (an accepted invitation): it starts at once, casual, so it never changes
+// ratings (rated games only come from the matchmaking queue). Both players must have room for one more running game.
+export async function createInvitedGame(fromId, toId, { base_ms, inc_ms }, color = 'random') {
+  const fromColor = color === 'w' || color === 'b' ? color : Math.random() < 0.5 ? 'w' : 'b';
+  const id = await tx(async (db) => {
+    for (const uid of [fromId, toId]) {
+      const active = await db.prepare("SELECT count(*) n FROM games WHERE status = 'active' AND (white_id = ? OR black_id = ?)").get(uid, uid);
+      if (active.n >= 4) throw new HttpError(429, uid === toId ? 'Finish your running games before starting new ones.' : 'Your opponent has too many running games right now.');
+    }
+    return createGame(db, { white: fromColor === 'w' ? fromId : toId, black: fromColor === 'w' ? toId : fromId, creator: fromId, kind: 'casual', tc: { base_ms, inc_ms } });
+  });
+  queueEvent(id);
+  setImmediate(() => events.emit('queue', id)); // tells both players' open pages over the WebSocket
   return id;
 }
 

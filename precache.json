@@ -1,5 +1,5 @@
 {
- "version": "aae5edc509",
+ "version": "0e1af90a64",
  "files": [
   "./",
   "ADMIN.md",
@@ -75,11 +75,13 @@
   "js/realtime.js",
   "js/site-theme-art.js",
   "js/site-theme.js",
+  "js/social.js",
   "js/sound.js",
   "js/stockfish-client.js",
   "js/store.js",
   "js/sync.js",
   "js/telemetry.js",
+  "js/ui/avatar-editor.js",
   "js/ui/board.js",
   "js/ui/dom.js",
   "js/ui/icons.js",

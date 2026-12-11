@@ -2,6 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, newDataDir, removeDir, client } from './lib/server.mjs';
+import { png } from './lib/images.mjs';
 
 let dir, srv;
 before(async () => { dir = newDataDir(); srv = await startServer(dir); });
@@ -58,8 +59,8 @@ test('profile: validated fields, preset avatars, image upload validated by conte
   const up = await p.put('/api/me', { country: 'UZ', bio: 'I <b>love</b> rooks', avatar: 'preset:3', lang: 'uz' });
   assert.equal(up.status, 200); assert.equal(up.json.user.country, 'UZ'); assert.equal(up.json.user.avatar, 'preset:3'); assert.ok(!up.json.user.bio.includes('<'));
   const evil = await p.call('PUT', '/api/me/avatar', { raw: '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', headers: { 'content-type': 'application/octet-stream' } });
-  assert.equal(evil.status, 422, 'scripts in SVG are rejected');
-  const good = await p.call('PUT', '/api/me/avatar', { raw: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="red"/></svg>', headers: { 'content-type': 'application/octet-stream' } });
+  assert.equal(evil.status, 422, 'SVG (and anything that is not JPG, PNG or WebP) is rejected');
+  const good = await p.call('PUT', '/api/me/avatar', { raw: png(64, 64), headers: { 'content-type': 'application/octet-stream' } });
   assert.equal(good.status, 200, good.text); assert.equal(good.json.user.avatar, 'upload');
   const img = await fetch(srv.base + '/api/users/Boris/avatar'); assert.equal(img.status, 200); assert.match(img.headers.get('content-security-policy'), /sandbox/);
   assert.equal((await p.post('/api/me/password', { current: 'wrong', next: 'Another-9988' })).status, 403);

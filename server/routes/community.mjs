@@ -6,16 +6,18 @@ import { publicUser } from '../accounts.mjs';
 import { categoryOf } from '../rating.mjs';
 import * as G from '../games.mjs';
 import { builtinList, builtinGet, SCHEDULE } from '../editorial.mjs';
+import * as S from '../social.mjs';
 
 const userByName = async (name) => { const u = await getDb().prepare('SELECT * FROM users WHERE username = ?').get(String(name || '')); if (!u || u.banned) throw new HttpError(404, 'Player not found.'); return u; };
-const online = (u) => !!(u.last_seen_at && Date.now() - Date.parse(u.last_seen_at) < 5 * 60000);
-const card = (u) => ({ ...publicUser(u), online: online(u) });
+// A player card; `online` comes from the server's presence data (server/social.mjs), never from the browser.
+const card = (u, online, rating) => ({ ...publicUser(u), online: online.has(u.id), rating: Math.round(rating ?? 1200) });
 const notMuted = (ctx) => { if (ctx.user.muted) throw new HttpError(403, 'Your account is muted by a moderator.'); };
 
 export async function areFriends(a, b) {
   return !!(await getDb().prepare("SELECT 1 FROM friendships WHERE status = 'accepted' AND ((requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?))").get(a, b, b, a));
 }
 const notify = (userId, payload) => G.events.emit('notify', userId, payload);
+const friendship = (a, b) => getDb().prepare('SELECT * FROM friendships WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)').get(a, b, b, a);
 
 // ---- tournament scoring: win 2, draw 1, loss 0; points double while the player is on a winning streak of 2+
 export async function tournamentState(t) {
@@ -47,11 +49,12 @@ export function register(router) {
     const d = getDb(), me = ctx.user.id;
     const rows = await d.prepare(`SELECT f.*, ur.username AS rname, ua.username AS aname FROM friendships f JOIN users ur ON ur.id = f.requester_id JOIN users ua ON ua.id = f.addressee_id WHERE f.requester_id = ? OR f.addressee_id = ?`).all(me, me);
     const out = { friends: [], incoming: [], outgoing: [] };
+    const online = await S.onlineSet(rows.map((r) => (r.requester_id === me ? r.addressee_id : r.requester_id)));
     for (const r of rows) {
       const otherId = r.requester_id === me ? r.addressee_id : r.requester_id;
-      const u = await d.prepare('SELECT * FROM users WHERE id = ? AND banned = 0').get(otherId);
+      const u = await d.prepare("SELECT u.*, (SELECT rating FROM ratings WHERE user_id = u.id AND category = 'blitz') AS blitz FROM users u WHERE u.id = ? AND u.banned = 0").get(otherId);
       if (!u) continue;
-      const entry = card(u);
+      const entry = { ...card(u, online, u.blitz), since: r.created_at };
       if (r.status === 'accepted') out.friends.push(entry); else if (r.requester_id === me) out.outgoing.push(entry); else out.incoming.push(entry);
     }
     out.friends.sort((a, b) => Number(b.online) - Number(a.online) || a.username.localeCompare(b.username));
@@ -68,11 +71,16 @@ export function register(router) {
     const existing = await d.prepare('SELECT * FROM friendships WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)').get(ctx.user.id, other.id, other.id, ctx.user.id);
     if (existing) {
       if (existing.status === 'accepted') throw new HttpError(409, 'You are already friends.');
-      if (existing.requester_id === other.id) { await d.prepare("UPDATE friendships SET status = 'accepted' WHERE requester_id = ? AND addressee_id = ?").run(other.id, ctx.user.id); notify(other.id, { kind: 'friend' }); return { status: 'accepted' }; }
+      if (existing.requester_id === other.id) { // they asked first: this is a yes
+        await d.prepare("UPDATE friendships SET status = 'accepted' WHERE requester_id = ? AND addressee_id = ? AND status = 'pending'").run(other.id, ctx.user.id);
+        await S.notify(other.id, 'friend-accepted', ctx.user.id);
+        return { status: 'accepted' };
+      }
       throw new HttpError(409, 'Friend request already sent.');
     }
-    await d.prepare("INSERT INTO friendships(requester_id, addressee_id, status, created_at) VALUES (?,?,'pending',?)").run(ctx.user.id, other.id, now());
-    notify(other.id, { kind: 'friend' });
+    try { await d.prepare("INSERT INTO friendships(requester_id, addressee_id, status, created_at) VALUES (?,?,'pending',?)").run(ctx.user.id, other.id, now()); }
+    catch { throw new HttpError(409, 'Friend request already sent.'); } // two clicks at the same moment: the primary key keeps one
+    await S.notify(other.id, 'friend-request', ctx.user.id);
     return { status: 'pending' };
   }, { user: true });
 
@@ -80,13 +88,28 @@ export function register(router) {
     const other = await userByName((await ctx.json()).username);
     const r = await getDb().prepare("UPDATE friendships SET status = 'accepted' WHERE requester_id = ? AND addressee_id = ? AND status = 'pending'").run(other.id, ctx.user.id);
     if (!r.changes) throw new HttpError(404, 'No such friend request.');
-    notify(other.id, { kind: 'friend' });
-    return { ok: true };
+    await S.notify(other.id, 'friend-accepted', ctx.user.id);
+    return { ok: true, status: 'friends' };
   }, { user: true });
   router.add('POST', '/api/friends/decline', async (ctx) => {
     const other = await userByName((await ctx.json()).username);
-    await getDb().prepare("DELETE FROM friendships WHERE requester_id = ? AND addressee_id = ? AND status = 'pending'").run(other.id, ctx.user.id);
-    return { ok: true };
+    const r = await getDb().prepare("DELETE FROM friendships WHERE requester_id = ? AND addressee_id = ? AND status = 'pending'").run(other.id, ctx.user.id);
+    if (r.changes) await S.notify(other.id, 'friend-declined', ctx.user.id);
+    return { ok: true, status: 'none' };
+  }, { user: true });
+  // The sender takes back a request that has not been answered yet.
+  router.add('POST', '/api/friends/cancel', async (ctx) => {
+    const other = await userByName((await ctx.json()).username);
+    const r = await getDb().prepare("DELETE FROM friendships WHERE requester_id = ? AND addressee_id = ? AND status = 'pending'").run(ctx.user.id, other.id);
+    if (!r.changes) throw new HttpError(404, 'No such friend request.');
+    return { ok: true, status: 'none' };
+  }, { user: true });
+  // How I relate to one player: none | sent | received | friends
+  router.add('GET', '/api/friends/status/:name', async (ctx) => {
+    const other = await userByName(ctx.params.name);
+    if (other.id === ctx.user.id) return { status: 'self' };
+    const f = await friendship(ctx.user.id, other.id);
+    return { status: !f ? 'none' : f.status === 'accepted' ? 'friends' : f.requester_id === ctx.user.id ? 'sent' : 'received' };
   }, { user: true });
   router.add('DELETE', '/api/friends/:name', async (ctx) => {
     const other = await userByName(ctx.params.name);
@@ -128,7 +151,10 @@ export function register(router) {
     const fr = (await d.prepare("SELECT count(*) n FROM friendships WHERE addressee_id = ? AND status = 'pending'").get(ctx.user.id)).n;
     const ch = (await d.prepare("SELECT count(*) n FROM challenges c JOIN games g ON g.id = c.game_id WHERE c.to_id = ? AND c.status = 'pending' AND g.status = 'waiting'").get(ctx.user.id)).n;
     const act = await d.prepare("SELECT id FROM games WHERE status = 'active' AND (white_id = ? OR black_id = ?) ORDER BY created_at DESC LIMIT 5").all(ctx.user.id, ctx.user.id);
-    return { friendRequests: fr, challenges: ch, activeGames: act.map((g) => g.id) };
+    await S.expireInvites();
+    const inv = (await d.prepare("SELECT count(*) n FROM game_invites WHERE to_id = ? AND status = 'pending'").get(ctx.user.id)).n;
+    const after = Math.max(0, parseInt(ctx.query.after, 10) || 0);
+    return { friendRequests: fr, challenges: ch + inv, invites: inv, activeGames: act.map((g) => g.id), unread: await S.unreadCount(ctx.user.id), items: await S.notificationsOf(ctx.user.id, { after }) };
   }, { user: true });
 
   // ---------------------------------------------------------------- in-game chat (players)

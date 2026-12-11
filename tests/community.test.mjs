@@ -29,6 +29,8 @@ test('friends: request, accept, list with presence, remove; challenges only betw
   const inc = (await b.get('/api/friends')).json; assert.equal(inc.incoming[0].username, 'Alma');
   assert.equal((await c.post('/api/friends/accept', { username: 'Alma' })).status, 404, 'only the addressee can accept');
   assert.equal((await b.post('/api/friends/accept', { username: 'Alma' })).status, 200);
+  assert.equal((await a.get('/api/friends')).json.friends[0].online, false, 'online only with a presence heartbeat');
+  assert.equal((await b.post('/api/presence', { activity: 'browsing' })).status, 200);
   const list = (await a.get('/api/friends')).json; assert.equal(list.friends[0].username, 'Bek'); assert.equal(list.friends[0].online, true);
   const ch = await a.post('/api/challenges', { username: 'Bek', base: 300, inc: 3 }); assert.equal(ch.status, 201);
   assert.equal((await b.get('/api/challenges')).json.challenges[0].from, 'Alma');
