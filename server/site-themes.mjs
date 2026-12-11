@@ -26,7 +26,7 @@ export const SITE_THEME_DEFAULTS = Object.freeze({
 // set for the next occurrence and the administrator updates them in Theme Management. Where windows overlap
 // (e.g. Christmas inside the New Year window) the higher priority wins.
 export const BUILTIN_THEMES = [
-  { id: 'new-year', name: 'New Year', type: 'holiday', priority: 80, starts_on: '2026-12-15', ends_on: '2027-01-05', recurring: 1, accent: '#e6c86e', accent2: '#2fa37a', decoration: 'new-year' },
+  { id: 'new-year', name: 'New Year', type: 'holiday', priority: 80, starts_on: '2026-12-11', ends_on: '2027-01-05', recurring: 1, accent: '#e6c86e', accent2: '#2fa37a', decoration: 'new-year' },
   { id: 'christmas', name: 'Christmas', type: 'holiday', priority: 82, starts_on: '2026-12-23', ends_on: '2026-12-26', recurring: 1, accent: '#c8393f', accent2: '#e8c76a', decoration: 'christmas' },
   { id: 'valentines-day', name: "Valentine's Day", type: 'holiday', priority: 70, starts_on: '2027-02-12', ends_on: '2027-02-14', recurring: 1, accent: '#c8334a', accent2: '#f4a6b8', decoration: 'valentines-day' },
   { id: 'womens-day', name: "International Women's Day", type: 'holiday', priority: 80, starts_on: '2027-03-05', ends_on: '2027-03-08', recurring: 1, accent: '#e58fb0', accent2: '#f6d365', decoration: 'womens-day' },

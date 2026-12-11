@@ -13,8 +13,9 @@ const pick = (settings, day, themes = T) => resolveSiteTheme(themes, settings, d
 
 test('date windows: recurring windows repeat every year and may wrap over New Year', () => {
   const ny = T.find((t) => t.id === 'new-year');
-  for (const d of ['2030-12-15', '2031-01-01', '2031-01-05']) assert.ok(isActiveOn(ny, d), d);
-  for (const d of ['2030-12-14', '2031-01-06', '2031-06-01']) assert.ok(!isActiveOn(ny, d), d);
+  for (const d of ['2030-12-11', '2030-12-15', '2031-01-01', '2031-01-05']) assert.ok(isActiveOn(ny, d), d);
+  assert.ok(!isActiveOn(ny, '2030-12-10'), 'the New Year design starts on 11 December');
+  for (const d of ['2031-01-06', '2031-06-01']) assert.ok(!isActiveOn(ny, d), d);
   const ramadan = T.find((t) => t.id === 'ramadan');
   assert.ok(isActiveOn(ramadan, '2027-02-20')); assert.ok(!isActiveOn(ramadan, '2028-02-20'), 'lunar dates do not repeat');
   assert.ok(isActiveOn(T.find((t) => t.id === 'winter'), '2028-02-29'), 'leap day is still winter');
@@ -27,7 +28,8 @@ test('resolution: automatic picks by priority, standard always wins, manual over
   assert.equal(pick(auto(), '2026-12-25'), 'christmas');
   assert.equal(pick(auto(), '2026-12-28'), 'new-year');
   assert.equal(pick(auto(), '2026-12-07'), 'constitution-day');
-  assert.equal(pick(auto(), '2026-12-11'), 'winter');
+  assert.equal(pick(auto(), '2026-12-10'), 'winter');
+  assert.equal(pick(auto(), '2026-12-11'), 'new-year');
   assert.equal(pick(auto(), '2027-09-01'), 'independence-day');
   assert.equal(pick(auto(), '2027-03-11'), 'eid-al-fitr');
   assert.equal(pick(auto(), '2027-03-08'), 'womens-day', "Women's Day outranks Ramadan");
@@ -37,7 +39,7 @@ test('resolution: automatic picks by priority, standard always wins, manual over
   assert.equal(pick(auto({ mode: 'standard', manual: { id: 'navruz', until: null } }), '2027-03-21'), null);
   // detection off → nothing automatic; seasonal effects off → seasons skipped, holidays still shown
   assert.equal(pick(auto({ detection: false }), '2027-03-21'), null);
-  assert.equal(pick(auto({ seasonalEffects: false }), '2026-12-11'), null);
+  assert.equal(pick(auto({ seasonalEffects: false }), '2026-12-10'), null);
   assert.equal(pick(auto({ seasonalEffects: false }), '2026-12-28'), 'new-year');
   // priority is the administrator's: raise New Year above Christmas, Valentine's Day above Ramadan
   assert.equal(pick(auto(), '2026-12-25', T.map((t) => (t.id === 'new-year' ? { ...t, priority: 99 } : t))), 'new-year');
