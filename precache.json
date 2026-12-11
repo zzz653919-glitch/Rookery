@@ -1,5 +1,5 @@
 {
- "version": "a343988750",
+ "version": "e6e9414585",
  "files": [
   "./",
   "ADMIN.md",
@@ -14,6 +14,7 @@
   "Mateo-responsive/js/views/tournaments.js",
   "css/fusion.css",
   "css/platform.css",
+  "css/site-themes.css",
   "css/styles.css",
   "css/tokens.css",
   "css/world.css",
@@ -72,6 +73,7 @@
   "js/placement-score.js",
   "js/progress.js",
   "js/realtime.js",
+  "js/site-theme-art.js",
   "js/site-theme.js",
   "js/sound.js",
   "js/stockfish-client.js",

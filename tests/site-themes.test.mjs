@@ -2,7 +2,10 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, newDataDir, removeDir, client } from './lib/server.mjs';
-import { resolveSiteTheme, isActiveOn, todayIn, BUILTIN_THEMES, SITE_THEME_DEFAULTS } from '../server/site-themes.mjs';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { resolveSiteTheme, isActiveOn, todayIn, BUILTIN_THEMES, SITE_THEME_DEFAULTS, DECORATIONS, REMOVED_THEMES } from '../server/site-themes.mjs';
+import { DESIGNS, DESIGN_IDS, designArt, previewSvg } from '../js/site-theme-art.js';
 
 const T = BUILTIN_THEMES.map((t) => ({ id: t.id, name: t.name, type: t.type, enabled: true, priority: t.priority, startsOn: t.starts_on, endsOn: t.ends_on, recurring: !!t.recurring, accent: t.accent, accent2: t.accent2, decoration: t.decoration }));
 const auto = (extra = {}) => ({ ...SITE_THEME_DEFAULTS, mode: 'automatic', ...extra });
@@ -10,8 +13,8 @@ const pick = (settings, day, themes = T) => resolveSiteTheme(themes, settings, d
 
 test('date windows: recurring windows repeat every year and may wrap over New Year', () => {
   const ny = T.find((t) => t.id === 'new-year');
-  for (const d of ['2030-12-25', '2031-01-01', '2031-01-07']) assert.ok(isActiveOn(ny, d), d);
-  for (const d of ['2030-12-24', '2031-01-08', '2031-06-01']) assert.ok(!isActiveOn(ny, d), d);
+  for (const d of ['2030-12-15', '2031-01-01', '2031-01-05']) assert.ok(isActiveOn(ny, d), d);
+  for (const d of ['2030-12-14', '2031-01-06', '2031-06-01']) assert.ok(!isActiveOn(ny, d), d);
   const ramadan = T.find((t) => t.id === 'ramadan');
   assert.ok(isActiveOn(ramadan, '2027-02-20')); assert.ok(!isActiveOn(ramadan, '2028-02-20'), 'lunar dates do not repeat');
   assert.ok(isActiveOn(T.find((t) => t.id === 'winter'), '2028-02-29'), 'leap day is still winter');
@@ -19,30 +22,81 @@ test('date windows: recurring windows repeat every year and may wrap over New Ye
 });
 
 test('resolution: automatic picks by priority, standard always wins, manual overrides, expiry falls back', () => {
-  // 1. automatic ON → holiday theme (Navruz beats Spring; New Year beats Christmas and Winter)
+  // 1. automatic ON → holiday theme (Navruz beats Spring; Christmas beats New Year beats Winter)
   assert.equal(pick(auto(), '2027-03-21'), 'navruz');
-  assert.equal(pick(auto(), '2026-12-25'), 'new-year');
-  assert.equal(pick(auto(), '2026-12-21'), 'christmas');
-  assert.equal(pick(auto(), '2026-12-10'), 'winter');
+  assert.equal(pick(auto(), '2026-12-25'), 'christmas');
+  assert.equal(pick(auto(), '2026-12-28'), 'new-year');
+  assert.equal(pick(auto(), '2026-12-07'), 'constitution-day');
+  assert.equal(pick(auto(), '2026-12-11'), 'winter');
   assert.equal(pick(auto(), '2027-09-01'), 'independence-day');
-  assert.equal(pick(auto(), '2027-03-11'), 'eid-al-fitr', 'Eid outranks Navruz-free spring');
+  assert.equal(pick(auto(), '2027-03-11'), 'eid-al-fitr');
+  assert.equal(pick(auto(), '2027-03-08'), 'womens-day', "Women's Day outranks Ramadan");
+  assert.equal(pick(auto(), '2027-02-14'), 'ramadan', 'Ramadan outranks Valentine’s Day by default');
   // 2. automatic OFF (Standard mode) → no seasonal change at all, even with a manual theme
   assert.equal(pick({ ...SITE_THEME_DEFAULTS }, '2027-03-21'), null);
   assert.equal(pick(auto({ mode: 'standard', manual: { id: 'navruz', until: null } }), '2027-03-21'), null);
   // detection off → nothing automatic; seasonal effects off → seasons skipped, holidays still shown
   assert.equal(pick(auto({ detection: false }), '2027-03-21'), null);
-  assert.equal(pick(auto({ seasonalEffects: false }), '2026-12-10'), null);
-  assert.equal(pick(auto({ seasonalEffects: false }), '2026-12-25'), 'new-year');
-  // priority is the administrator's: raise Christmas above New Year
-  assert.equal(pick(auto(), '2026-12-25', T.map((t) => (t.id === 'christmas' ? { ...t, priority: 99 } : t))), 'christmas');
+  assert.equal(pick(auto({ seasonalEffects: false }), '2026-12-11'), null);
+  assert.equal(pick(auto({ seasonalEffects: false }), '2026-12-28'), 'new-year');
+  // priority is the administrator's: raise New Year above Christmas, Valentine's Day above Ramadan
+  assert.equal(pick(auto(), '2026-12-25', T.map((t) => (t.id === 'new-year' ? { ...t, priority: 99 } : t))), 'new-year');
+  assert.equal(pick(auto(), '2027-02-14', T.map((t) => (t.id === 'valentines-day' ? { ...t, priority: 99 } : t))), 'valentines-day');
   // 4. manual activation overrides detection
-  assert.equal(pick(auto({ manual: { id: 'navruz', until: null } }), '2026-12-25'), 'navruz');
+  assert.equal(pick(auto({ manual: { id: 'navruz', until: null } }), '2026-12-28'), 'navruz');
   // 5. manual expired → automatic result; manual expired and detection off → Standard
-  assert.equal(pick(auto({ manual: { id: 'navruz', until: '2026-12-24' } }), '2026-12-25'), 'new-year');
-  assert.equal(pick(auto({ manual: { id: 'navruz', until: '2026-12-25' } }), '2026-12-25'), 'navruz', 'the end date is inclusive');
-  assert.equal(pick(auto({ detection: false, manual: { id: 'navruz', until: '2026-12-24' } }), '2026-12-25'), null);
+  assert.equal(pick(auto({ manual: { id: 'navruz', until: '2026-12-27' } }), '2026-12-28'), 'new-year');
+  assert.equal(pick(auto({ manual: { id: 'navruz', until: '2026-12-28' } }), '2026-12-28'), 'navruz', 'the end date is inclusive');
+  assert.equal(pick(auto({ detection: false, manual: { id: 'navruz', until: '2026-12-27' } }), '2026-12-28'), null);
   // a disabled theme is never shown, not even manually
-  assert.equal(pick(auto({ manual: { id: 'navruz', until: null } }), '2026-12-25', T.map((t) => (t.id === 'navruz' ? { ...t, enabled: false } : t))), 'new-year');
+  assert.equal(pick(auto({ manual: { id: 'navruz', until: null } }), '2026-12-28', T.map((t) => (t.id === 'navruz' ? { ...t, enabled: false } : t))), 'new-year');
+});
+
+// The day each holiday is celebrated (Asia/Tashkent), and the season that follows when it is over.
+const HOLIDAY_DAYS = {
+  'new-year': ['2027-01-01', '2027-01-06', 'winter'], christmas: ['2026-12-25', '2026-12-27', 'new-year'], 'valentines-day': ['2028-02-14', '2028-02-15', 'winter'],
+  'womens-day': ['2027-03-08', '2028-03-09', 'spring'], navruz: ['2027-03-21', '2027-03-24', 'spring'], 'april-fools': ['2027-04-01', '2027-04-02', 'spring'],
+  'earth-day': ['2027-04-22', '2027-04-23', 'spring'], 'childrens-day': ['2027-06-01', '2027-06-02', 'summer'], 'world-chess-day': ['2027-07-20', '2027-07-21', 'summer'],
+  'independence-day': ['2027-09-01', '2027-09-02', 'autumn'], 'teachers-day': ['2027-10-01', '2027-10-02', 'autumn'], 'world-teachers-day': ['2027-10-05', '2027-10-06', 'autumn'],
+  halloween: ['2027-10-31', '2027-11-01', 'autumn'], thanksgiving: ['2027-11-25', '2027-11-26', 'autumn'], 'constitution-day': ['2026-12-08', '2026-12-09', 'winter'],
+  ramadan: ['2027-02-20', '2027-03-10', 'eid-al-fitr'], 'eid-al-fitr': ['2027-03-10', '2027-03-13', 'spring'], 'eid-al-adha': ['2027-05-16', '2027-05-20', 'spring'],
+  winter: ['2027-01-20', '2028-03-01', 'spring'], spring: ['2027-04-15', '2027-06-01', 'childrens-day'], summer: ['2027-07-01', '2027-09-01', 'independence-day'], autumn: ['2027-10-15', '2027-12-01', 'winter'],
+};
+
+test('every holiday and season: its own design, shown on its day, gone the day after', () => {
+  assert.deepEqual(T.map((t) => t.id).sort(), Object.keys(HOLIDAY_DAYS).sort(), 'exactly the 18 holidays and 4 seasons');
+  assert.deepEqual([...DESIGN_IDS, 'none'], DECORATIONS, 'server and artwork know the same designs');
+  for (const t of T) {
+    const [day, after, next] = HOLIDAY_DAYS[t.id];
+    assert.equal(t.decoration, t.id, `${t.id} uses its own design`);
+    assert.equal(pick(auto(), day), t.id, `${t.id} is shown on ${day}`);
+    assert.equal(pick(auto(), after), next, `${t.id} is over on ${after}`);
+    const art = designArt(t.id, t.accent, t.accent2);
+    for (const k of ['scene', 'badge', 'pattern', 'garland']) assert.ok(art[k] && !/undefined|NaN/.test(art[k]), `${t.id}: ${k}`);
+    assert.ok(art.particles.length >= 2 && art.scene.includes('<g transform="translate'), `${t.id}: particles and chess pieces`);
+    assert.ok(!/undefined|NaN/.test(previewSvg(t.id, t.accent, t.accent2)), `${t.id}: admin preview`);
+    if (t.type === 'holiday') assert.ok(DESIGNS[t.id].greet, `${t.id}: greeting`);
+  }
+  // designs differ from each other: no two share a scene, a pattern or a garland
+  for (const k of ['scene', 'pattern', 'garland']) {
+    const seen = new Set(T.map((t) => designArt(t.id, '#111111', '#222222')[k].replace(/st\d+-/g, '')));
+    assert.equal(seen.size, T.length, `every design has its own ${k}`);
+  }
+  // Islamic New Year and Mawlid are not part of the catalogue
+  for (const t of T) assert.ok(!/mawlid|islamic|hijri|mavlud/i.test(t.id + t.name), t.id);
+  for (const id of REMOVED_THEMES) assert.ok(!DESIGNS[id] && !T.some((t) => t.id === id), id);
+});
+
+test('migration 012 removes Islamic New Year and Mawlid, re-seeds built-ins and maps old decorations', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../server/migrations/011_site_themes.sql', import.meta.url), 'utf8'));
+  const ins = db.prepare('INSERT INTO site_themes VALUES (?,?,?,?,1,50,?,?,1,?,?,?,?,?)');
+  ins.run('navruz', 'Navruz', 'holiday', 1, '2027-03-14', '2027-03-24', '#000000', '#ffffff', 'tulips', 'x', 'x');
+  ins.run('islamic-new-year', 'Islamic New Year', 'holiday', 0, '2027-06-16', '2027-06-17', '#000000', '#ffffff', 'crescent', 'x', 'x');
+  ins.run('custom-mawlid', 'Mawlid an-Nabi', 'custom', 0, '2027-08-14', '2027-08-15', '#000000', '#ffffff', 'crescent', 'x', 'x');
+  ins.run('custom-chess-week', 'Chess week', 'custom', 0, '2027-08-14', '2027-08-15', '#000000', '#ffffff', 'confetti', 'x', 'x');
+  db.exec(readFileSync(new URL('../server/migrations/012_holiday_designs.sql', import.meta.url), 'utf8'));
+  assert.deepEqual(db.prepare('SELECT id, decoration FROM site_themes').all().map((r) => ({ ...r })), [{ id: 'custom-chess-week', decoration: 'independence-day' }]);
 });
 
 let dir, srv, admin, anon;
@@ -59,22 +113,24 @@ test('Theme Management API: modes, manual activation, switches, custom themes, p
   // default: Standard theme, all built-in themes listed
   let o = (await admin.get('/api/admin/site-themes')).json;
   assert.equal(o.settings.mode, 'standard'); assert.equal(o.active.theme, null);
-  for (const id of ['new-year', 'christmas', 'navruz', 'ramadan', 'eid-al-fitr', 'eid-al-adha', 'independence-day', 'winter', 'spring', 'summer', 'autumn']) assert.ok(o.themes.some((t) => t.id === id), id);
+  assert.deepEqual(o.themes.map((t) => t.id).sort(), Object.keys(HOLIDAY_DAYS).sort());
   assert.equal((await pub()).theme, null);
 
   // a custom theme that covers today with the top priority
   const today = o.today;
   assert.equal((await admin.post('/api/admin/site-themes', { name: 'Bad', startsOn: '2027-02-30', endsOn: today, priority: 500, accent: 'red', accent2: '#ffffff', decoration: 'fireworks' })).status, 400);
   const created = await admin.post('/api/admin/site-themes', { name: 'Chess Week <b>', type: 'custom', startsOn: today, endsOn: today, recurring: false, priority: 100, accent: '#123456', accent2: '#ABCDEF', decoration: 'confetti' });
-  assert.equal(created.status, 201, created.text);
-  const cid = created.json.id; assert.equal(created.json.themes.find((t) => t.id === cid).name, 'Chess Week b');
+  assert.equal(created.status, 400, 'old decoration names are not designs');
+  const created2 = await admin.post('/api/admin/site-themes', { name: 'Chess Week <b>', type: 'custom', startsOn: today, endsOn: today, recurring: false, priority: 100, accent: '#123456', accent2: '#ABCDEF', decoration: 'world-chess-day' });
+  assert.equal(created2.status, 201, created2.text);
+  const cid = created2.json.id; assert.equal(created2.json.themes.find((t) => t.id === cid).name, 'Chess Week b');
 
   // Standard mode: still no theme
   assert.equal((await pub()).theme, null);
   // 1. Automatic ON → today's highest-priority theme is shown on the public site immediately
   o = (await admin.put('/api/admin/site-themes/settings', { mode: 'automatic' })).json;
   assert.equal(o.active.theme, cid); assert.equal(o.active.reason, 'automatic');
-  let p = await pub(); assert.equal(p.theme.id, cid); assert.equal(p.theme.accent2, '#abcdef'); assert.equal(p.decorations, true);
+  let p = await pub(); assert.equal(p.theme.id, cid); assert.equal(p.theme.accent2, '#abcdef'); assert.equal(p.theme.design, 'world-chess-day'); assert.equal(p.theme.builtin, false); assert.equal(p.decorations, true);
   // 4. manual activation overrides
   assert.equal((await admin.post('/api/admin/site-themes/activate', { id: 'navruz', until: 'soon' })).status, 400);
   o = (await admin.post('/api/admin/site-themes/activate', { id: 'navruz' })).json;
@@ -91,8 +147,14 @@ test('Theme Management API: modes, manual activation, switches, custom themes, p
   await admin.put('/api/admin/site-themes/settings', { holidayDecorations: false, animations: false });
   p = await pub(); assert.equal(p.decorations, false); assert.equal(p.animations, false); assert.equal(p.theme.id, cid, 'the colour theme stays, only decorations go');
   assert.equal((await admin.put('/api/admin/site-themes/settings', { animations: 'yes' })).status, 400);
-  // preview of any theme
-  p = (await anon.get('/api/public/site-theme?preview=autumn')).json; assert.equal(p.theme.id, 'autumn'); assert.equal(p.preview, true);
+  // every theme: its own preview and its own manual activation (and back)
+  for (const t of BUILTIN_THEMES) {
+    p = (await anon.get('/api/public/site-theme?preview=' + t.id)).json;
+    assert.equal(p.theme.id, t.id); assert.equal(p.theme.design, t.id); assert.equal(p.preview, true); assert.equal(p.theme.builtin, true);
+    o = (await admin.post('/api/admin/site-themes/activate', { id: t.id })).json;
+    assert.deepEqual(o.active, { theme: t.id, reason: 'manual' }, t.id); assert.equal((await pub()).theme.id, t.id);
+  }
+  o = (await admin.post('/api/admin/site-themes/disable-current', {})).json; assert.deepEqual(o.active, { theme: cid, reason: 'automatic' });
   // edit a built-in theme: priority and dates; its type cannot change; it cannot be deleted
   const nav = o.themes.find((t) => t.id === 'navruz');
   o = (await admin.put('/api/admin/site-themes/navruz', { ...nav, priority: 100, type: 'season' })).json;

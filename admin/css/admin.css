@@ -264,12 +264,11 @@ table.data td.actions { text-align: right; white-space: nowrap; } td .sub { colo
 @media (max-width: 900px) { input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]), select, select.lang-select, textarea { font-size: 16px; } }
 
 /* ---- Theme Management (seasonal & holiday themes) ---- */
-.st-card { position: relative; flex: none; width: 64px; height: 44px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(201, 165, 74, .35); display: grid; place-items: center; color: #efe8d6; }
-.st-card.big { width: 180px; height: 120px; border-radius: 14px; }
-.st-card .st-glyph { position: absolute; top: 4px; right: 6px; font-size: .8rem; letter-spacing: 2px; line-height: 1; }
-.st-card.big .st-glyph { top: 10px; right: 12px; font-size: 1.3rem; }
-.st-card .st-word { font: 600 .62rem/1 'Cormorant Garamond', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; margin-top: 10px; }
-.st-card.big .st-word { font-size: 1.25rem; margin-top: 18px; }
+.st-card { position: relative; flex: none; width: 74px; height: 46px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(201, 165, 74, .35); display: grid; place-items: center; color: #efe8d6; background: #08130e; }
+.st-card.big { width: 280px; height: 168px; border-radius: 14px; }
+.st-card svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.st-card .st-word { position: relative; font: 600 .62rem/1 'Cormorant Garamond', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; }
+.st-card.big .st-word { font-size: 1.4rem; }
 .st-current { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 .st-switch { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line, rgba(127, 127, 127, .18)); cursor: pointer; }
 .st-switch:first-of-type { border-top: 0; }
@@ -278,8 +277,10 @@ table.data td.actions { text-align: right; white-space: nowrap; } td .sub { colo
 .st-onoff.on { color: #2f9e6a; }
 .st-grid { align-items: start; }
 .st-table td { vertical-align: middle; }
-@media (max-width: 900px) { .st-grid { grid-template-columns: minmax(0, 1fr); } .st-card.big { width: 100%; max-width: 260px; } }
+@media (max-width: 900px) { .st-grid { grid-template-columns: minmax(0, 1fr); } .st-card.big { width: 100%; max-width: 340px; height: auto; aspect-ratio: 5 / 3; } }
 .st-table td.actions > .row { flex-wrap: nowrap; }
 .st-table td:first-child { min-width: 170px; }
+.st-table td:first-child > .row > div { min-width: 0; max-width: 132px; overflow-wrap: break-word; }
 .st-table input[type=number] { width: 64px !important; }
 table.data.st-table th { white-space: normal; }
+table.data.st-table :is(th, td) { padding-left: 8px; padding-right: 8px; }

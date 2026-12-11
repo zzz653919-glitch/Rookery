@@ -1,0 +1,125 @@
+/* ===========================================================================
+   Seasonal & holiday themes (Theme Management in the admin panel). Loaded by js/site-theme.js only while a theme is
+   shown; the artwork itself comes from js/site-theme-art.js. A theme only adds layers and accents around the existing
+   design: the Mateo brand, layouts, the board and every control stay as they are, and nothing here takes clicks.
+   Root classes:  st-on    a theme is shown     st-deco  its decorations are on     st-move  animations are on
+   Root vars:     --st-a / --st-b / --st-c theme colours, --st-greet greeting, --st-garland / --st-gsize / --st-gh top strip
+   =========================================================================== */
+
+/* ---- colour atmosphere: the theme's colours join the three soft glows behind everything ---- */
+:root.st-on {
+  --atmosphere:
+    radial-gradient(640px 640px at -2% -4%, rgba(31, 107, 74, .5), transparent 70%),
+    radial-gradient(620px 560px at 104% 8%, color-mix(in srgb, var(--st-a) 30%, transparent), transparent 70%),
+    radial-gradient(640px 520px at 40% 112%, color-mix(in srgb, var(--st-b) 22%, transparent), transparent 70%);
+}
+:root.st-on[data-theme='light'] {
+  --atmosphere:
+    radial-gradient(640px 640px at -2% -4%, rgba(31, 107, 74, .14), transparent 70%),
+    radial-gradient(620px 560px at 104% 8%, color-mix(in srgb, var(--st-a) 20%, transparent), transparent 70%),
+    radial-gradient(640px 520px at 40% 112%, color-mix(in srgb, var(--st-b) 16%, transparent), transparent 70%);
+}
+
+/* ---- the layer behind the page ---- */
+.site-decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+.site-decor > * { position: absolute; }
+.site-decor .sd-tint { inset: 0; background: radial-gradient(90% 50% at 60% -12%, color-mix(in srgb, var(--st-a) 18%, transparent), transparent 70%); }
+.site-decor .sd-pattern { inset: 0; opacity: .55; -webkit-mask: linear-gradient(180deg, #000 0, rgba(0, 0, 0, .55) 45%, transparent 85%); mask: linear-gradient(180deg, #000 0, rgba(0, 0, 0, .55) 45%, transparent 85%); }
+.site-decor .sd-scene { right: 0; bottom: 0; width: min(46vw, 600px); aspect-ratio: 4 / 3; opacity: .62; }
+.site-decor .sd-scene svg, .site-decor .sdp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.site-decor .sd-garland { top: 0; left: 0; right: 0; height: var(--st-gh); background: var(--st-garland) repeat-x 0 0 / var(--st-gsize); }
+.site-decor .sd-garland i { position: absolute; inset: 0; background-repeat: repeat-x; background-size: var(--st-gsize); opacity: .7; }
+.site-decor .sd-parts { inset: 0; }
+.site-decor .sdp { position: absolute; width: 22px; height: 22px; opacity: .85; transform: scale(var(--s)); will-change: transform; }
+:root[data-theme='light'] .site-decor .sd-scene { opacity: .5; }
+:root[data-theme='light'] .site-decor .sd-pattern { opacity: .75; }
+@media (max-width: 900px) {
+  .site-decor .sd-scene { width: min(72vw, 400px); opacity: .26; bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .site-decor .sd-pattern { opacity: .38; }
+  .site-decor .sd-garland { display: none; } /* phones and tablets: the strip hangs from the top bar instead (below) */
+  .site-decor .sdp { width: 18px; height: 18px; }
+}
+
+/* moving particles (only with .st-move; otherwise they rest where js/site-theme.js put them) */
+.st-move .sdp.m-fall, .st-move .sdp.m-sway, .st-move .sdp.m-tumble { top: -30px; animation: st-fall var(--d) linear var(--delay) infinite; }
+.st-move .sdp.m-sway { animation-name: st-sway; }
+.st-move .sdp.m-tumble { animation-name: st-tumble; }
+.st-move .sdp.m-rise { top: auto; bottom: -40px; animation: st-rise var(--d) linear var(--delay) infinite; }
+.st-move .sdp.m-drift { left: -40px; animation: st-drift var(--d) linear var(--delay) infinite; }
+.st-move .sdp.m-twinkle { animation: st-twinkle var(--d) ease-in-out var(--delay) infinite; }
+.st-move .sd-garland i { animation: st-blink 2.4s ease-in-out infinite; }
+@keyframes st-fall { from { transform: translate3d(0, -30px, 0) scale(var(--s)); } to { transform: translate3d(var(--x), 106vh, 0) scale(var(--s)); } }
+@keyframes st-sway {
+  0% { transform: translate3d(0, -30px, 0) rotate(0) scale(var(--s)); }
+  25% { transform: translate3d(var(--x), 26vh, 0) rotate(70deg) scale(var(--s)); }
+  50% { transform: translate3d(0, 53vh, 0) rotate(150deg) scale(var(--s)); }
+  75% { transform: translate3d(var(--x), 79vh, 0) rotate(230deg) scale(var(--s)); }
+  100% { transform: translate3d(0, 106vh, 0) rotate(310deg) scale(var(--s)); }
+}
+@keyframes st-tumble { from { transform: translate3d(0, -30px, 0) rotate(0) scale(var(--s)); } to { transform: translate3d(var(--x), 106vh, 0) rotate(720deg) scale(var(--s)); } }
+@keyframes st-rise { 0% { transform: translate3d(0, 0, 0) scale(var(--s)); opacity: 0; } 8%, 88% { opacity: .85; } 100% { transform: translate3d(var(--x), -112vh, 0) scale(var(--s)); opacity: 0; } }
+@keyframes st-drift { 0% { transform: translate3d(0, 0, 0) scale(var(--s)); } 50% { transform: translate3d(52vw, var(--y2), 0) scale(var(--s)); } 100% { transform: translate3d(calc(100vw + 80px), 0, 0) scale(var(--s)); } }
+@keyframes st-twinkle { 0%, 100% { opacity: .2; transform: scale(calc(var(--s) * .6)); } 50% { opacity: 1; transform: scale(var(--s)); } }
+@keyframes st-blink { 0%, 100% { opacity: .1; } 50% { opacity: 1; } }
+
+/* ---- the top strip on phones and tablets: hangs from the bottom edge of the top bar ---- */
+@media (max-width: 900px) {
+  :root.st-deco .topbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: min(var(--st-gh), 34px); pointer-events: none;
+    background: var(--st-garland) repeat-x 0 0 / var(--st-gsize); opacity: .92; }
+}
+
+/* ---- logo ornament ---- */
+:root.st-deco .brand { position: relative; }
+.st-badge { position: absolute; left: 31px; top: -7px; width: 22px; height: 22px; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+.st-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.topbar .st-badge { left: 20px; top: -6px; width: 18px; height: 18px; }
+
+/* ---- typography and UI accents ---- */
+:root.st-on .eyebrow { color: color-mix(in srgb, var(--st-a) 55%, var(--gold-hi)); }
+:root.st-on[data-theme='light'] .eyebrow { color: color-mix(in srgb, var(--st-a) 45%, #6b5118); }
+:root.st-on .home-hero h1 em { background: linear-gradient(100deg, var(--st-a) 0%, var(--st-c) 50%, var(--st-b) 100%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+:root.st-on[data-theme='light'] .home-hero h1 em { background-image: linear-gradient(100deg, color-mix(in srgb, var(--st-a) 70%, #1a1a1a), color-mix(in srgb, var(--st-b) 70%, #1a1a1a)); }
+:root.st-on .card { border-top-color: color-mix(in srgb, var(--st-a) 50%, transparent); }
+:root.st-on .sidebar { border-top-color: color-mix(in srgb, var(--st-a) 65%, transparent); }
+:root.st-on .topbar { border-bottom-color: color-mix(in srgb, var(--st-a) 45%, transparent); }
+:root.st-on .home-hero > div:first-child::before {
+  content: var(--st-greet); display: inline-flex; align-items: center; max-width: 100%; margin-bottom: 14px; padding: 6px 16px; border-radius: 999px;
+  font: italic 600 1.08rem/1.25 var(--serif); letter-spacing: .02em; color: var(--text);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--st-a) 26%, transparent), color-mix(in srgb, var(--st-b) 18%, transparent));
+  border: 1px solid color-mix(in srgb, var(--st-a) 55%, transparent); box-shadow: 0 0 26px color-mix(in srgb, var(--st-a) 22%, transparent);
+}
+.st-move .home-hero > div:first-child::before { animation: st-glow 4s ease-in-out infinite; }
+@keyframes st-glow { 0%, 100% { box-shadow: 0 0 18px color-mix(in srgb, var(--st-a) 14%, transparent); } 50% { box-shadow: 0 0 34px color-mix(in srgb, var(--st-a) 38%, transparent); } }
+
+/* ---- design-specific touches ---- */
+:root[data-site-theme='halloween']:not([data-theme='light']) .site-decor .sd-tint {
+  background: radial-gradient(90% 50% at 60% -12%, color-mix(in srgb, var(--st-a) 16%, transparent), transparent 70%), radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(12, 4, 20, .6)); }
+.st-move[data-site-theme='halloween'] .home-hero > div:first-child::before { animation: st-flicker 5s steps(1) infinite; }
+@keyframes st-flicker { 0%, 46%, 50%, 100% { opacity: 1; } 47%, 49% { opacity: .55; } }
+.st-move[data-site-theme='april-fools'] .home-hero h1 em { animation: st-wobble 3.6s ease-in-out infinite; transform-origin: 10% 70%; }
+@keyframes st-wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-2.2deg); } 40% { transform: rotate(1.6deg) translateY(-2px); } 60% { transform: rotate(-.8deg); } }
+.st-move:is([data-site-theme='world-chess-day'], [data-site-theme='new-year'], [data-site-theme='eid-al-fitr'], [data-site-theme='independence-day']) .home-hero h1 em { animation: st-shimmer 6s linear infinite; }
+@keyframes st-shimmer { from { background-position: 0 0; } to { background-position: -200% 0; } }
+.st-move:is([data-site-theme='valentines-day'], [data-site-theme='womens-day']) .st-badge { animation: st-beat 2.4s ease-in-out infinite; }
+@keyframes st-beat { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(1.18); } }
+.st-move:is([data-site-theme='ramadan'], [data-site-theme='eid-al-fitr'], [data-site-theme='christmas']) .st-badge { animation: st-sway-badge 4s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes st-sway-badge { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.st-move[data-site-theme='summer'] .st-badge { animation: st-spin 24s linear infinite; }
+.st-move[data-site-theme='world-chess-day'] .st-badge { animation: st-beat 3s ease-in-out infinite; }
+@keyframes st-spin { to { transform: rotate(360deg); } }
+
+/* ---- while a game, lesson or puzzle is on screen: only colour, pattern and the top strip on wide screens ---- */
+body:is([data-route="computer"], [data-route="local"], [data-route="online"], [data-route="game"], [data-route="watch"], [data-route="analysis"], [data-route="lesson"], [data-route="puzzles"], [data-route="openings"], [data-route="endgames"], [data-route="test"]) :is(.site-decor .sd-scene, .site-decor .sd-parts) { display: none; }
+@media (max-width: 900px) {
+  body:is([data-route="computer"], [data-route="local"], [data-route="online"], [data-route="game"], [data-route="watch"], [data-route="analysis"], [data-route="lesson"], [data-route="puzzles"], [data-route="openings"], [data-route="endgames"], [data-route="test"]) .topbar::after { display: none; }
+}
+
+/* ---- preview pill (admin "Preview" links) ---- */
+.site-decor-preview { position: fixed; z-index: 96; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 14px; border-radius: 999px;
+  background: #0b1410; color: #efe8d6; border: 1px solid var(--st-a, var(--gold, #c9a54a)); font: 700 .78rem var(--cond, sans-serif); letter-spacing: .06em; text-decoration: none; white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 901px) { .site-decor-preview { bottom: 20px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-decor *, .st-badge, .home-hero h1 em, .home-hero > div:first-child::before { animation: none !important; }
+}

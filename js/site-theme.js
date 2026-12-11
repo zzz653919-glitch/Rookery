@@ -1,18 +1,30 @@
-// Seasonal & holiday decorations. The administrator decides which theme is active (Theme Management in the admin
-// panel); the server tells this page. The player can always choose the Standard design or still decorations in
-// Settings. Decorations sit behind the page content and never take clicks, so the board and every control work as before.
+// Seasonal & holiday themes. The administrator decides which theme is active (Theme Management in the admin panel);
+// the server tells this page. Each holiday has its own design (js/site-theme-art.js, css/site-themes.css), loaded only
+// while a theme is shown. The player can always choose the Standard design or still decorations in Settings.
+// Everything sits behind the content or around the logo and never takes clicks, so the board and every control work as before.
 import { store } from './store.js';
 import { remote } from './content.js';
 import { t } from './i18n/core.js';
 
 const POLL_MS = 60000;
 const PREVIEW_PARAM = 'site-theme-preview';
-let state = null, timer = null;
+const ROOT_VARS = ['--st-a', '--st-b', '--st-c', '--st-greet', '--st-garland', '--st-gsize', '--st-gh'];
+let state = null, timer = null, token = 0, artModule = null;
 
 const previewId = () => { try { return new URLSearchParams(location.search).get(PREVIEW_PARAM); } catch { return null; } };
-const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd = (a, b) => a + Math.random() * (b - a);
+const loadArt = () => (artModule ||= import('./site-theme-art.js'));
+
+function loadCss() {
+  if (document.getElementById('site-themes-css')) return Promise.resolve();
+  return new Promise((resolve) => {
+    const l = document.createElement('link');
+    l.id = 'site-themes-css'; l.rel = 'stylesheet'; l.href = 'css/site-themes.css';
+    l.onload = l.onerror = () => resolve();
+    document.head.appendChild(l);
+  });
+}
 
 async function fetchState() {
   const id = previewId();
@@ -31,46 +43,104 @@ export function visibleTheme(s = state, settings = store.get('settings')) {
   return settings.siteTheme === 'standard' ? null : s.theme;
 }
 
-function particles(kind, n) {
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const el = document.createElement('i');
-    el.className = 'sd sd-' + kind + (i % 3 === 0 ? ' alt' : '');
-    el.style.left = rnd(0, 100).toFixed(2) + '%';
-    el.style.setProperty('--d', rnd(9, 18).toFixed(1) + 's');
-    el.style.setProperty('--delay', (-rnd(0, 18)).toFixed(1) + 's');
-    el.style.setProperty('--s', rnd(0.6, 1.25).toFixed(2));
-    el.style.setProperty('--x', rnd(-40, 40).toFixed(0) + 'px');
-    out.push(el);
-  }
-  return out;
-}
-
-function render() {
+function clear() {
   document.getElementById('site-decor')?.remove();
   document.getElementById('site-decor-preview')?.remove();
-  const theme = visibleTheme();
+  document.querySelectorAll('.st-badge').forEach((b) => b.remove());
   const root = document.documentElement;
-  if (!theme) { root.dataset.siteTheme = 'standard'; return; }
-  root.dataset.siteTheme = theme.id;
+  root.classList.remove('st-on', 'st-deco', 'st-move');
+  for (const v of ROOT_VARS) root.style.removeProperty(v);
+  delete root.dataset.siteThemeId;
+  root.dataset.siteTheme = 'standard';
+}
+
+function particles(art, moving) {
+  const box = document.createElement('div');
+  box.className = 'sd-parts';
+  const n = Math.round((art.count || 16) * (innerWidth < 600 ? 0.5 : innerWidth < 1000 ? 0.75 : 1));
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('i');
+    el.className = 'sdp m-' + art.motion;
+    el.innerHTML = art.particles[i % art.particles.length];
+    const st = el.style;
+    st.setProperty('--s', rnd(0.6, 1.2).toFixed(2));
+    st.setProperty('--x', rnd(-50, 50).toFixed(0) + 'px');
+    if (art.motion === 'drift') {
+      st.top = rnd(4, 62).toFixed(1) + '%';
+      st.setProperty('--y2', rnd(-60, 60).toFixed(0) + 'px');
+      st.setProperty('--d', rnd(22, 38).toFixed(1) + 's');
+      st.setProperty('--delay', (-rnd(0, 38)).toFixed(1) + 's');
+      if (!moving) st.left = rnd(2, 96).toFixed(1) + '%';
+    } else if (art.motion === 'twinkle') {
+      st.left = rnd(1, 99).toFixed(1) + '%';
+      st.top = rnd(2, 70).toFixed(1) + '%';
+      st.setProperty('--d', rnd(2.6, 5.4).toFixed(1) + 's');
+      st.setProperty('--delay', (-rnd(0, 5)).toFixed(1) + 's');
+    } else {
+      st.left = rnd(0, 100).toFixed(2) + '%';
+      st.setProperty('--d', (art.motion === 'rise' ? rnd(16, 28) : rnd(11, 22)).toFixed(1) + 's');
+      st.setProperty('--delay', (-rnd(0, 28)).toFixed(1) + 's');
+      if (!moving) st.top = rnd(3, 70).toFixed(1) + '%'; // still: scattered where they are
+    }
+    box.appendChild(el);
+  }
+  return box;
+}
+
+async function render() {
+  const my = ++token;
+  const theme = visibleTheme();
+  if (!theme) { clear(); return; }
+  const design = theme.design || theme.decoration;
+  const [{ designArt }] = await Promise.all([loadArt(), loadCss()]);
+  if (my !== token) return; // a newer render started meanwhile
+  clear();
+  const art = design && design !== 'none' ? designArt(design, theme.accent, theme.accent2) : null;
   const settings = store.get('settings');
+  const moving = !!(state.animations && settings.decorAnimations !== false && !reducedMotion());
+  const deco = !!(state.decorations && art);
+  const root = document.documentElement;
+  root.dataset.siteTheme = design || 'none';
+  root.dataset.siteThemeId = theme.id;
+  root.classList.add('st-on');
+  root.classList.toggle('st-move', moving);
+  root.classList.toggle('st-deco', deco);
+  root.style.setProperty('--st-a', theme.accent);
+  root.style.setProperty('--st-b', theme.accent2);
+  root.style.setProperty('--st-c', art?.P.c || theme.accent2);
+  const greet = theme.builtin && art?.greet ? `${art.glyph}  ${t(art.greet)}` : '';
+  root.style.setProperty('--st-greet', greet ? JSON.stringify(greet) : 'none');
+
   const layer = document.createElement('div');
   layer.id = 'site-decor';
-  layer.className = 'site-decor' + (state.animations && settings.decorAnimations !== false && !reducedMotion() ? '' : ' still');
+  layer.className = 'site-decor';
   layer.setAttribute('aria-hidden', 'true');
-  layer.style.setProperty('--st-accent', theme.accent);
-  layer.style.setProperty('--st-accent2', theme.accent2);
-  layer.style.setProperty('--st-glow', rgba(theme.accent, 0.22));
-  const glow = document.createElement('div'); glow.className = 'sd-glow'; layer.appendChild(glow);
-  if (state.decorations && theme.decoration !== 'none') {
-    const small = innerWidth < 600;
-    const k = theme.decoration;
-    if (k === 'lights') { const g = document.createElement('div'); g.className = 'sd-garland'; for (let i = 0; i < (small ? 14 : 28); i++) { const b = document.createElement('b'); b.style.setProperty('--delay', (-rnd(0, 3)).toFixed(2) + 's'); g.appendChild(b); } layer.appendChild(g); layer.append(...particles('snow', small ? 8 : 14)); }
-    else if (k === 'sun') { const s = document.createElement('div'); s.className = 'sd-sun'; layer.appendChild(s); layer.append(...particles('sparkle', small ? 5 : 8)); }
-    else if (k === 'crescent') { const c = document.createElement('div'); c.className = 'sd-moon'; layer.appendChild(c); for (let i = 0; i < (small ? 10 : 18); i++) { const st = document.createElement('i'); st.className = 'sd-star'; st.style.left = rnd(2, 98).toFixed(1) + '%'; st.style.top = rnd(2, 45).toFixed(1) + '%'; st.style.setProperty('--delay', (-rnd(0, 4)).toFixed(1) + 's'); layer.appendChild(st); } }
-    else layer.append(...particles(k === 'tulips' ? 'petals' : k, small ? 12 : 22));
+  layer.innerHTML = '<div class="sd-tint"></div>';
+  if (deco) {
+    root.style.setProperty('--st-garland', art.garland);
+    root.style.setProperty('--st-gsize', art.garlandSize);
+    root.style.setProperty('--st-gh', art.garlandH + 'px');
+    const pattern = document.createElement('div');
+    pattern.className = 'sd-pattern';
+    pattern.style.backgroundImage = art.pattern;
+    pattern.style.backgroundSize = art.patternSize;
+    const scene = document.createElement('div');
+    scene.className = 'sd-scene';
+    scene.innerHTML = art.scene;
+    const garland = document.createElement('div');
+    garland.className = 'sd-garland';
+    if (art.garlandAlt) { const alt = document.createElement('i'); alt.style.backgroundImage = art.garlandAlt; garland.appendChild(alt); }
+    layer.append(pattern, scene, particles(art, moving), garland);
+    for (const brand of document.querySelectorAll('.sidebar .brand, .topbar .brand')) {
+      const b = document.createElement('span');
+      b.className = 'st-badge';
+      b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = art.badge;
+      brand.appendChild(b);
+    }
   }
   document.body.prepend(layer);
+
   if (state.preview) {
     const pill = document.createElement('a');
     pill.id = 'site-decor-preview';
@@ -86,7 +156,8 @@ export async function refreshSiteTheme() {
   const next = await fetchState();
   const changed = JSON.stringify(next) !== JSON.stringify(state);
   state = next;
-  if (changed || !document.getElementById('site-decor') !== !visibleTheme()) render();
+  const shown = document.documentElement.classList.contains('st-on');
+  if (changed || shown !== !!visibleTheme()) await render();
 }
 
 export function startSiteTheme() {
@@ -96,6 +167,7 @@ export function startSiteTheme() {
   const tick = () => { if (document.visibilityState === 'visible') refreshSiteTheme(); };
   timer = setInterval(tick, POLL_MS);
   document.addEventListener('visibilitychange', tick);
-  addEventListener('resize', () => { clearTimeout(render.t); render.t = setTimeout(render, 400); });
+  let w = innerWidth;
+  addEventListener('resize', () => { if (Math.abs(innerWidth - w) < 120) return; w = innerWidth; clearTimeout(render.t); render.t = setTimeout(render, 400); });
 }
 export const stopSiteTheme = () => clearInterval(timer);

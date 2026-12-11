@@ -2,7 +2,14 @@
 // control it. The Standard theme (the original Mateo design) is "no theme" and is always the fallback.
 import { getDb, getSetting, setSetting, now } from './db.mjs';
 
-export const DECORATIONS = ['snow', 'sparkle', 'lights', 'petals', 'tulips', 'crescent', 'confetti', 'leaves', 'sun', 'none'];
+// Every built-in theme has its own complete design (drawn by js/site-theme-art.js, styled by css/site-themes.css); the
+// `decoration` column holds the design id. Custom themes pick one of these designs and their own colours.
+// 'none' = only the colour glow, no artwork.
+export const HOLIDAY_DESIGNS = ['new-year', 'christmas', 'valentines-day', 'womens-day', 'navruz', 'april-fools', 'earth-day', 'childrens-day',
+  'world-chess-day', 'independence-day', 'teachers-day', 'world-teachers-day', 'halloween', 'thanksgiving', 'constitution-day',
+  'ramadan', 'eid-al-fitr', 'eid-al-adha'];
+export const SEASON_DESIGNS = ['winter', 'spring', 'summer', 'autumn'];
+export const DECORATIONS = [...HOLIDAY_DESIGNS, ...SEASON_DESIGNS, 'none'];
 export const THEME_TYPES = ['holiday', 'season', 'custom'];
 export const TIMEZONE = 'Asia/Tashkent';
 export const SITE_THEME_DEFAULTS = Object.freeze({
@@ -14,21 +21,36 @@ export const SITE_THEME_DEFAULTS = Object.freeze({
   manual: null,               // { id, until: 'YYYY-MM-DD' | null } — overrides automatic detection
 });
 
-// Built-in themes. Recurring ones repeat every year; Ramadan and the two Eids follow the lunar calendar, so their
-// dates are set for one year and the administrator updates them.
+// Built-in themes, one per holiday and season, each with its own design (design id = theme id). Recurring ones repeat
+// every year (only month and day count). Ramadan, the two Eids and Thanksgiving move every year, so their dates are
+// set for the next occurrence and the administrator updates them in Theme Management. Where windows overlap
+// (e.g. Christmas inside the New Year window) the higher priority wins.
 export const BUILTIN_THEMES = [
-  { id: 'new-year', name: 'New Year', type: 'holiday', priority: 80, starts_on: '2026-12-25', ends_on: '2027-01-07', recurring: 1, accent: '#c9a54a', accent2: '#f3e2a6', decoration: 'sparkle' },
-  { id: 'christmas', name: 'Christmas', type: 'holiday', priority: 70, starts_on: '2026-12-20', ends_on: '2026-12-26', recurring: 1, accent: '#b3383c', accent2: '#e6c86e', decoration: 'lights' },
-  { id: 'navruz', name: 'Navruz', type: 'holiday', priority: 90, starts_on: '2027-03-14', ends_on: '2027-03-24', recurring: 1, accent: '#d9668a', accent2: '#f4c95d', decoration: 'tulips' },
-  { id: 'ramadan', name: 'Ramadan', type: 'holiday', priority: 85, starts_on: '2027-02-08', ends_on: '2027-03-09', recurring: 0, accent: '#2f8f83', accent2: '#e6c86e', decoration: 'crescent' },
-  { id: 'eid-al-fitr', name: 'Eid al-Fitr', type: 'holiday', priority: 95, starts_on: '2027-03-10', ends_on: '2027-03-12', recurring: 0, accent: '#2f8f83', accent2: '#f3e2a6', decoration: 'crescent' },
-  { id: 'eid-al-adha', name: 'Eid al-Adha', type: 'holiday', priority: 95, starts_on: '2027-05-16', ends_on: '2027-05-19', recurring: 0, accent: '#3a7d5c', accent2: '#f3e2a6', decoration: 'crescent' },
-  { id: 'independence-day', name: 'Independence Day', type: 'holiday', priority: 90, starts_on: '2027-08-29', ends_on: '2027-09-02', recurring: 1, accent: '#1eb5e9', accent2: '#1eb53a', decoration: 'confetti' },
-  { id: 'winter', name: 'Winter', type: 'season', priority: 10, starts_on: '2027-12-01', ends_on: '2028-02-29', recurring: 1, accent: '#7fb4d6', accent2: '#eef4fa', decoration: 'snow' },
-  { id: 'spring', name: 'Spring', type: 'season', priority: 10, starts_on: '2027-03-01', ends_on: '2027-05-31', recurring: 1, accent: '#8cc68a', accent2: '#f6c6d6', decoration: 'petals' },
-  { id: 'summer', name: 'Summer', type: 'season', priority: 10, starts_on: '2027-06-01', ends_on: '2027-08-31', recurring: 1, accent: '#e0a43a', accent2: '#f6d77a', decoration: 'sun' },
-  { id: 'autumn', name: 'Autumn', type: 'season', priority: 10, starts_on: '2027-09-01', ends_on: '2027-11-30', recurring: 1, accent: '#c7702e', accent2: '#e0a043', decoration: 'leaves' },
+  { id: 'new-year', name: 'New Year', type: 'holiday', priority: 80, starts_on: '2026-12-15', ends_on: '2027-01-05', recurring: 1, accent: '#e6c86e', accent2: '#2fa37a', decoration: 'new-year' },
+  { id: 'christmas', name: 'Christmas', type: 'holiday', priority: 82, starts_on: '2026-12-23', ends_on: '2026-12-26', recurring: 1, accent: '#c8393f', accent2: '#e8c76a', decoration: 'christmas' },
+  { id: 'valentines-day', name: "Valentine's Day", type: 'holiday', priority: 70, starts_on: '2027-02-12', ends_on: '2027-02-14', recurring: 1, accent: '#c8334a', accent2: '#f4a6b8', decoration: 'valentines-day' },
+  { id: 'womens-day', name: "International Women's Day", type: 'holiday', priority: 80, starts_on: '2027-03-05', ends_on: '2027-03-08', recurring: 1, accent: '#e58fb0', accent2: '#f6d365', decoration: 'womens-day' },
+  { id: 'navruz', name: 'Navruz', type: 'holiday', priority: 90, starts_on: '2027-03-18', ends_on: '2027-03-23', recurring: 1, accent: '#3fae5a', accent2: '#e0475b', decoration: 'navruz' },
+  { id: 'april-fools', name: "April Fools' Day", type: 'holiday', priority: 60, starts_on: '2027-04-01', ends_on: '2027-04-01', recurring: 1, accent: '#ff8a3d', accent2: '#8b74ff', decoration: 'april-fools' },
+  { id: 'earth-day', name: 'Earth Day', type: 'holiday', priority: 60, starts_on: '2027-04-20', ends_on: '2027-04-22', recurring: 1, accent: '#4cb86a', accent2: '#3b8fd9', decoration: 'earth-day' },
+  { id: 'childrens-day', name: "International Children's Day", type: 'holiday', priority: 70, starts_on: '2027-05-30', ends_on: '2027-06-01', recurring: 1, accent: '#ff5f6d', accent2: '#ffc93c', decoration: 'childrens-day' },
+  { id: 'world-chess-day', name: 'World Chess Day', type: 'holiday', priority: 85, starts_on: '2027-07-17', ends_on: '2027-07-20', recurring: 1, accent: '#e6c86e', accent2: '#f4f1e6', decoration: 'world-chess-day' },
+  { id: 'independence-day', name: 'Independence Day of Uzbekistan', type: 'holiday', priority: 90, starts_on: '2027-08-28', ends_on: '2027-09-01', recurring: 1, accent: '#2aa7d6', accent2: '#1eb53a', decoration: 'independence-day' },
+  { id: 'teachers-day', name: "Teachers' Day", type: 'holiday', priority: 75, starts_on: '2027-09-28', ends_on: '2027-10-01', recurring: 1, accent: '#d9b46a', accent2: '#7d9be0', decoration: 'teachers-day' },
+  { id: 'world-teachers-day', name: "World Teachers' Day", type: 'holiday', priority: 70, starts_on: '2027-10-04', ends_on: '2027-10-05', recurring: 1, accent: '#7fc4ef', accent2: '#f2c14e', decoration: 'world-teachers-day' },
+  { id: 'halloween', name: 'Halloween', type: 'holiday', priority: 60, starts_on: '2027-10-29', ends_on: '2027-10-31', recurring: 1, accent: '#ff8c1a', accent2: '#9b6cff', decoration: 'halloween' },
+  { id: 'thanksgiving', name: 'Thanksgiving', type: 'holiday', priority: 60, starts_on: '2027-11-23', ends_on: '2027-11-25', recurring: 0, accent: '#d9822b', accent2: '#e6b84a', decoration: 'thanksgiving' },
+  { id: 'constitution-day', name: 'Constitution Day of Uzbekistan', type: 'holiday', priority: 85, starts_on: '2026-12-06', ends_on: '2026-12-08', recurring: 1, accent: '#3d7be0', accent2: '#e6c86e', decoration: 'constitution-day' },
+  { id: 'ramadan', name: 'Ramadan', type: 'holiday', priority: 75, starts_on: '2027-02-08', ends_on: '2027-03-09', recurring: 0, accent: '#e6c86e', accent2: '#3fb3a5', decoration: 'ramadan' },
+  { id: 'eid-al-fitr', name: 'Eid al-Fitr', type: 'holiday', priority: 95, starts_on: '2027-03-10', ends_on: '2027-03-12', recurring: 0, accent: '#f3d27a', accent2: '#3ab795', decoration: 'eid-al-fitr' },
+  { id: 'eid-al-adha', name: 'Eid al-Adha', type: 'holiday', priority: 95, starts_on: '2027-05-16', ends_on: '2027-05-19', recurring: 0, accent: '#d9a94a', accent2: '#26a06a', decoration: 'eid-al-adha' },
+  { id: 'winter', name: 'Winter', type: 'season', priority: 10, starts_on: '2026-12-01', ends_on: '2027-02-29', recurring: 1, accent: '#8fc3e8', accent2: '#eef6fc', decoration: 'winter' },
+  { id: 'spring', name: 'Spring', type: 'season', priority: 10, starts_on: '2027-03-01', ends_on: '2027-05-31', recurring: 1, accent: '#8cc68a', accent2: '#f6c6d6', decoration: 'spring' },
+  { id: 'summer', name: 'Summer', type: 'season', priority: 10, starts_on: '2027-06-01', ends_on: '2027-08-31', recurring: 1, accent: '#f2b544', accent2: '#3fb8c4', decoration: 'summer' },
+  { id: 'autumn', name: 'Autumn', type: 'season', priority: 10, starts_on: '2027-09-01', ends_on: '2027-11-30', recurring: 1, accent: '#d2742f', accent2: '#e8a94a', decoration: 'autumn' },
 ];
+// Never shown: removed from the catalogue on purpose (and deleted from existing databases by migration 012).
+export const REMOVED_THEMES = ['islamic-new-year', 'mawlid', 'mawlid-an-nabi'];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -111,9 +133,9 @@ export function checkTheme(b, { builtin = false } = {}) {
   if (!Number.isInteger(priority) || priority < 0 || priority > 100) add('priority', 'Priority must be a whole number from 0 to 100.');
   if (!COLOR_RE.test(b.accent || '')) add('accent', 'Choose a colour.');
   if (!COLOR_RE.test(b.accent2 || '')) add('accent2', 'Choose a colour.');
-  if (!DECORATIONS.includes(b.decoration)) add('decoration', 'Choose a decoration.');
+  if (!DECORATIONS.includes(b.decoration)) add('decoration', 'Choose a design.');
   return { problems: P, value: { name, type, startsOn: b.startsOn, endsOn: b.endsOn, recurring, priority, accent: String(b.accent).toLowerCase(), accent2: String(b.accent2).toLowerCase(), decoration: b.decoration, enabled: b.enabled === undefined ? true : !!b.enabled } };
 }
 
 // What the player site needs (no admin details).
-export const publicTheme = (t) => (t ? { id: t.id, name: t.name, type: t.type, accent: t.accent, accent2: t.accent2, decoration: t.decoration } : null);
+export const publicTheme = (t) => (t ? { id: t.id, name: t.name, type: t.type, builtin: t.builtin, design: t.decoration, accent: t.accent, accent2: t.accent2, decoration: t.decoration } : null);
