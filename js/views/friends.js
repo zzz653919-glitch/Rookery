@@ -3,6 +3,7 @@
 import { esc, icon, toast, modal, emptyState, loader } from '../ui/dom.js';
 import { avatarHtml, flag } from '../ui/user.js';
 import { t } from '../i18n/core.js';
+import { appPath, replaceUrl } from '../url.js';
 import { net, get, post, del, onAuth } from '../net.js';
 import { onNotify } from '../realtime.js';
 import { ensureSignedIn } from '../auth-ui.js';
@@ -10,7 +11,7 @@ import { onSocial, beat, followInvite, tcText, state as social } from '../social
 
 const TABS = ['friends', 'online', 'requests'];
 const ACTIVITY = { browsing: 'Browsing', playing: 'Playing a game', watching: 'Watching a game', puzzles: 'Solving puzzles', learning: 'In a lesson', analysis: 'Analysing', tournament: 'In a tournament' };
-const tabFromHash = () => { const m = /[?&]tab=(\w+)/.exec(location.hash); return TABS.includes(m?.[1]) ? m[1] : null; };
+const tabFromHash = () => { const m = /[?&]tab=(\w+)/.exec(appPath()); return TABS.includes(m?.[1]) ? m[1] : null; };
 
 export async function mount(root, { navigate }) {
   if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('Friends need the Mateo server'), body: t('Accounts and friends live on the server.') }); return; }
@@ -123,7 +124,7 @@ export async function mount(root, { navigate }) {
   }
   function setTab(id) {
     tab = id;
-    history.replaceState(null, '', '#/friends' + (id === 'friends' ? '' : '?tab=' + id));
+    replaceUrl('/friends' + (id === 'friends' ? '' : '?tab=' + id));
     render();
   }
 

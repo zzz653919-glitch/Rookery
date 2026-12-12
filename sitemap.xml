@@ -1,7 +1,1497 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://www.mateo.uz/</loc>
     <lastmod>2026-12-12</lastmod>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/play</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/play</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/play</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/play/computer</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/computer"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/play/computer</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/computer"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/play/computer</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/computer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/computer"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/play/online</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/online"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/online"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/online"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/online"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/play/online</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/online"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/online"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/online"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/online"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/play/online</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/online"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/online"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/online"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/online"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/play/local</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/local"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/local"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/local"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/local"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/play/local</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/local"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/local"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/local"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/local"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/play/local</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/play/local"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/play/local"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/play/local"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/play/local"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/puzzles</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/puzzles"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/puzzles</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/puzzles"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/puzzles</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/puzzles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/puzzles"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/openings</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/openings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/openings"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/openings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/openings"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/openings</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/openings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/openings"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/openings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/openings"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/openings</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/openings"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/openings"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/openings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/openings"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/analysis</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/analysis"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/analysis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/analysis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/analysis"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/analysis</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/analysis"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/analysis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/analysis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/analysis"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/analysis</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/analysis"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/analysis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/analysis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/analysis"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/world</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/world"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/world"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/world"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/world"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/world</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/world"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/world"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/world"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/world"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/world</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/world"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/world"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/world"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/world"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/news</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/news"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/news"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/news"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/news</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/news"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/news"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/news"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/news</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/news"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/news"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/news"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/tournaments</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/tournaments"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/tournaments</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/tournaments"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/tournaments</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/tournaments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/tournaments"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/leaderboard</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/leaderboard"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/leaderboard</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/leaderboard"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/leaderboard</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/leaderboard"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/leaderboard"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/watch</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/watch"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/watch"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/watch"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/watch"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/watch</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/watch"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/watch"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/watch"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/watch"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/watch</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/watch"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/watch"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/watch"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/watch"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/b-board</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-board"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/b-board</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-board"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/b-board</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-board"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-board"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/b-pieces</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-pieces"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/b-pieces</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-pieces"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/b-pieces</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-pieces"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-pieces"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/b-captures</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-captures"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/b-captures</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-captures"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/b-captures</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-captures"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-captures"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/b-check</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-check"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/b-check</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-check"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/b-check</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-check"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-check"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/b-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/b-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/b-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/b-mates</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-mates"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/b-mates</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-mates"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/b-mates</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/b-mates"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/b-mates"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/e-forks</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-forks"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/e-forks</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-forks"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/e-forks</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-forks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-forks"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/e-pins</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-pins"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/e-pins</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-pins"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/e-pins</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-pins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-pins"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/e-defend</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-defend"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/e-defend</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-defend"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/e-defend</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-defend"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-defend"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/e-traps</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-traps"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/e-traps</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-traps"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/e-traps</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-traps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-traps"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/e-mates</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-mates"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/e-mates</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-mates"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/e-mates</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-mates"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-mates"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/e-pawnend</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-pawnend"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/e-pawnend</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-pawnend"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/e-pawnend</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/e-pawnend"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/e-pawnend"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/i-discover</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-discover"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/i-discover</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-discover"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/i-discover</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-discover"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-discover"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/i-deflect</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-deflect"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/i-deflect</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-deflect"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/i-deflect</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-deflect"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-deflect"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/i-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/i-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/i-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/i-plans</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-plans"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/i-plans</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-plans"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/i-plans</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-plans"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-plans"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/i-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/i-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/i-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/i-calc</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-calc"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/i-calc</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-calc"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/i-calc</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/i-calc"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/i-calc"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/a-attack</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-attack"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/a-attack</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-attack"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/a-attack</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-attack"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-attack"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/a-structure</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-structure"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/a-structure</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-structure"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/a-structure</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-structure"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-structure"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/a-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/a-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/a-opening</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-opening"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-opening"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/a-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/a-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/a-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/a-prophylaxis</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-prophylaxis"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/a-prophylaxis</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-prophylaxis"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/a-prophylaxis</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-prophylaxis"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-prophylaxis"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/a-convert</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-convert"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/a-convert</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-convert"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/a-convert</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/a-convert"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/a-convert"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/x-rep</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-rep"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/x-rep</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-rep"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/x-rep</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-rep"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-rep"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/x-opera</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-opera"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/x-opera</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-opera"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/x-opera</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-opera"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-opera"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/x-legall</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-legall"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/x-legall</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-legall"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/x-legall</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-legall"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-legall"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/x-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/x-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/x-endgame</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-endgame"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-endgame"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/learn/x-plan</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-plan"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/learn/x-plan</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-plan"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/learn/x-plan</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/learn/x-plan"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/learn/x-plan"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/kqk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kqk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/kqk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kqk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/kqk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kqk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kqk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/krk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/krk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/krk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/krk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/krk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/krk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/krk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/rook-corner</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/rook-corner"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/rook-corner</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/rook-corner"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/rook-corner</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/rook-corner"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/rook-corner"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/backrank</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/backrank"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/backrank</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/backrank"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/backrank</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/backrank"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/backrank"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/kbbk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kbbk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/kbbk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kbbk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/kbbk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kbbk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kbbk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/kpk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kpk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/kpk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kpk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/kpk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kpk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kpk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/rook-pawn</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/rook-pawn"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/rook-pawn</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/rook-pawn"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/rook-pawn</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/rook-pawn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/rook-pawn"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/opposition</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/opposition"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/opposition</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/opposition"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/opposition</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/opposition"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/opposition"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/lucena</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/lucena"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/lucena</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/lucena"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/lucena</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/lucena"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/lucena"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/philidor</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/philidor"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/philidor</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/philidor"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/philidor</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/philidor"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/philidor"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/uz/endgames/kbnk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kbnk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/ru/endgames/kbnk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kbnk"/>
+  </url>
+  <url>
+    <loc>https://www.mateo.uz/en/endgames/kbnk</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="uz" href="https://www.mateo.uz/uz/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.mateo.uz/ru/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.mateo.uz/en/endgames/kbnk"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.mateo.uz/uz/endgames/kbnk"/>
   </url>
 </urlset>

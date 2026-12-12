@@ -16,7 +16,7 @@ export const onNotify = (fn) => on('notify', fn);
 export const onChat = (fn) => on('chat', fn);
 export const isSocket = () => wsOk;
 
-function wsUrl() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.replace(/[^/]*$/, '') + 'ws'; }
+function wsUrl() { const u = new URL('ws', document.baseURI); u.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'; return u.href; }
 
 export function connect() {
   if (ws || typeof WebSocket === 'undefined' || !/^https?:$/.test(location.protocol)) { startPolling(); return; }

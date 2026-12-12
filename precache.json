@@ -1,5 +1,5 @@
 {
- "version": "e3e8c7a9ac",
+ "version": "0fa582d962",
  "files": [
   "./",
   "ADMIN.md",
@@ -70,6 +70,7 @@
   "js/i18n/ui.ru.js",
   "js/i18n/ui.uz.js",
   "js/net.js",
+  "js/page-meta.js",
   "js/placement-score.js",
   "js/progress.js",
   "js/realtime.js",
@@ -90,6 +91,7 @@
   "js/ui/task.js",
   "js/ui/user.js",
   "js/ui/world.js",
+  "js/url.js",
   "js/views/analysis.js",
   "js/views/endgames.js",
   "js/views/friends.js",

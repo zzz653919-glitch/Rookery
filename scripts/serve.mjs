@@ -28,6 +28,7 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     let rel = decodeURIComponent(url.pathname);
+    if (/^\/(uz|ru|en)(\/|$)/.test(rel)) rel = '/index.html'; // page addresses (/uz/play) are the one-page app
     if (rel.endsWith('/')) rel += 'index.html';
     const file = normalize(join(root, rel));
     const rootless = relative(root, file).split('\\').join('/'); // works with Windows and POSIX separators

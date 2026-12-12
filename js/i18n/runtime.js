@@ -2,12 +2,14 @@
 // language is known before the store has loaded (first paint, content request).
 import { store } from '../store.js';
 import { setLanguage, loadDictionary, browserLanguage, isLang, getLang } from './core.js';
+import { urlLanguage, appPath, pageUrl, atRoot } from '../url.js';
 
 const HINT = 'rookery:lang';
 
 export function earlyLanguage() {
   try { const h = localStorage.getItem(HINT); if (isLang(h)) return h; } catch { /* storage blocked */ }
-  return browserLanguage();
+  // a first visit through a language address (/ru/learn, a search result) shows that language
+  return urlLanguage() || browserLanguage();
 }
 
 export async function initLanguage(id = earlyLanguage()) {
@@ -27,5 +29,6 @@ export async function changeLanguage(id) {
   if (!isLang(id) || id === getLang()) return;
   await store.update('settings', (s) => { s.language = id; });
   try { localStorage.setItem(HINT, id); } catch { /* ignore */ }
+  if (!atRoot()) history.replaceState(null, '', pageUrl(appPath(), id)); // the address follows the language
   location.reload(); // content, dictionaries and every rendered string switch together
 }

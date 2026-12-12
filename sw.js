@@ -58,6 +58,11 @@ self.addEventListener('fetch', (event) => {
     })());
     return;
   }
+  // Page addresses (/uz/play, /ru/learn/...) are all the one-page app: the installed copy opens them, also offline.
+  if (req.mode === 'navigate' && /^(uz|ru|en)(\/|$)/.test(path)) {
+    event.respondWith((async () => (await caches.match('index.html')) || fetch(req))());
+    return;
+  }
   event.respondWith((async () => {
     const cached = await caches.match(req, { ignoreSearch: true });
     if (cached) return cached;

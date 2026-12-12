@@ -1,6 +1,7 @@
 // Tournament calendar (live / upcoming / completed, with filters and countdowns) and the page of a single tournament.
 import { esc, emptyState, loader, icon, toast } from '../ui/dom.js';
 import { t, getLang } from '../i18n/core.js';
+import { appPath } from '../url.js';
 import { countryName, flagEmoji } from '../data/countries.js';
 import { avatarHtml, pickerHtml, bindPicker, gameRowHtml, hydrateFide, subnav, bindSubnav, wget, fmtRange, fmtTime, statusChip, confirmChip, flagOf, nameOf, startCountdowns, imgTag, errorBox, resultLabel, tcLabel, hrefOf } from '../ui/world.js';
 
@@ -18,7 +19,7 @@ const card = (e) => `<a class="wcard event ${e.status}" href="#/world/event/${e.
   ${e.status === 'upcoming' && e.starts_on ? `<div class="wcd">${t('Starts in')} <b data-cd="${esc(e.starts_on)}"></b></div>` : ''}</div></a>`;
 
 async function list(root, { navigate }) {
-  let status = new URLSearchParams(location.hash.split('?')[1] || '').get('status') || 'live', f = { q: '', level: '', year: '', tc: '', country: '' }, page = 1, items = [], total = 0, stop = () => {}, disposed = false, facets = { years: [], federations: [] };
+  let status = new URLSearchParams(appPath().split('?')[1] || '').get('status') || 'live', f = { q: '', level: '', year: '', tc: '', country: '' }, page = 1, items = [], total = 0, stop = () => {}, disposed = false, facets = { years: [], federations: [] };
   try { facets = await wget('facets'); } catch { /* optional */ }
   root.innerHTML = `${subnav('events')}<div class="page-head"><div><div class="eyebrow">${t('Chess World')}</div><h1>${t('Tournament calendar')}</h1><p>${t('Live, upcoming and completed tournaments from official broadcasts and the Mateo editors. A schedule marked Provisional is not officially confirmed.')}</p></div></div>
     <div class="segmented" id="e-state">${STATES.map(([id, l]) => `<button type="button" data-v="${id}" aria-pressed="${status === id}">${t(l)}</button>`).join('')}</div>

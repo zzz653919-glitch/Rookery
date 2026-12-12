@@ -1,6 +1,7 @@
 // Results archive (completed tournaments and a searchable game database) and the replay page of one game.
 import { esc, emptyState, loader, icon, toast } from '../ui/dom.js';
 import { t, getLang } from '../i18n/core.js';
+import { appPath } from '../url.js';
 import { Chess } from '../chess/rules.js';
 import { allFederations, countryName, flagEmoji } from '../data/countries.js';
 import { avatarHtml, pickerHtml, bindPicker, gameRowHtml, hydrateFide, subnav, bindSubnav, wget, fmtDate, flagOf, nameOf, errorBox, resultLabel, tcLabel, boardHtml, evalGraph, evalText, clockText, pairs, hrefOf, statusChip, fmtRange, imgTag } from '../ui/world.js';
@@ -11,7 +12,7 @@ const TCS = [['', 'Any time control'], ['standard', 'Classical'], ['rapid', 'Rap
 const RESULTS = [['', 'Any result'], ['1-0', 'White wins'], ['1/2-1/2', 'Draw'], ['0-1', 'Black wins']];
 
 async function results(root, { navigate }) {
-  const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+  const qs = new URLSearchParams(appPath().split('?')[1] || '');
   let tab = qs.get('tab') === 'tournaments' ? 'tournaments' : 'games';
   let f = { player: qs.get('player') || '', event: qs.get('event') || '', country: qs.get('country') || '', year: qs.get('year') || '', tc: qs.get('tc') || '', result: '' }, page = 1, rows = [], total = 0, disposed = false, facets = { years: [], federations: [], counts: { events: 0, games: 0 } };
   try { facets = await wget('facets'); } catch { /* the filters still work with free text */ }
@@ -65,7 +66,7 @@ async function replay(root, { params, navigate }) {
   // positions after every move (the standard rules engine, shared with the server)
   const chess = new Chess(); const fens = [chess.fen()], lasts = [null], ok = [];
   for (const m of moves) { const mv = chess.move(m.san); if (!mv) break; fens.push(chess.fen()); lasts.push({ from: mv.from, to: mv.to }); ok.push(m); }
-  const n = ok.length; let cur = Math.min(n, +new URLSearchParams(location.hash.split('?')[1] || '').get('move') || n), orient = 'w', timer = null;
+  const n = ok.length; let cur = Math.min(n, +new URLSearchParams(appPath().split('?')[1] || '').get('move') || n), orient = 'w', timer = null;
   const evals = ok.map((m) => (m.eval ? (m.eval.mate != null ? (m.eval.mate > 0 ? 1000 : -1000) : m.eval.cp) : null));
   const hasEval = evals.some((e) => e != null);
   const sideClock = (side) => { for (let i = cur - 1; i >= 0; i--) if (i % 2 === (side === 'w' ? 0 : 1) && ok[i].clk != null) return ok[i].clk; return null; };

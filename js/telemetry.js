@@ -34,7 +34,7 @@ export function flush() {
 }
 
 export function installErrorReporting() {
-  addEventListener('error', (e) => track('client_error', location.hash.slice(0, 40), null, null, String(e.message || 'error')));
-  addEventListener('unhandledrejection', (e) => track('client_error', location.hash.slice(0, 40), null, null, String(e.reason?.message || e.reason || 'rejection')));
+  addEventListener('error', (e) => track('client_error', location.pathname.slice(0, 40), null, null, String(e.message || 'error')));
+  addEventListener('unhandledrejection', (e) => track('client_error', location.pathname.slice(0, 40), null, null, String(e.reason?.message || e.reason || 'rejection')));
   addEventListener('pagehide', flush);
 }

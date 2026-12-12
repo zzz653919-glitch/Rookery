@@ -1,4 +1,4 @@
-// Mateo app shell: layout, hash router, theme, offline status.
+// Mateo app shell: layout, page router (real addresses: /uz/play, see url.js), theme, offline status.
 import { store, currentStreak } from './store.js';
 import { icon, LOGO } from './ui/icons.js';
 import { $, $$, esc, toast, modal } from './ui/dom.js';
@@ -15,9 +15,10 @@ import { installErrorReporting, track } from './telemetry.js';
 import { t, tn, LANGS, getLang } from './i18n/core.js';
 import { initLanguage, reconcileLanguage, changeLanguage } from './i18n/runtime.js';
 import { applyBundledTranslations } from './i18n/content-runtime.js';
+import { go, appPath, startRouter } from './url.js';
+import { routeMeta } from './page-meta.js';
 
 // labels are English dictionary keys, translated where they are displayed
-const SITE_TITLE = document.title || 'Mateo';
 const NAV = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'play', label: 'Play', icon: 'play', main: true },
@@ -66,13 +67,10 @@ let cleanup = null;
 let navToken = 0;
 const appEl = () => document.getElementById('app');
 
-export function navigate(path) {
-  if (location.hash === '#' + path) route();
-  else location.hash = path;
-}
+export function navigate(path, opts) { go(path, opts); }
 
 export function parseRoute() {
-  const raw = (location.hash || '#/home').replace(/^#/, '');
+  const raw = appPath();
   const parts = raw.split('?')[0].split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
   let name = parts[0] || 'home';
   const sub = parts[1];
@@ -244,8 +242,10 @@ async function route() {
   const token = ++navToken;
   const r = parseRoute();
   const profile = store.get('profile');
-  // Only a visitor who has never chosen a level (in this browser or on their account) is sent to the level step.
-  if (!profile.onboarded && !net.user?.onboarded && !FOCUS_ROUTES.has(r.name)) { location.hash = '/welcome'; return; }
+  // A visitor who has never chosen a level (in this browser or on their account) sees the level step on the home page,
+  // at the home page's own address. Other pages open directly, so shared links (a lesson, a game) and search results
+  // show what they promise.
+  if (!profile.onboarded && !net.user?.onboarded && r.name === 'home') { r.name = 'welcome'; r.params = {}; }
 
   const app = appEl();
   const focus = FOCUS_ROUTES.has(r.name);
@@ -260,8 +260,7 @@ async function route() {
   mount.innerHTML = `<div class="view"><div class="row" style="justify-content:center;padding:80px;color:var(--muted)"><span class="spinner"></span><span>${t('Loading')}<span class="dots"></span></span></div></div>`;
   $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === r.nav));
   const navLabel = NAV.find((n) => n.id === r.nav)?.label;
-  // The home and welcome screens keep the full title from index.html: it is what search engines show for the site.
-  document.title = navLabel && r.nav !== 'home' ? `${t(navLabel)} · Mateo` : SITE_TITLE;
+  routeMeta(r.name, appPath(), navLabel && t(navLabel));
   document.body.dataset.route = r.name;
 
   try {
@@ -302,7 +301,7 @@ async function boot() {
       if (!net.user) return;
       const before = !!store.get('profile').onboarded;
       const done = await reconcileLevel();
-      if (!before && done && FOCUS_ROUTES.has(parseRoute().name)) navigate('/home'); // signed in to an account that already has a level
+      if (!before && done && (FOCUS_ROUTES.has(parseRoute().name) || parseRoute().name === 'home')) navigate('/home', { replace: true }); // signed in to an account that already has a level
     });
   }
   if (net.available) { connect(); startSync(); startSocial(); let uid = net.user?.id ?? null; onAuth(() => { const n = net.user?.id ?? null; if (n !== uid) { uid = n; reconnect(); } }); }
@@ -317,7 +316,7 @@ async function boot() {
   window.addEventListener('offline', syncOffline);
   window.addEventListener('online', () => { if (serverSeen() && !net.available) { location.reload(); return; } syncOffline(); });
   engineClient.start();
-  window.addEventListener('hashchange', route);
+  startRouter(route);
   await route();
   const splash = $('#splash');
   splash.classList.add('hide');

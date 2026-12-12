@@ -14,11 +14,24 @@ import { t, th, tn } from '../i18n/core.js';
 import { levelName, skillName } from '../i18n/names.js';
 import { net, onAuth, isOffline, serverSeen } from '../net.js';
 import { openAuth } from '../auth-ui.js';
+import { pageMeta } from '../page-meta.js';
 
 
 // Lessons are for signed-in players: with the server available a guest only sees an invitation. (Without a server there are no
 // accounts at all, so the static site keeps working as before.)
+// What a guest (and a search engine) sees of a lesson before signing in: its title, summary and opening explanations.
+function preview(lesson) {
+  const intro = (lesson.steps || []).filter((s) => s.type === 'learn').slice(0, 2);
+  return `<article class="card lesson-preview" style="margin-top:16px">
+    <h1 style="font-size:1.6rem;margin:0 0 6px">${esc(lesson.title)}</h1>
+    ${lesson.summary ? `<p class="muted" style="margin:0">${esc(lesson.summary)}</p>` : ''}
+    ${intro.map((s) => `${s.title ? `<h2 style="font-size:1.1rem;margin:18px 0 6px">${esc(s.title)}</h2>` : ''}<div class="lesson-text">${s.text || ''}</div>`).join('')}
+  </article>`;
+}
+
 export async function mount(root, ctx) {
+  const known = LESSONS.find((l) => l.id === ctx.params.id);
+  if (known) pageMeta({ title: known.title, description: known.summary, kind: 'lesson' });
   // Lessons are tied to the account, so they need the connection: offline (on a site that has its server) they stay closed.
   if (serverSeen() && isOffline()) {
     root.innerHTML = `<div class="empty lesson-lock"><div class="big">📡</div><h2>${t('Lessons need an internet connection')}</h2><p>${t('Connect to the internet and sign in to continue. Puzzles, games against the computer and the analysis board still work offline.')}</p>
@@ -30,7 +43,7 @@ export async function mount(root, ctx) {
   if (!net.available || net.user) return play(root, ctx);
   let inner = null, off = null;
   root.innerHTML = `<div class="empty lesson-lock"><div class="big">🔒</div><h2>${t('Sign in to take lessons')}</h2><p>${t('Lessons, progress and achievements are saved to your account. Create a free account or sign in to continue.')}</p>
-    <div class="btn-row" style="justify-content:center"><button class="btn primary lg" id="ll-in" type="button">${t('Sign in')}</button><button class="btn lg" id="ll-up" type="button">${t('Sign up')}</button><a class="btn ghost lg" href="#/learn">${t('Back to lessons')}</a></div></div>`;
+    <div class="btn-row" style="justify-content:center"><button class="btn primary lg" id="ll-in" type="button">${t('Sign in')}</button><button class="btn lg" id="ll-up" type="button">${t('Sign up')}</button><a class="btn ghost lg" href="#/learn">${t('Back to lessons')}</a></div></div>${known ? preview(known) : ''}`;
   root.querySelector('#ll-in').onclick = () => openAuth('login');
   root.querySelector('#ll-up').onclick = () => openAuth('register');
   off = onAuth(async () => { if (net.user && !inner) { inner = await play(root, ctx); } });

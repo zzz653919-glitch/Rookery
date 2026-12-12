@@ -8,6 +8,7 @@ import { onNotify } from './realtime.js';
 import { esc } from './ui/dom.js';
 import { avatarHtml } from './ui/user.js';
 import { t } from './i18n/core.js';
+import { appPath, go, onRoute } from './url.js';
 
 const BEAT_MS = 25000, HIDDEN_STOP_MS = 3 * 60000, IDLE_STOP_MS = 15 * 60000;
 const listeners = new Set();
@@ -21,7 +22,7 @@ const waiting = new Map();        // invitation id -> callback(invite view) for 
 
 // What the player is doing, from the address bar (the server double-checks "playing" against real games).
 export function activityNow() {
-  const r = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || 'home');
+  const r = (appPath().replace(/^\/?/, '').split(/[/?]/)[0] || 'home');
   return { game: 'playing', online: 'playing', computer: 'playing', local: 'playing', watch: 'watching', puzzles: 'puzzles', learn: 'learning', lesson: 'learning', openings: 'learning', endgames: 'learning', analysis: 'analysis', tournaments: 'tournament' }[r] || 'browsing';
 }
 
@@ -86,7 +87,7 @@ export function startSocial() {
     hiddenSince = 0; lastInput = Date.now();
     if (net.user) { wentAway = false; markTab(); beat().then(schedule); }
   });
-  addEventListener('hashchange', () => { if (net.user && activityNow() !== sentActivity) beat(); });
+  onRoute(() => { if (net.user && activityNow() !== sentActivity) beat(); });
   addEventListener('pagehide', goOffline);
   setInterval(() => { if (!document.hidden && net.user) markTab(); }, 10000);
   start();
@@ -111,7 +112,7 @@ function announce(n) {
   const action = n.kind === 'invite-accepted' && n.data?.gameId ? { label: t('Open game'), href: '#/game/' + n.data.gameId }
     : n.kind === 'friend-request' ? { label: t('View'), href: '#/friends?tab=requests' } : null;
   richToast({ user: n.actor, text: notificationText(n), kind: /accepted/.test(n.kind) ? 'good' : /declined|expired|cancelled/.test(n.kind) ? '' : 'good', action });
-  if (n.kind === 'invite-accepted' && n.data?.gameId && !/^#\/game\//.test(location.hash)) location.hash = '/game/' + n.data.gameId;
+  if (n.kind === 'invite-accepted' && n.data?.gameId && !/^\/game\//.test(appPath())) go('/game/' + n.data.gameId);
 }
 
 export function richToast({ user, text, kind = '', action = null, ms = 6000 }) {
@@ -150,7 +151,7 @@ function inviteCard(inv) {
   const busy = (on) => btns.forEach((b) => { b.disabled = on; });
   el.querySelector('[data-a]').onclick = async () => {
     busy(true);
-    try { const r = await post(`/api/invites/${inv.id}/accept`, {}); gone(); location.hash = '/game/' + r.gameId; beat(); }
+    try { const r = await post(`/api/invites/${inv.id}/accept`, {}); gone(); go('/game/' + r.gameId); beat(); }
     catch (e) { busy(false); richToast({ text: t(e.message), kind: 'bad' }); if (e.status === 409 || e.status === 404) gone(); }
   };
   el.querySelector('[data-d]').onclick = async () => {
