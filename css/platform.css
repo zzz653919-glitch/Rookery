@@ -122,7 +122,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .home-grid .daily { display: flex; gap: 14px; align-items: center; grid-column: span 2; }
 .mini-board { display: grid; grid-template-columns: repeat(8, 1fr); width: var(--sz); height: var(--sz); border-radius: 8px; overflow: hidden; flex: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
-.mini-board span { display: block; position: relative; }
+.mini-board { --mb-l: var(--mb-l0); --mb-d: var(--mb-d0); }
+.mini-board span { display: block; position: relative; background: var(--mb-l); }
+.mini-board span.d { background: var(--mb-d); }
+.mini-board span.hl { box-shadow: inset 0 0 0 999px rgba(255, 213, 79, .42); }
 .mini-board .piece-svg, .mini-board svg, .mini-board img { position: absolute; inset: 6%; width: 88%; height: 88%; }
 .live-mini { display: grid; gap: 10px; }
 .live-mini .lm { display: flex; gap: 10px; align-items: center; color: var(--text); font-size: .85rem; line-height: 1.3; }

@@ -7,6 +7,7 @@ import { getDb, now } from './db.mjs';
 import { publicUser, isTestUser } from './accounts.mjs';
 import * as W from './world.mjs';
 import * as G from './games.mjs';
+import { Chess } from '../js/chess/rules.js';
 
 export const VIEWER_WINDOW_MS = 45000;
 export const CATEGORIES = ['tournament', 'commentary', 'lesson', 'games'];
@@ -49,7 +50,14 @@ export async function listStreams({ host = '', viewer = null } = {}) {
   const all = [];
   for (const b of rows) all.push(await streamOut(b, { host, viewer, viewers: counts.get(b.id) || 0 }));
   const by = (s) => all.filter((x) => x.status === s);
-  const live = by('live').sort((a, b) => b.viewers - a.viewers || String(b.startsAt).localeCompare(String(a.startsAt)));
+  // featured first, then the most watched, then the newest
+  const live = by('live').sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.viewers - a.viewers || String(b.startsAt).localeCompare(String(a.startsAt)));
+  // every live stream card shows its own game next to the video: the real position of the game the stream follows
+  await Promise.all(live.slice(0, 12).map(async (x) => {
+    const b = rows.find((r) => r.id === x.id);
+    if (!b || (!b.streamer && !b.event_id)) return;
+    try { const { games } = await streamGames(b, viewer); x.games = games.length; x.preview = previewOf(games); } catch { /* the card shows the video only */ }
+  }));
   return {
     live,
     featured: all.filter((x) => x.featured && x.status !== 'completed'),
@@ -106,6 +114,17 @@ function fromFeed(g, r) {
     fen: g.fen, sans: g.fen ? g.sans : [], plies: g.fen ? g.plies : 0, turn: g.turn, check: null, clocks: { w: g.clocks.w, b: g.clocks.b, running: false, kind: 'lastMove' },
     version: g.plies, serverTime: ms(), updatedAt: r.updatedAt || null, opening: g.opening || null, url: g.url || null, event: r.event?.name || null, round: r.round?.name || null,
   };
+}
+// A small summary of the game a stream card shows: a live game with moves first, then any live game, then the newest.
+function previewOf(games) {
+  const g = games.find((x) => x.live && x.plies > 0) || games.find((x) => x.live) || games[0];
+  if (!g || !g.fen) return null;
+  let last = null;
+  if (g.sans.length) {
+    try { const ch = new Chess(); let mv = null; for (const san of g.sans) { mv = ch.move(san); if (!mv) break; } if (mv) last = [mv.from, mv.to]; } catch { /* no highlight */ }
+  }
+  const p = (x) => (x ? { name: x.name || null, rating: x.rating || null, title: x.title || null } : null);
+  return { key: g.key, source: g.source, fen: g.fen, last, white: p(g.white), black: p(g.black), live: g.live, result: g.result, turn: g.turn, plies: g.plies, board: g.board || null };
 }
 // The streamer's games that are being played now, and the ones finished since the stream started (for replay).
 async function streamerGames(b, viewer) {

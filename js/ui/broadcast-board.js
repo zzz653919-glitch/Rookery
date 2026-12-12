@@ -13,9 +13,11 @@ import { avatarHtml as userAvatar } from './user.js';
 import { avatarHtml as nameAvatar, flagOf, nameOf, clockText, resultLabel, pairs, hydrateFide } from './world.js';
 import { miniBoard } from './mini.js';
 import { isNewer } from './broadcast-merge.js';
+import { mountPredictions } from './predictions.js';
 
 const LIST_MS = 6000, GAME_MS = 2000, MAX_BACKOFF = 20000;
-const EVAL_KEY = 'mateo:stream-eval', THEME_KEY = 'mateo:stream-board';
+const EVAL_KEY = 'mateo:stream-eval', THEME_KEY = 'mateo:stream-board', SPEED_KEY = 'mateo:replay-speed';
+const SPEEDS = [0.5, 1, 2], STEP_MS = 1100;
 const pref = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
@@ -25,6 +27,9 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
   let evalOn = pref(EVAL_KEY, matchMedia('(min-width: 900px)').matches ? '1' : '0') === '1';
   let boardTheme = pref(THEME_KEY, 'auto');
   const evals = new Map(); let evalToken = 0, sf = null;
+  // instant replay: this viewer's own playback of the real moves; the game, its clocks and other viewers are untouched
+  let replay = null, replayTimer = null, lastShown = -1, pred = null;
+  let replaySpeed = SPEEDS.includes(Number(pref(SPEED_KEY, '1'))) ? Number(pref(SPEED_KEY, '1')) : 1;
   // positions of the selected game, rebuilt when its moves change: fens[i] is the position after i plies
   let line = { key: null, sig: '', fens: [], moves: [], pgnGame: null };
 
@@ -97,10 +102,10 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
     if (!g) {
       const msg = round?.status === 'upcoming' ? t('The tournament has not started yet. Its games appear here as soon as the round begins.')
         : round?.event ? t('No game of {event} is being played right now.', { event: round.event.name }) : t('No game is shown with this stream right now. When the streamer plays on Mateo, the game appears here by itself.');
-      root.innerHTML = `<div class="bb-empty">${icon('swords', 22)}<p>${esc(msg)}</p></div>`; destroyBoard(); return;
+      root.innerHTML = `<div class="bb-empty">${icon('swords', 22)}<p>${esc(msg)}</p></div>`; destroyBoard(); pred?.dispose(); pred = null; return;
     }
     if (root.querySelector('.bb') && root.dataset.key === g.key) { update(); return; }
-    root.dataset.key = g.key; destroyBoard(); viewPly = null;
+    root.dataset.key = g.key; destroyBoard(); viewPly = null; stopReplay(); lastShown = -1;
     // the streamer's games are shown from the streamer's side, like on their own screen
     flipped = !!streamer && g.source === 'mateo' && g.black?.username?.toLowerCase() === streamer.toLowerCase(); line = { key: null, sig: '', fens: [], moves: [], pgnGame: null };
     root.innerHTML = `
@@ -111,6 +116,7 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
           <div class="bb-stage">
             <div class="bb-player" data-side="top"></div>
             <div class="bb-boardrow">
+              <span class="bb-replay-badge" hidden>${icon('refresh', 13)} ${t('REPLAY')}</span>
               <div class="bb-eval" ${evalOn ? '' : 'hidden'} aria-hidden="true"><i></i><b></b></div>
               <div class="bb-board"></div>
             </div>
@@ -126,6 +132,16 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
               <button class="btn sm" type="button" data-nav="next" title="${esc(t('Next move'))}" aria-label="${esc(t('Next move'))}">›</button>
               <button class="btn sm" type="button" data-nav="last" title="${esc(t('Latest move'))}" aria-label="${esc(t('Latest move'))}">»</button>
             </div>
+            <div class="bb-replay" role="group" aria-label="${esc(t('Instant replay'))}">
+              <span class="bb-replay-l">${t('Instant replay')}</span>
+              <div class="bb-replay-row">
+                <button class="btn sm" type="button" data-replay="1" title="${esc(t('Replay the last move'))}">${t('Last move')}</button>
+                ${[3, 5, 10].map((n) => `<button class="btn sm" type="button" data-replay="${n}" title="${esc(t('Replay the last {n} moves', { n }))}" aria-label="${esc(t('Replay the last {n} moves', { n }))}">${n}</button>`).join('')}
+                <button class="btn sm" type="button" data-pause disabled aria-label="${esc(t('Pause'))}" title="${esc(t('Pause'))}">⏸</button>
+                <button class="btn sm" type="button" data-speed title="${esc(t('Replay speed'))}" aria-label="${esc(t('Replay speed'))}">${replaySpeed}×</button>
+              </div>
+            </div>
+            <div class="bb-pred"></div>
             <div class="bb-tools">
               <button class="btn sm" type="button" data-flip>${icon('flip', 14)} ${t('Flip board')}</button>
               <button class="btn sm" type="button" data-theme>${icon(boardTheme === 'dark' ? 'sun' : 'moon', 14)} ${t(boardTheme === 'dark' ? 'Light board' : 'Dark board')}</button>
@@ -142,8 +158,14 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
       // viewers may pick up a piece to see where it can go; nothing is ever played from here
       canSelect: (sq) => !!line.fens.length && !!gameAt(shownPly()).get(sq),
       legalTargets: (sq) => { const ch = gameAt(shownPly()); const p = ch.get(sq); return p && p.color === ch.turn() ? legalTargetsFor(ch, sq) : []; },
-      onMove: async () => false,
+      // a move made on this board is never played: it is only a prediction, when the viewer asked to pick one
+      onMove: async (m) => { if (pred?.isPicking()) pred.moveChosen(m); return false; },
     });
+    pred?.dispose();
+    pred = mountPredictions(root.querySelector('.bb-pred'), { streamId, onPickMode: (on) => {
+      root.querySelector('.bb-stage')?.classList.toggle('bb-picking', on);
+      if (on) { stopReplay(); viewPly = null; update(); }
+    } });
     applyTheme();
     bindControls();
     update(true);
@@ -153,11 +175,19 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
   function applyTheme() {
     const el = root.querySelector('.board'); if (!el) return;
     if (boardTheme === 'light') el.dataset.board = 'sand'; else if (boardTheme === 'dark') el.dataset.board = 'midnight';
+    // a board colour chosen here by hand wins over the season / holiday design, on this board only
+    if (boardTheme === 'light' || boardTheme === 'dark') el.dataset.skinOff = ''; else delete el.dataset.skinOff;
   }
 
   function bindControls() {
-    root.querySelectorAll('[data-nav]').forEach((b) => { b.onclick = () => nav(b.dataset.nav); });
-    root.querySelector('[data-live]').onclick = () => { viewPly = null; update(); };
+    root.querySelectorAll('[data-nav]').forEach((b) => { b.onclick = () => { stopReplay(); nav(b.dataset.nav); }; });
+    root.querySelector('[data-live]').onclick = () => { stopReplay(); viewPly = null; update(); };
+    root.querySelectorAll('[data-replay]').forEach((b) => { b.onclick = () => startReplay(+b.dataset.replay); });
+    root.querySelector('[data-pause]').onclick = () => { if (!replay) return; replay.paused = !replay.paused; if (!replay.paused) scheduleReplay(); else clearTimeout(replayTimer); update(); };
+    root.querySelector('[data-speed]').onclick = (e) => {
+      replaySpeed = SPEEDS[(SPEEDS.indexOf(replaySpeed) + 1) % SPEEDS.length]; setPref(SPEED_KEY, String(replaySpeed));
+      e.currentTarget.textContent = `${replaySpeed}×`; if (replay && !replay.paused) scheduleReplay();
+    };
     root.querySelector('[data-flip]').onclick = () => { flipped = !flipped; update(true); };
     root.querySelector('[data-theme]').onclick = (e) => {
       boardTheme = boardTheme === 'dark' ? 'light' : 'dark'; setPref(THEME_KEY, boardTheme); board.applySettings(); applyTheme();
@@ -172,6 +202,25 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     };
   }
+  // ---------------------------------------------------------------- instant replay
+  // Starts n moves before the live position and plays them forward one by one, then returns to live.
+  function startReplay(n) {
+    const total = plyNow(); if (!total) return;
+    clearTimeout(replayTimer);
+    replay = { to: total, paused: false };
+    viewPly = Math.max(0, total - n); update(); scheduleReplay();
+  }
+  function stopReplay() { replay = null; clearTimeout(replayTimer); }
+  function scheduleReplay() { clearTimeout(replayTimer); if (!replay || replay.paused || disposed) return; replayTimer = setTimeout(stepReplay, Math.round(STEP_MS / replaySpeed)); }
+  function stepReplay() {
+    if (!replay || disposed) return;
+    const p = shownPly(), n = plyNow();
+    if (p >= replay.to || p >= n) { replay = null; viewPly = null; update(); return; }
+    viewPly = p + 1 >= n ? null : p + 1;
+    if (viewPly == null) replay = null;
+    update(); scheduleReplay();
+  }
+
   function nav(where) {
     const n = plyNow(), p = shownPly();
     const to = where === 'first' ? 0 : where === 'prev' ? Math.max(0, p - 1) : where === 'next' ? Math.min(n, p + 1) : n;
@@ -179,7 +228,7 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
   }
   const onKey = (e) => {
     if (!root.isConnected || !cur() || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable) return;
-    if (e.key === 'ArrowLeft') { nav('prev'); e.preventDefault(); } else if (e.key === 'ArrowRight') { nav('next'); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { stopReplay(); nav('prev'); e.preventDefault(); } else if (e.key === 'ArrowRight') { stopReplay(); nav('next'); e.preventDefault(); }
   };
   document.addEventListener('keydown', onKey);
 
@@ -193,15 +242,15 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
   // what changes between renders: the board, players, clocks, the move list, the selector cards
   function update(force = false) {
     const g = cur(); if (!g || !board) return;
-    const before = line.moves.length, wasLive = viewPly == null;
     rebuild(g);
     const n = plyNow(), p = shownPly();
     const orient = flipped ? 'b' : 'w';
     if (board.orientation !== orient) board.setOrientation(orient);
     const pos = gameAt(p);
     const mv = p > 0 ? line.moves[p - 1] : null;
-    // a new move while following live slides the piece; anything else jumps to the position
-    const animate = !force && wasLive && n === before + 1 && p === n;
+    // one step forward (a new live move, the replay, "next") slides the piece; anything else jumps to the position
+    const animate = !force && p === lastShown + 1;
+    lastShown = p;
     board.setPosition(piecesFromGame(pos), animate ? mv : null);
     board.setLastMove(mv ? mv.from : null, mv ? mv.to : null);
     board.setCheck(pos.checkSquare());
@@ -210,9 +259,18 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
     moves(p, n);
     const hist = root.querySelector('.bb-history');
     hist.hidden = viewPly == null;
-    if (viewPly != null) hist.querySelector('span').textContent = g.live ? t('You are looking at move {n}. The game goes on live.', { n: Math.ceil(p / 2) || 0 }) : t('Move {n} of {total}', { n: p, total: n });
+    if (viewPly != null) {
+      const san = mv ? `${Math.ceil(p / 2)}${p % 2 ? '.' : '…'} ${mv.san}` : t('Starting position');
+      hist.querySelector('span').textContent = replay ? t('Replay: {move} ({n} of {total})', { move: san, n: p, total: replay.to })
+        : g.live ? t('You are looking at {move}. The game goes on live.', { move: san }) : t('Move {n} of {total}', { n: p, total: n });
+    }
+    root.querySelector('.bb-replay-badge').hidden = viewPly == null;
+    const pause = root.querySelector('[data-pause]');
+    pause.disabled = !replay; pause.textContent = replay?.paused ? '▶' : '⏸';
+    pause.setAttribute('aria-label', t(replay?.paused ? 'Resume' : 'Pause')); pause.title = pause.getAttribute('aria-label');
     hist.querySelector('[data-live]').innerHTML = `${icon('next', 14)} ${t(g.live ? 'Back to live' : 'Final position')}`;
     cards();
+    pred?.setGame(g);
     analyse(pos, p, g);
     note(g);
   }
@@ -252,7 +310,7 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
     const sig = `${line.sig}|${p}`; if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.innerHTML = sans.length ? pairs(sans).map(([no, a, b, i]) => `<div class="bb-mv" role="listitem"><span class="no">${no}.</span>${cell(a, i + 1, p, n)}${b ? cell(b, i + 2, p, n) : '<span></span>'}</div>`).join('')
       + (cur().result !== '*' ? `<div class="bb-mv end"><b>${resultLabel(cur().result)}</b></div>` : '') : `<p class="muted small">${t('No moves yet.')}</p>`;
-    el.querySelectorAll('button[data-p]').forEach((b) => { b.onclick = () => { const k = +b.dataset.p; viewPly = k >= plyNow() ? null : k; update(); }; });
+    el.querySelectorAll('button[data-p]').forEach((b) => { b.onclick = () => { stopReplay(); const k = +b.dataset.p; viewPly = k >= plyNow() ? null : k; update(); }; });
     el.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
   }
   const cell = (san, ply, p, n) => `<button type="button" data-p="${ply}" class="${ply === p ? 'on' : ''} ${ply === n ? 'latest' : ''}">${esc(san)}</button>`;
@@ -313,7 +371,7 @@ export function mountBroadcastBoard(root, { streamId, streamer = null, onCount =
 
   pollList(); pollGame();
   return () => {
-    disposed = true; clearTimeout(listTimer); clearTimeout(gameTimer); clearInterval(tickTimer); evalToken++; sf?.cancel();
+    disposed = true; clearTimeout(listTimer); clearTimeout(gameTimer); clearInterval(tickTimer); clearTimeout(replayTimer); pred?.dispose(); evalToken++; sf?.cancel();
     document.removeEventListener('visibilitychange', onVis); document.removeEventListener('keydown', onKey); destroyBoard();
   };
 }

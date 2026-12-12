@@ -1,5 +1,5 @@
 {
- "version": "350a0fbf56",
+ "version": "621d0a5555",
  "files": [
   "./",
   "ADMIN.md",
@@ -90,6 +90,7 @@
   "js/ui/icons.js",
   "js/ui/mini.js",
   "js/ui/pieces.js",
+  "js/ui/predictions.js",
   "js/ui/task.js",
   "js/ui/user.js",
   "js/ui/world.js",

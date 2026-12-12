@@ -69,28 +69,116 @@ async function broadcasts(root, ctx) {
   if (ctx.params.id) return (await import('./stream.js')).mount(root, ctx);
   const { navigate } = ctx;
   const { CATEGORY, duration, viewersText, streamAvatar } = await import('./stream.js');
-  let stop = () => {}, disposed = false;
-  const card = (b, big = false) => `<a class="stc ${big ? 'big' : ''}" href="${hrefOf('broadcasts', b.id)}">
-      <div class="stc-thumb" data-img>${imgTag(b.thumbnail, '')}<span class="stc-ph">${icon('play', big ? 40 : 28)}</span>
+  const { miniBoard } = await import('../ui/mini.js');
+  let stop = () => {}, disposed = false, sig = '', io = null;
+  const playing = new Map(); // stream id -> iframe of a muted preview (at most MAX_PREVIEWS at once)
+  const MAX_PREVIEWS = 2, POLL_MS = 10000;
+  const autoOk = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+
+  // ---- cards of streams that are not live (featured, popular, upcoming, completed): a poster and the facts
+  const card = (b) => `<a class="stc" href="${hrefOf('broadcasts', b.id)}">
+      <div class="stc-thumb" data-img>${imgTag(b.thumbnail, '')}<span class="stc-ph">${icon('play', 28)}</span>
         <span class="stc-tl">${b.status === 'live' ? `<span class="st-live-badge"><i></i>${t('LIVE')}</span>` : statusChip(b.status)}</span>
         ${b.status === 'live' && b.viewers ? `<span class="stc-bl">${icon('eye', 13)} ${b.viewers}</span>` : ''}
         ${b.status === 'live' && b.startsAt ? `<span class="stc-br" data-dur="${esc(b.startsAt)}">${duration(b.startsAt)}</span>` : b.status === 'upcoming' && b.startsAt ? `<span class="stc-br">${esc(fmtTime(b.startsAt))}</span>` : ''}</div>
-      <div class="stc-body">${streamAvatar(b, big ? 44 : 36)}<div><h3>${esc(b.title)}</h3>
+      <div class="stc-body">${streamAvatar(b, 36)}<div><h3>${esc(b.title)}</h3>
         <p class="muted small">${esc(b.streamer?.username || b.channel || '')}${b.status === 'live' ? ` · ${esc(viewersText(b.viewers))}` : b.status === 'completed' && b.endsAt ? ` · ${esc(fmtTime(b.endsAt))}` : ''}</p>
         <div class="stc-chips">${b.category ? `<span class="chip">${t(CATEGORY[b.category])}</span>` : ''}${b.language ? `<span class="chip">${esc(b.language)}</span>` : ''}${b.official ? `<span class="chip good">${t('Official')}</span>` : ''}</div></div></div></a>`;
-  const sec = (title, list, cls = '') => (list.length ? `<section class="wsec ${cls}"><h2>${title}</h2><div class="stc-grid">${list.map((b) => card(b)).join('')}</div></section>` : '');
-  async function draw() {
+  const sec = (title, list) => (list.length ? `<section class="wsec"><h2>${title}</h2><div class="stc-grid">${list.map(card).join('')}</div></section>` : '');
+
+  // ---- live cards: the video and the real board of the same stream, side by side
+  const who = (p, side) => p ? `${p.title ? `<b class="bb-title">${esc(p.title)}</b> ` : ''}${esc(nameOf(p.name) || t(side === 'w' ? 'White' : 'Black'))}${p.rating ? ` <small class="muted">${p.rating}</small>` : ''}` : esc(t(side === 'w' ? 'White' : 'Black'));
+  const gameState = (g) => g.live ? `<span class="wchip s-live"><i class="dot"></i>${t('Live')}</span> <small class="muted">${t(g.turn === 'b' ? 'Black to move' : 'White to move')}</small>`
+    : g.result !== '*' ? `<span class="wchip s-done">${t('Finished')}</span> <b>${resultLabel(g.result)}</b>` : `<span class="wchip s-done">${t('Not started')}</span>`;
+  const boardPart = (b) => {
+    const g = b.preview;
+    if (!g) return `<div class="lsc-noboard">${icon('swords', 22)}<small>${t(b.event || b.streamer ? 'No game on the board right now' : 'This stream has no board')}</small></div>`;
+    return `<a class="lsc-boardlink" href="${hrefOf('broadcasts', b.id)}" aria-label="${esc(t('Open the stream'))}">
+        <div class="lsc-pl">${who(g.black, 'b')}</div>${miniBoard(g.fen, 'w', 220, { last: g.last })}<div class="lsc-pl">${who(g.white, 'w')}</div></a>
+      <div class="lsc-gs">${gameState(g)}${b.games > 1 ? ` <small class="muted">· ${t('{n} games', { n: b.games })}</small>` : ''}</div>`;
+  };
+  const liveCard = (b) => `<article class="lsc" data-id="${b.id}">
+      <div class="lsc-media">
+        <div class="lsc-video" data-video="${b.id}">
+          <div class="lsc-poster" data-img>${imgTag(b.thumbnail, '')}<span class="stc-ph">${icon('play', 34)}</span></div>
+          ${previewSrc(b) ? `<button class="lsc-play" type="button" data-play="${b.id}" aria-label="${esc(t('Play a muted preview'))}">${icon('play', 22)}</button>` : ''}
+          <span class="stc-tl"><span class="st-live-badge"><i></i>${t('LIVE')}</span></span>
+          <span class="stc-bl" data-viewers>${icon('eye', 13)} ${b.viewers}</span>
+          ${b.startsAt ? `<span class="stc-br" data-dur="${esc(b.startsAt)}">${duration(b.startsAt)}</span>` : ''}
+        </div>
+        <div class="lsc-board" data-board="${b.id}">${boardPart(b)}</div>
+      </div>
+      <div class="lsc-body">${streamAvatar(b, 40)}
+        <div class="lsc-txt"><h3><a href="${hrefOf('broadcasts', b.id)}">${esc(b.title)}</a></h3>
+          <p class="muted small">${esc(b.streamer?.username || b.channel || t('Organisers'))} · <span data-vtext>${esc(viewersText(b.viewers))}</span></p>
+          <div class="stc-chips">${b.category ? `<span class="chip">${t(CATEGORY[b.category])}</span>` : ''}${b.language ? `<span class="chip">${esc(b.language)}</span>` : ''}${b.official ? `<span class="chip good">${t('Official')}</span>` : ''}</div></div>
+        <a class="btn primary sm lsc-watch" href="${hrefOf('broadcasts', b.id)}">${icon('play', 15)} ${t('Watch now')}</a>
+      </div>
+    </article>`;
+
+  // a muted, control-less preview of the provider's own player; null when the provider has none
+  function previewSrc(b) {
+    if (!b.embed?.url) return null;
+    try {
+      const u = new URL(b.embed.url);
+      if (/youtube/.test(u.hostname)) { u.searchParams.set('autoplay', '1'); u.searchParams.set('mute', '1'); u.searchParams.set('controls', '0'); u.searchParams.set('playsinline', '1'); u.searchParams.set('modestbranding', '1'); }
+      else if (/twitch\.tv$/.test(u.hostname)) { u.searchParams.set('autoplay', 'true'); u.searchParams.set('muted', 'true'); }
+      else return null;
+      return u.toString();
+    } catch { return null; }
+  }
+  let liveList = [];
+  function startPreview(id) {
+    const b = liveList.find((x) => x.id === id), box = root.querySelector(`[data-video="${id}"]`);
+    const src = b && previewSrc(b); if (!src || !box || playing.has(id)) return;
+    while (playing.size >= MAX_PREVIEWS) stopPreview(playing.keys().next().value); // the oldest one makes room
+    const f = document.createElement('iframe');
+    f.src = src; f.title = b.title; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.tabIndex = -1;
+    f.className = 'lsc-frame'; box.prepend(f); box.classList.add('on'); playing.set(id, f);
+  }
+  function stopPreview(id) { const f = playing.get(id); if (f) { f.remove(); f.closest?.('.lsc-video')?.classList.remove('on'); root.querySelector(`[data-video="${id}"]`)?.classList.remove('on'); } playing.delete(id); }
+  function watchPreviews() {
+    io?.disconnect(); for (const id of [...playing.keys()]) stopPreview(id);
+    root.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => startPreview(+b.dataset.play); });
+    if (!('IntersectionObserver' in window)) return;
+    // previews play only while their card is on screen; leaving the screen unloads the player
+    io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const id = +e.target.dataset.video;
+        if (e.isIntersecting && e.intersectionRatio >= 0.6) { if (autoOk() && playing.size < MAX_PREVIEWS) startPreview(id); }
+        else if (!e.isIntersecting) stopPreview(id);
+      }
+    }, { threshold: [0, 0.6] });
+    root.querySelectorAll('[data-video]').forEach((el) => io.observe(el));
+  }
+
+  // between full redraws only the boards, game states and viewer numbers change, so playing previews keep playing
+  function refreshLive(list) {
+    liveList = list;
+    for (const b of list) {
+      const el = root.querySelector(`.lsc[data-id="${b.id}"]`); if (!el) continue;
+      const bsig = b.preview ? `${b.preview.key}|${b.preview.plies}|${b.preview.result}` : 'none';
+      const board = el.querySelector('[data-board]');
+      if (board.dataset.sig !== bsig) { board.innerHTML = boardPart(b); board.dataset.sig = bsig; }
+      el.querySelector('[data-viewers]').innerHTML = `${icon('eye', 13)} ${b.viewers}`;
+      el.querySelector('[data-vtext]').textContent = viewersText(b.viewers);
+    }
+  }
+
+  async function draw(force = false) {
     let d, ev = { events: [] };
-    try { d = await get(`/api/streams?host=${encodeURIComponent(location.hostname)}`); } catch (e) { if (disposed) return; root.innerHTML = `${subnav('broadcasts')}${errorBox(e)}`; root.querySelector('[data-retry]').onclick = () => { root.innerHTML = loader(); draw(); }; bindSubnav(root, navigate); return; }
-    try { ev = await wget('events', { status: 'live', size: 8 }); } catch { /* optional */ }
-    if (disposed) return; stop();
-    const [top, ...moreLive] = d.live;
+    try { d = await get(`/api/streams?host=${encodeURIComponent(location.hostname)}`); } catch (e) { if (disposed) return; if (sig) return; root.innerHTML = `${subnav('broadcasts')}${errorBox(e)}`; root.querySelector('[data-retry]').onclick = () => { root.innerHTML = loader(); draw(true); }; return; }
+    if (disposed) return;
     const shown = new Set(d.live.map((b) => b.id));
     const featured = d.featured.filter((b) => !shown.has(b.id)); featured.forEach((b) => shown.add(b.id));
     const popular = d.popular.filter((b) => !shown.has(b.id));
+    const nextSig = JSON.stringify([d.live.map((b) => b.id), featured.map((b) => b.id), popular.map((b) => b.id), d.upcoming.map((b) => b.id), d.completed.map((b) => b.id)]);
+    if (!force && nextSig === sig) { refreshLive(d.live); return; }
+    try { ev = await wget('events', { status: 'live', size: 8 }); } catch { /* optional */ }
+    if (disposed) return; stop(); sig = nextSig; liveList = d.live;
     const nothing = !d.live.length && !featured.length && !popular.length && !d.upcoming.length && !d.completed.length;
     root.innerHTML = `${subnav('broadcasts')}<div class="page-head"><div><div class="eyebrow">${t('Chess World')}</div><h1>${t('Live broadcasts')}</h1><p>${t('Chess streams with the live board next to the video: official tournament broadcasts and Mateo players streaming their games.')}</p></div></div>
-      ${top ? `<section class="wsec live"><h2>${t('Live now')}</h2><div class="stc-hero">${card(top, true)}${moreLive.length ? `<div class="stc-grid">${moreLive.map((b) => card(b)).join('')}</div>` : ''}</div></section>`
+      ${d.live.length ? `<section class="wsec live"><h2>${t('Live now')}</h2><div class="lsc-grid">${d.live.map(liveCard).join('')}</div></section>`
         : `<section class="wsec"><div class="empty"><div class="big">📺</div><h3>${t('No stream is live right now')}</h3><p>${t('When a stream starts it appears here automatically. Nothing is shown unless someone is really streaming.')}</p></div></section>`}
       ${sec(t('Featured streams'), featured)}
       ${sec(t('Popular streams'), popular)}
@@ -98,11 +186,13 @@ async function broadcasts(root, ctx) {
       ${ev.events.length ? `<section class="wsec"><h2>${t('Tournament broadcasts')}</h2><p class="muted small">${t('Moves of these official tournaments are broadcast live; follow the boards here.')}</p><div class="wlist">${ev.events.map((e) => `<a class="wrow ev" href="#/world/event/${e.id}"><span><b>${esc(e.name)}</b><small class="muted"> ${esc(e.location || '')}</small></span>${statusChip('live')}</a>`).join('')}</div><a class="btn sm" style="margin-top:10px" href="${hrefOf('live')}">${icon('eye', 15)} ${t('Live games')}</a></section>` : ''}
       ${sec(t('Recently completed'), d.completed)}
       ${nothing ? `<p class="muted small">${t('Streams are added by the Mateo team. A Mateo player who streams on YouTube or Twitch can ask to be listed: their games then appear on the board next to the video.')}</p>` : ''}`;
-    bindSubnav(root, navigate); stop = startCountdowns(root);
+    root.querySelectorAll('[data-board]').forEach((el) => { const b = d.live.find((x) => x.id === +el.dataset.board); el.dataset.sig = b?.preview ? `${b.preview.key}|${b.preview.plies}|${b.preview.result}` : 'none'; });
+    bindSubnav(root, navigate); stop = startCountdowns(root); watchPreviews();
     const tick = setInterval(() => root.querySelectorAll('[data-dur]').forEach((el) => { el.textContent = duration(el.dataset.dur); }), 1000);
     const prev = stop; stop = () => { prev(); clearInterval(tick); };
   }
-  root.innerHTML = loader(); await draw();
-  const timer = setInterval(() => { if (!document.hidden) draw(); }, 30000);
-  return () => { disposed = true; clearInterval(timer); stop(); };
+  root.innerHTML = loader(); await draw(true);
+  // new streams appear and ended ones disappear by themselves; boards follow their games
+  const timer = setInterval(() => { if (!document.hidden) draw(); }, POLL_MS);
+  return () => { disposed = true; clearInterval(timer); stop(); io?.disconnect(); for (const id of [...playing.keys()]) stopPreview(id); };
 }

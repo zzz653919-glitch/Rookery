@@ -16,6 +16,20 @@ import { net as account, logout, post } from '../net.js';
 import { openAuth } from '../auth-ui.js';
 import { avatarHtml } from '../ui/user.js';
 import { stockfish } from '../stockfish-client.js';
+import { themeState, restoreStandardBoard, showThemeAgain } from '../site-theme.js';
+
+// Seasonal & holiday chessboard: on for everybody by date; a player can restore the standard board for themselves
+// until the next season or holiday begins.
+function seasonBlock() {
+  const st = themeState();
+  if (!st.theme) return `<p class="muted small">${t('No season or holiday design today: everybody sees the standard board.')}</p>`;
+  const name = esc(t(st.theme.name));
+  if (st.standard) return `<p class="small">${t('You see the standard board. The {name} design stays on for other players.', { name })}</p>
+    <button class="btn" type="button" data-show-season>${icon('star', 16)} ${t('Show the {name} design', { name })}</button>`;
+  return `<p class="small">${t('The {name} design is on for every player.', { name })}</p>
+    <button class="btn" type="button" data-restore-board>${icon('refresh', 16)} ${t('Restore standard board')}</button>
+    <p class="muted small">${t('Only for you. When the next season or holiday begins, its design is shown again and you can restore the standard board again.')}</p>`;
+}
 
 const PREVIEW_FEN = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 5';
 
@@ -42,8 +56,7 @@ export function mount(root, { navigate }) {
               <div class="theme-swatches" id="sw-board">${BOARD_THEMES.map((bt) => `<button class="swatch" type="button" data-v="${bt.id}" aria-pressed="${resolveBoardTheme(s.boardTheme) === bt.id}" title="${esc(t(bt.name))}"><div class="sw"><i style="background:${bt.light}"></i><i style="background:${bt.dark}"></i></div>${esc(t(bt.name))}</button>`).join('')}</div></div>
             <div class="opt-group"><label class="lbl">${t('Pieces')}</label>
               <div class="theme-swatches" id="sw-pieces">${PIECE_THEMES.map((pt) => `<button class="swatch" type="button" data-v="${pt.id}" aria-pressed="${resolvePieceTheme(s.pieceTheme) === pt.id}" title="${esc(t(pt.name))}"><div class="sw-piece board" data-pieces="${pt.id}" style="position:relative"><span class="piece-prev" style="width:32px;height:32px;display:block">${pieceSvg('n', 'w', pt.id)}</span></div>${esc(t(pt.name))}</button>`).join('')}</div></div>
-            ${remote.available ? `<div class="opt-group"><label class="lbl">${t('Seasonal decorations')}</label>
-              <div class="segmented" id="seg-site-theme" role="group" aria-label="${t('Seasonal decorations')}"><button type="button" data-v="follow" aria-pressed="${s.siteTheme !== 'standard'}">${t('Follow website theme')}</button><button type="button" data-v="standard" aria-pressed="${s.siteTheme === 'standard'}">${t('Always Standard theme')}</button></div>
+            ${remote.available ? `<div class="opt-group" id="board-season"><label class="lbl">${t('Chessboard theme')}</label>${seasonBlock()}
               <label class="row spread" style="gap:16px;margin-top:10px"><span><b>${t('Decorative animations')}</b><br><small class="muted">${t('Moving snow, petals and other holiday decorations.')}</small></span><span class="switch"><input type="checkbox" data-opt="decorAnimations" ${s.decorAnimations !== false ? 'checked' : ''}><span></span></span></label></div>` : ''}
           </section>
           <section class="card stack" aria-labelledby="h-opt"><h3 id="h-opt">${t('Board & sound')}</h3>
@@ -95,7 +108,8 @@ export function mount(root, { navigate }) {
     $q('#chg-pw') && ($q('#chg-pw').onclick = changePassword);
     root.querySelectorAll('#seg-lang button').forEach((b) => b.onclick = () => changeLanguage(b.dataset.v));
     root.querySelectorAll('#seg-theme button').forEach((b) => b.onclick = async () => { await set('theme', b.dataset.v); applyTheme(); render(); });
-    root.querySelectorAll('#seg-site-theme button').forEach((b) => b.onclick = async () => { await set('siteTheme', b.dataset.v); render(); });
+    root.querySelector('[data-restore-board]')?.addEventListener('click', async () => { await restoreStandardBoard(); toast(t('Standard board restored'), 'good'); render(); });
+    root.querySelector('[data-show-season]')?.addEventListener('click', async () => { await showThemeAgain(); render(); });
     root.querySelectorAll('#sw-board .swatch').forEach((b) => b.onclick = async () => { await set('boardTheme', b.dataset.v); render(); });
     root.querySelectorAll('#sw-pieces .swatch').forEach((b) => b.onclick = async () => { await set('pieceTheme', b.dataset.v); render(); });
     root.querySelectorAll('[data-opt]').forEach((c) => c.onchange = async () => { await set(c.dataset.opt, c.checked); if (c.dataset.opt === 'sound' && c.checked) sfx('correct'); });

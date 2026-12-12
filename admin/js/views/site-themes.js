@@ -120,8 +120,11 @@ export async function mount(host, ctx) {
     const rows = D.themes.map((t) => h('tr', null,
       h('td', null, h('div', { class: 'row', style: { gap: '10px', flexWrap: 'nowrap' } }, previewCard(t), h('div', null, h('strong', null, themeName(t)), h('br'), h('small', { class: 'muted' }, t.builtin ? tr('Own design') : `${tr('Design')}: ${tr(DESIGN_NAMES[t.decoration] || '')}`)))),
       h('td', null, tr(TYPE_NAMES[t.type]), t.builtin ? h('div', null, h('small', { class: 'faint' }, 'Built-in')) : null),
-      h('td', null, fmtDate(t.startsOn, t.recurring), t.recurring ? h('div', null, h('small', { class: 'faint' }, 'every year')) : null),
-      h('td', null, fmtDate(t.endsOn, t.recurring)),
+      t.autoDates
+        ? h('td', null, t.next ? fmtDate(t.next.start, false) : '—', h('div', null, h('small', { class: 'faint' }, t.autoDates === 'thanksgiving' ? 'Fourth Thursday of November' : 'Islamic calendar (Umm al-Qura)')),
+          t.dateOffset ? h('div', null, h('small', { class: 'faint' }, tr(`Shifted by ${t.dateOffset > 0 ? '+' + t.dateOffset : t.dateOffset} day(s)`))) : null)
+        : h('td', null, fmtDate(t.startsOn, t.recurring), t.recurring ? h('div', null, h('small', { class: 'faint' }, 'every year')) : null),
+      h('td', null, t.autoDates ? (t.next ? fmtDate(t.next.end, false) : '—') : fmtDate(t.endsOn, t.recurring)),
       h('td', null, writable ? input({ type: 'number', min: 0, max: 100, step: 1, value: t.priority, 'aria-label': `${tr('Priority')}: ${themeName(t)}`, style: { width: '74px' }, onchange: (e) => { const v = Number(e.target.value); if (!Number.isInteger(v) || v < 0 || v > 100) { toast('Priority must be a whole number from 0 to 100.', 'bad'); e.target.value = t.priority; return; } call(() => put(`/api/admin/site-themes/${t.id}`, { ...t, priority: v }), 'Priority saved.'); } }) : String(t.priority)),
       h('td', null, statusOf(t)),
       h('td', { class: 'actions' }, h('div', { class: 'row wrap', style: { gap: '6px', justifyContent: 'flex-end' } },
@@ -134,7 +137,7 @@ export async function mount(host, ctx) {
         } }, 'Delete') : null))));
     return h('section', { class: 'card stack' },
       h('div', { class: 'row spread' }, h('h3', { style: { margin: 0 } }, 'All themes'), writable ? h('button', { class: 'btn sm primary', type: 'button', onclick: () => themeDialog(null) }, 'Create custom theme') : null),
-      h('p', { class: 'muted small', style: { margin: 0 } }, 'When several themes overlap, the highest priority wins (0–100). Ramadan and the two Eids follow the lunar calendar and Thanksgiving moves every year: update their dates every year.'),
+      h('p', { class: 'muted small', style: { margin: 0 } }, 'When several themes overlap, the highest priority wins (0–100). Ramadan and the two Eids are computed from the Islamic calendar and Thanksgiving from the fourth Thursday of November, every year: no dates to type. Shift them by a day in Edit when the holiday is observed a day earlier or later.'),
       h('div', { class: 'table-wrap' }, h('table', { class: 'data st-table' },
         h('thead', null, h('tr', null, ['Theme Name', 'Theme Type', 'Activation Date', 'Expiration Date', 'Priority', 'Status', 'Actions'].map((c) => h('th', null, c)))),
         h('tbody', null, rows))));
@@ -160,10 +163,21 @@ export async function mount(host, ctx) {
       accent: field('Main colour', colorInput(d.accent, (v) => { d.accent = v; redraw(); }, 'Main colour')),
       accent2: field('Second colour', colorInput(d.accent2, (v) => { d.accent2 = v; redraw(); }, 'Second colour')),
     };
+    const MOVABLE = ['ramadan', 'eid-al-fitr', 'eid-al-adha', 'thanksgiving'];
+    const movable = !!t?.builtin && MOVABLE.includes(t.id);
+    if (movable) {
+      d.autoDates = t.autoDates !== null;
+      F.dateOffset = field('Shift the computed days', input({ type: 'number', min: -3, max: 3, step: 1, value: d.dateOffset || 0, oninput: (e) => { d.dateOffset = e.target.value === '' ? 0 : Number(e.target.value); } }),
+        { hint: 'From −3 to +3 days, e.g. +1 when the holiday is observed a day later in Uzbekistan.' });
+    }
+    const autoRow = movable ? h('div', { class: 'stack', style: { gap: '8px' } },
+      h('label', { class: 'row' }, toggle(d.autoDates, (v) => { d.autoDates = v; }, 'Compute the dates every year'), tr('Compute the dates every year')),
+      h('small', { class: 'muted' }, t.next ? `${tr('Next')}: ${fmtDate(t.next.start, false)} – ${fmtDate(t.next.end, false)}` : ''),
+      F.dateOffset, h('small', { class: 'faint' }, 'Switched off, the activation and expiration dates below are used.')) : null;
     const save = h('button', { class: 'btn primary', type: 'button' }, isNew ? 'Create theme' : 'Save theme');
     const m = modal({ title: isNew ? 'Create custom theme' : `Edit theme: ${themeName(t)}`, wide: true,
       body: h('div', { class: 'stack' }, problems, h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' } }, live,
-        h('div', { class: 'stack', style: { flex: '1 1 320px', minWidth: 0 } }, h('div', { class: 'grid g2' }, F.name, F.type), h('div', { class: 'grid g2' }, F.startsOn, F.endsOn),
+        h('div', { class: 'stack', style: { flex: '1 1 320px', minWidth: 0 } }, h('div', { class: 'grid g2' }, F.name, F.type), autoRow, h('div', { class: 'grid g2' }, F.startsOn, F.endsOn),
           h('label', { class: 'row' }, toggle(d.recurring, (v) => { d.recurring = v; }, 'Repeat every year'), tr('Repeat every year (the year is ignored)')),
           h('div', { class: 'grid g2' }, F.priority, F.decoration), h('div', { class: 'grid g2' }, F.accent, F.accent2),
           h('label', { class: 'row' }, toggle(d.enabled, (v) => { d.enabled = v; }, 'Enabled'), tr('Enabled'))))),

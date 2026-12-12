@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { startServer, newDataDir, removeDir, client } from './lib/server.mjs';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { resolveSiteTheme, isActiveOn, todayIn, BUILTIN_THEMES, SITE_THEME_DEFAULTS, DECORATIONS, REMOVED_THEMES } from '../server/site-themes.mjs';
+import { resolveSiteTheme, isActiveOn, todayIn, movableOn, windowOf, nextWindow, occurrenceKey, hijriAvailable, checkTheme, BUILTIN_THEMES, SITE_THEME_DEFAULTS, DECORATIONS, REMOVED_THEMES } from '../server/site-themes.mjs';
 import { DESIGNS, DESIGN_IDS, PHOTOS, photoFiles, designArt, previewSvg } from '../js/site-theme-art.js';
 
 const T = BUILTIN_THEMES.map((t) => ({ id: t.id, name: t.name, type: t.type, enabled: true, priority: t.priority, startsOn: t.starts_on, endsOn: t.ends_on, recurring: !!t.recurring, accent: t.accent, accent2: t.accent2, decoration: t.decoration }));
@@ -96,6 +96,32 @@ test('every holiday and season: its own design, shown on its day, gone the day a
   // Islamic New Year, Mawlid and the national holidays of Uzbekistan are not part of the catalogue
   for (const t of T) assert.ok(!/mawlid|islamic|hijri|mavlud|uzbekistan|independence|constitution/i.test(t.id + t.name), t.id);
   for (const id of REMOVED_THEMES) assert.ok(!DESIGNS[id] && !T.some((t) => t.id === id), id);
+});
+
+test('movable holidays: Ramadan and the Eids follow the Islamic calendar every year, Thanksgiving the 4th Thursday', () => {
+  assert.ok(hijriAvailable(), 'Node ships the Umm al-Qura calendar');
+  const win = (rule, day) => windowOf({ autoDates: rule, dateOffset: 0 }, day);
+  assert.deepEqual(win('ramadan', '2027-02-20'), { start: '2027-02-08', end: '2027-03-08' });
+  assert.deepEqual(win('ramadan', '2028-02-10'), { start: '2028-01-28', end: '2028-02-25' }, 'a new year, new dates: nothing to type by hand');
+  assert.deepEqual(win('eid-al-fitr', '2027-03-10'), { start: '2027-03-09', end: '2027-03-11' });
+  assert.deepEqual(win('eid-al-adha', '2027-05-17'), { start: '2027-05-16', end: '2027-05-19' });
+  assert.deepEqual(win('thanksgiving', '2027-11-24'), { start: '2027-11-23', end: '2027-11-25' });
+  assert.equal(movableOn('thanksgiving', '2027-11-26'), false);
+  // the administrator's shift (+1 when the day is observed a day later) moves the whole window
+  const shifted = { autoDates: 'eid-al-fitr', dateOffset: 1 };
+  assert.ok(!isActiveOn(shifted, '2027-03-09') && isActiveOn(shifted, '2027-03-12'));
+  assert.deepEqual(nextWindow({ autoDates: 'eid-al-adha', dateOffset: 0 }, '2027-06-01').start.slice(0, 4), '2028');
+  // the switch-off falls back to the fixed dates; the shift is limited
+  const fixed = checkTheme({ name: 'Ramadan', type: 'holiday', startsOn: '2027-02-08', endsOn: '2027-03-09', recurring: false, priority: 90, accent: '#1f6b4a', accent2: '#e6c86e', decoration: 'ramadan', autoDates: false }, { builtin: true, id: 'ramadan' });
+  assert.deepEqual(fixed.problems, []); assert.equal(fixed.value.autoDates, null);
+  assert.equal(checkTheme({ name: 'Ramadan', type: 'holiday', startsOn: '2027-02-08', endsOn: '2027-03-09', recurring: false, priority: 90, accent: '#1f6b4a', accent2: '#e6c86e', decoration: 'ramadan' }, { builtin: true, id: 'ramadan' }).value.autoDates, 'ramadan');
+  assert.ok(checkTheme({ name: 'Ramadan', type: 'holiday', startsOn: '2027-02-08', endsOn: '2027-03-09', recurring: false, priority: 90, accent: '#1f6b4a', accent2: '#e6c86e', decoration: 'ramadan', dateOffset: 9 }, { builtin: true, id: 'ramadan' }).problems.some((x) => x.path === 'dateOffset'));
+  // each occurrence has its own key: a player's "standard board" choice ends when the next season or holiday starts
+  const ny = T.find((t) => t.id === 'new-year');
+  assert.equal(occurrenceKey(ny, '2026-12-20', 'scheduled'), 'new-year@2026-12-11');
+  assert.equal(occurrenceKey(ny, '2027-12-20', 'scheduled'), 'new-year@2027-12-11');
+  assert.equal(occurrenceKey(ny, '2027-01-03', 'scheduled'), 'new-year@2026-12-11', 'the window over New Year keeps one key');
+  assert.equal(occurrenceKey(ny, '2026-12-20', 'manual'), 'new-year@manual');
 });
 
 test('every decoration lies behind the page; low corner pictures get room at the end of each page', () => {
@@ -215,4 +241,23 @@ test('Theme Management API: modes, manual activation, switches, custom themes, p
   assert.deepEqual(o.settings, { ...SITE_THEME_DEFAULTS }); assert.equal(o.themes.find((t) => t.id === 'navruz').priority, 90);
   const audit = (await admin.get('/api/admin/audit?pageSize=100')).json;
   assert.ok(JSON.stringify(audit).includes('sitetheme.activate'), 'changes are audited');
+});
+
+test('restore standard board: saved per account, only for that player, accepts only an occurrence key', async () => {
+  const mk = async (name) => {
+    const c = client(srv.base); const r = await c.post('/api/register', { username: name, password: 'Rook-7788-x' });
+    assert.equal(r.status, 201, r.text); c.cookie = r.setCookie.split(';')[0]; c.csrf = r.json.csrf; return c;
+  };
+  const a = await mk('BoardFanA'), b = await mk('BoardFanB');
+  assert.equal((await anon.get('/api/me/theme-pref')).status, 401);
+  assert.equal((await a.get('/api/me/theme-pref')).json.standardFor, null);
+  assert.equal((await a.put('/api/me/theme-pref', { standardFor: 'winter@2026-12-01' })).status, 200);
+  assert.equal((await a.get('/api/me/theme-pref')).json.standardFor, 'winter@2026-12-01');
+  assert.equal((await b.get('/api/me/theme-pref')).json.standardFor, null, 'other players keep the seasonal board');
+  assert.equal((await a.put('/api/me/theme-pref', { standardFor: '<script>' })).status, 400);
+  assert.equal((await a.put('/api/me/theme-pref', { standardFor: null })).status, 200);
+  assert.equal((await a.get('/api/me/theme-pref')).json.standardFor, null);
+  // the public theme carries the key of the occurrence that is shown
+  const p = await pub();
+  if (p.theme) assert.match(p.key, /^[a-z0-9-]+@(\d{4}-\d{2}-\d{2}|manual)$/);
 });

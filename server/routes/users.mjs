@@ -196,4 +196,18 @@ export function register(router) {
     await getDb().prepare('INSERT INTO user_progress(user_id, data, updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at').run(ctx.user.id, text, now());
     return { ok: true };
   }, { user: true, maxBody: 256 * 1024 });
+
+  // "Restore standard board": the theme occurrence this player switched off (see occurrenceKey in site-themes.mjs).
+  // Only this player's own view changes; the next season or holiday has another key and is shown again.
+  router.add('GET', '/api/me/theme-pref', async (ctx) => {
+    const r = await getDb().prepare('SELECT theme_standard_for FROM users WHERE id = ?').get(ctx.user.id);
+    return { standardFor: r?.theme_standard_for || null };
+  }, { user: true });
+  router.add('PUT', '/api/me/theme-pref', async (ctx) => {
+    const b = await ctx.json();
+    const v = b.standardFor ?? null;
+    if (v !== null && (typeof v !== 'string' || !/^[a-z0-9-]{1,60}@(\d{4}-\d{2}-\d{2}|manual)$/.test(v))) throw bad('Unknown theme.');
+    await getDb().prepare('UPDATE users SET theme_standard_for = ? WHERE id = ?').run(v, ctx.user.id);
+    return { standardFor: v };
+  }, { user: true });
 }

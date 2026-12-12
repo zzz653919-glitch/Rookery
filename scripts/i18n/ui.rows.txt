@@ -1230,7 +1230,6 @@ Players appear here the moment they open Mateo. Invite a friend, or try again in
 No online player matches "{q}". ||| "{q}" bo'yicha onlayn o'yinchi topilmadi. ||| Нет игроков в сети по запросу «{q}».
 Game invitations ||| O'yin takliflari ||| Приглашения на игру
 Sent invitations ||| Yuborilgan takliflar ||| Отправленные приглашения
-Waiting ||| Kutilmoqda ||| Ожидание
 No requests ||| So'rovlar yo'q ||| Запросов нет
 Friend requests and game invitations will appear here. ||| Do'stlik so'rovlari va o'yin takliflari shu yerda ko'rinadi. ||| Здесь появятся запросы в друзья и приглашения на игру.
 Remove {name} from your friends? ||| {name} do'stlaringizdan chiqarilsinmi? ||| Удалить {name} из друзей?
@@ -1411,3 +1410,83 @@ Checkmate ||| Mot ||| Мат
 This stream does not exist. ||| Bunday efir yo'q. ||| Такой трансляции нет.
 Nobody wrote in the chat. ||| Chatda hech kim yozmadi. ||| В чате никто не писал.
 No messages yet. Say hello! ||| Hali xabar yo'q. Salom bering! ||| Сообщений пока нет. Поздоровайтесь!
+REPLAY ||| QAYTA KO'RISH ||| ПОВТОР
+Instant replay ||| Tezkor qayta ko'rish ||| Мгновенный повтор
+Replay the last move ||| Oxirgi yurishni qayta ko'rsatish ||| Повторить последний ход
+Replay the last {n} moves ||| Oxirgi {n} ta yurishni qayta ko'rsatish ||| Повторить последние ходы ({n})
+Replay speed ||| Qayta ko'rish tezligi ||| Скорость повтора
+Replay: {move} ({n} of {total}) ||| Qayta ko'rish: {move} ({total} dan {n}) ||| Повтор: {move} ({n} из {total})
+You are looking at {move}. The game goes on live. ||| Siz {move} yurishini ko'ryapsiz. O'yin jonli davom etmoqda. ||| Вы смотрите ход {move}. Партия продолжается в прямом эфире.
+Prediction saved ||| Bashorat saqlandi ||| Прогноз сохранён
+Predictions ||| Bashoratlar ||| Прогнозы
+Prediction ||| Bashorat ||| Прогноз
+Loading… ||| Yuklanmoqda… ||| Загрузка…
+Open until move 15 · {n} moves left ||| 15-yurishgacha ochiq · {n} ta yurish qoldi ||| Открыто до 15-го хода · осталось ходов: {n}
+Closed after move 15 ||| 15-yurishdan keyin yopildi ||| Закрыто после 15-го хода
+Result {r}: {p}% of players predicted it ||| Natija {r}: o'yinchilarning {p}% i to'g'ri topdi ||| Результат {r}: его угадали {p}% игроков
+Result {r} ||| Natija {r} ||| Результат {r}
+Who wins this game? ||| Bu o'yinda kim yutadi? ||| Кто выиграет эту партию?
+{n} prediction|{n} predictions ||| {n} ta bashorat ||| {n} прогноз|{n} прогноза|{n} прогнозов
+Your pick: {x} ||| Sizning tanlovingiz: {x} ||| Ваш выбор: {x}
+No predictions yet. Be the first! ||| Hali bashorat yo'q. Birinchi bo'ling! ||| Прогнозов пока нет. Будьте первым!
+What will {side} play next? ||| {side} keyingi qaysi yurishni qiladi? ||| Какой ход сделают {side}?
+Closes when {side} moves ||| {side} yurish qilganda yopiladi ||| Закроется, когда {side} сделают ход
+Choose a piece and its square on the board. ||| Doskada donani va uning katagini tanlang. ||| Выберите на доске фигуру и её поле.
+Pick the move on the board ||| Yurishni doskada tanlang ||| Выбрать ход на доске
+Change my prediction ||| Bashoratimni o'zgartirish ||| Изменить прогноз
+Your prediction: {move} ||| Sizning bashoratingiz: {move} ||| Ваш прогноз: {move}
+No predictions for this move yet. ||| Bu yurish uchun hali bashorat yo'q. ||| На этот ход прогнозов пока нет.
+{move} was played: {p}% predicted it ||| {move} yurildi: {p}% to'g'ri topdi ||| Сыграно {move}: угадали {p}%
+most popular: {move} ||| eng ko'p tanlangan: {move} ||| чаще всего выбирали: {move}
+You were right! ||| Siz to'g'ri topdingiz! ||| Вы угадали!
+You predicted {move} ||| Siz {move} deb taxmin qilgandingiz ||| Ваш прогноз был {move}
+Free · just for fun ||| Bepul · shunchaki qiziqish uchun ||| Бесплатно · просто для интереса
+My predictions ||| Mening bashoratlarim ||| Мои прогнозы
+{n} player takes part|{n} players take part ||| {n} ta o'yinchi qatnashmoqda ||| Участвует {n} игрок|Участвуют {n} игрока|Участвуют {n} игроков
+community accuracy {p}% ||| hamjamiyat aniqligi {p}% ||| точность сообщества {p}%
+Predictions are the opinions of viewers, not forecasts. No money, no prizes; ratings and XP never change. ||| Bashoratlar — tomoshabinlarning fikri, aniq prognoz emas. Pul ham, sovrin ham yo'q; reyting va XP o'zgarmaydi. ||| Прогнозы — мнения зрителей, а не предсказания. Никаких денег и призов; рейтинг и XP не меняются.
+Sign in to predict ||| Bashorat qilish uchun kiring ||| Войдите, чтобы делать прогнозы
+Correct ||| To'g'ri ||| Верно
+Wrong ||| Noto'g'ri ||| Неверно
+Accuracy ||| Aniqlik ||| Точность
+Moves guessed ||| Topilgan yurishlar ||| Угаданные ходы
+Winners guessed ||| Topilgan g'oliblar ||| Угаданные победители
+Waiting ||| Kutilmoqda ||| Ожидание
+Earned ||| Olingan ||| Получено
+Not yet ||| Hali emas ||| Пока нет
+First prediction ||| Birinchi bashorat ||| Первый прогноз
+Sharp eye: 5 moves guessed ||| O'tkir ko'z: 5 ta yurish topildi ||| Зоркий глаз: угадано 5 ходов
+Move reader: 25 moves guessed ||| Yurish biluvchi: 25 ta yurish topildi ||| Знаток ходов: угадано 25 ходов
+Result reader: 3 winners guessed ||| Natija biluvchi: 3 ta g'olib topildi ||| Знаток результатов: угадано 3 победителя
+Regular viewer: 10 games followed ||| Doimiy tomoshabin: 10 ta o'yin kuzatildi ||| Постоянный зритель: 10 партий
+Badges are only for fun and learning: they have no value and give no rewards. ||| Nishonlar faqat qiziqish va o'rganish uchun: ularning qiymati yo'q va mukofot bermaydi. ||| Значки — только для интереса и обучения: они ничего не стоят и не дают наград.
+Game ||| O'yin ||| Партия
+Answer ||| Javob ||| Ответ
+Winner ||| G'olib ||| Победитель
+Move ||| Yurish ||| Ход
+You have not made a prediction yet. Open a live stream with a board to start. ||| Siz hali bashorat qilmadingiz. Boshlash uchun doskali jonli efirni oching. ||| Вы ещё не делали прогнозов. Откройте прямой эфир с доской, чтобы начать.
+Choose White, Black or a draw. ||| Oq, Qora yoki durangni tanlang. ||| Выберите белых, чёрных или ничью.
+The game is over: predictions are closed. ||| O'yin tugadi: bashoratlar yopildi. ||| Партия окончена: прогнозы закрыты.
+Predictions for this game closed after move 15. ||| Bu o'yin uchun bashoratlar 15-yurishdan keyin yopildi. ||| Прогнозы на эту партию закрылись после 15-го хода.
+That move has already been played. Predict the next one. ||| Bu yurish allaqachon qilindi. Keyingisini taxmin qiling. ||| Этот ход уже сделан. Предскажите следующий.
+Choose a move on the board. ||| Doskada yurishni tanlang. ||| Выберите ход на доске.
+Choose a game. ||| O'yinni tanlang. ||| Выберите партию.
+This game is not shown with this stream. ||| Bu o'yin ushbu efirda ko'rsatilmaydi. ||| Эта партия не показывается в этом эфире.
+No season or holiday design today: everybody sees the standard board. ||| Bugun mavsum yoki bayram dizayni yo'q: hamma standart doskani ko'radi. ||| Сегодня нет сезонного или праздничного оформления: у всех стандартная доска.
+You see the standard board. The {name} design stays on for other players. ||| Siz standart doskani ko'ryapsiz. «{name}» dizayni boshqa o'yinchilar uchun yoqilgan. ||| У вас стандартная доска. Оформление «{name}» остаётся у других игроков.
+Show the {name} design ||| «{name}» dizaynini ko'rsatish ||| Показать оформление «{name}»
+The {name} design is on for every player. ||| «{name}» dizayni barcha o'yinchilar uchun yoqilgan. ||| Оформление «{name}» включено для всех игроков.
+Restore standard board ||| Standart doskani qaytarish ||| Вернуть стандартную доску
+Only for you. When the next season or holiday begins, its design is shown again and you can restore the standard board again. ||| Faqat siz uchun. Keyingi mavsum yoki bayram boshlanganda uning dizayni yana ko'rinadi va standart doskani yana qaytarishingiz mumkin. ||| Только для вас. Когда начнётся следующий сезон или праздник, его оформление снова появится, и вы снова сможете вернуть стандартную доску.
+Standard board restored ||| Standart doska qaytarildi ||| Стандартная доска возвращена
+Chessboard theme ||| Shaxmat doskasi mavzusi ||| Тема шахматной доски
+Play a muted preview ||| Ovozsiz oldindan ko'rish ||| Включить превью без звука
+No game on the board right now ||| Hozir doskada o'yin yo'q ||| Сейчас на доске нет партии
+This stream has no board ||| Bu efirda doska yo'q ||| В этом эфире нет доски
+Open the stream ||| Efirni ochish ||| Открыть эфир
+Choose one of the levels. ||| Darajalardan birini tanlang. ||| Выберите один из уровней.
+Unknown level. ||| Noma'lum daraja. ||| Неизвестный уровень.
+Send the placement result as an object. ||| Darajani aniqlash natijasini obyekt sifatida yuboring. ||| Отправьте результат определения уровня как объект.
+The placement result is too large. ||| Darajani aniqlash natijasi juda katta. ||| Результат определения уровня слишком большой.
+Unknown theme. ||| Noma'lum mavzu. ||| Неизвестная тема.
+Invalid code. ||| Noto'g'ri kod. ||| Неверный код.

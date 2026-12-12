@@ -54,18 +54,78 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 export const validDate = (s) => typeof s === 'string' && DATE_RE.test(s) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
 
+// ---- movable holidays ------------------------------------------------------------------------------------------
+// Ramadan and the two Eids follow the Islamic (Umm al-Qura) calendar, Thanksgiving the fourth Thursday of November.
+// Their days are computed for every year, so nobody has to type new dates each year; an administrator can still shift
+// them (date_offset) when a holiday is observed a day earlier or later, or switch the rule off and use fixed dates.
+export const MOVABLE_RULES = ['ramadan', 'eid-al-fitr', 'eid-al-adha', 'thanksgiving'];
+const HIJRI = (() => {
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+    return f.resolvedOptions().calendar === 'islamic-umalqura' ? f : null;
+  } catch { return null; }
+})();
+export const hijriAvailable = () => !!HIJRI;
+export const addDays = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function hijri(ymd) {
+  const parts = HIJRI.formatToParts(new Date(ymd + 'T12:00:00Z'));
+  const get = (k) => Number(parts.find((p) => p.type === k)?.value);
+  return { m: get('month'), d: get('day') };
+}
+// Is the movable holiday `rule` on the Gregorian day `ymd`? null when the rule cannot be computed here.
+export function movableOn(rule, ymd) {
+  if (rule === 'thanksgiving') {
+    const d = new Date(ymd + 'T12:00:00Z');
+    if (d.getUTCMonth() !== 10) return false;
+    const firstDow = new Date(Date.UTC(d.getUTCFullYear(), 10, 1)).getUTCDay();
+    const thursday = 1 + ((4 - firstDow + 7) % 7) + 21; // the fourth Thursday
+    return d.getUTCDate() >= thursday - 2 && d.getUTCDate() <= thursday;
+  }
+  if (!HIJRI) return null;
+  const h = hijri(ymd);
+  if (rule === 'ramadan') return h.m === 9;
+  if (rule === 'eid-al-fitr') return h.m === 10 && h.d <= 3;
+  if (rule === 'eid-al-adha') return h.m === 12 && h.d >= 10 && h.d <= 13;
+  return null;
+}
+
 // Today's date (YYYY-MM-DD) in Uzbekistan.
 export const todayIn = (date = new Date(), timeZone = TIMEZONE) =>
   new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 
 export const themeRow = (r) => ({ id: r.id, name: r.name, type: r.type, builtin: !!r.builtin, enabled: !!r.enabled, priority: r.priority,
-  startsOn: r.starts_on, endsOn: r.ends_on, recurring: !!r.recurring, accent: r.accent, accent2: r.accent2, decoration: r.decoration });
+  startsOn: r.starts_on, endsOn: r.ends_on, recurring: !!r.recurring, accent: r.accent, accent2: r.accent2, decoration: r.decoration,
+  autoDates: r.auto_dates || null, dateOffset: r.date_offset || 0 });
 
 // Is the theme's date window open on `today`? Recurring windows compare month-day and may wrap over New Year.
 export function isActiveOn(t, today) {
+  if (t.autoDates) { const on = movableOn(t.autoDates, addDays(today, -(t.dateOffset || 0))); if (on !== null) return on; }
   if (!t.recurring) return t.startsOn <= today && today <= t.endsOn;
   const md = today.slice(5), s = t.startsOn.slice(5), e = t.endsOn.slice(5);
   return s <= e ? s <= md && md <= e : md >= s || md <= e;
+}
+
+// The days of the occurrence of `t` that contains `today` ({ start, end }), or null when it is not active then.
+export function windowOf(t, today, max = 400) {
+  if (!isActiveOn(t, today)) return null;
+  let start = today, end = today;
+  for (let i = 0; i < max && isActiveOn(t, addDays(start, -1)); i++) start = addDays(start, -1);
+  for (let i = 0; i < max && isActiveOn(t, addDays(end, 1)); i++) end = addDays(end, 1);
+  return { start, end };
+}
+// The next occurrence starting after `today` (or the current one), for the admin table.
+export function nextWindow(t, today, horizon = 760) {
+  const cur = windowOf(t, today);
+  if (cur) return cur;
+  for (let i = 1; i <= horizon; i++) { const d = addDays(today, i); if (isActiveOn(t, d)) return windowOf(t, d); }
+  return null;
+}
+// An occurrence key: the same theme next year (or the next holiday, or the next season) has another key, so a player's
+// "standard board" choice for this one does not hide the next one.
+export function occurrenceKey(theme, today, reason) {
+  if (!theme) return null;
+  if (reason === 'manual') return `${theme.id}@manual`;
+  return `${theme.id}@${windowOf(theme, today)?.start || today}`;
 }
 
 const TYPE_RANK = { holiday: 2, custom: 1, season: 0 };
@@ -89,9 +149,9 @@ let seeded = false;
 export async function ensureBuiltinThemes(force = false) {
   if (seeded && !force) return;
   const d = getDb(), ts = now();
-  const ins = d.prepare(`INSERT INTO site_themes(id, name, type, builtin, enabled, priority, starts_on, ends_on, recurring, accent, accent2, decoration, created_at, updated_at)
-    VALUES (?,?,?,1,1,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`);
-  for (const t of BUILTIN_THEMES) await ins.run(t.id, t.name, t.type, t.priority, t.starts_on, t.ends_on, t.recurring, t.accent, t.accent2, t.decoration, ts, ts);
+  const ins = d.prepare(`INSERT INTO site_themes(id, name, type, builtin, enabled, priority, starts_on, ends_on, recurring, accent, accent2, decoration, auto_dates, created_at, updated_at)
+    VALUES (?,?,?,1,1,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`);
+  for (const t of BUILTIN_THEMES) await ins.run(t.id, t.name, t.type, t.priority, t.starts_on, t.ends_on, t.recurring, t.accent, t.accent2, t.decoration, MOVABLE_RULES.includes(t.id) ? t.id : null, ts, ts);
   seeded = true;
 }
 export async function listThemes() {
@@ -104,19 +164,20 @@ export async function saveSiteThemeSettings(next, by) { await setSetting('siteTh
 export async function currentSiteTheme(date = new Date()) {
   const [themes, settings] = await Promise.all([listThemes(), siteThemeSettings()]);
   const today = todayIn(date);
-  return { today, settings, themes, ...resolveSiteTheme(themes, settings, today) };
+  const r = resolveSiteTheme(themes, settings, today);
+  return { today, settings, themes, ...r, key: occurrenceKey(r.theme, today, r.reason) };
 }
 
 // Restore every built-in theme to its shipped dates, colours and priority (custom themes are kept).
 export async function resetBuiltinThemes() {
   const d = getDb(), ts = now();
-  const up = d.prepare('UPDATE site_themes SET name = ?, type = ?, enabled = 1, priority = ?, starts_on = ?, ends_on = ?, recurring = ?, accent = ?, accent2 = ?, decoration = ?, updated_at = ? WHERE id = ?');
-  for (const t of BUILTIN_THEMES) await up.run(t.name, t.type, t.priority, t.starts_on, t.ends_on, t.recurring, t.accent, t.accent2, t.decoration, ts, t.id);
+  const up = d.prepare('UPDATE site_themes SET name = ?, type = ?, enabled = 1, priority = ?, starts_on = ?, ends_on = ?, recurring = ?, accent = ?, accent2 = ?, decoration = ?, auto_dates = ?, date_offset = 0, updated_at = ? WHERE id = ?');
+  for (const t of BUILTIN_THEMES) await up.run(t.name, t.type, t.priority, t.starts_on, t.ends_on, t.recurring, t.accent, t.accent2, t.decoration, MOVABLE_RULES.includes(t.id) ? t.id : null, ts, t.id);
   await ensureBuiltinThemes(true);
 }
 
 // Checks an admin-submitted theme. Returns { value, problems }.
-export function checkTheme(b, { builtin = false } = {}) {
+export function checkTheme(b, { builtin = false, id = null } = {}) {
   const P = [];
   const add = (path, message) => P.push({ path, message });
   const name = typeof b.name === 'string' ? b.name.replace(/[<>]/g, '').trim() : '';
@@ -132,7 +193,10 @@ export function checkTheme(b, { builtin = false } = {}) {
   if (!COLOR_RE.test(b.accent || '')) add('accent', 'Choose a colour.');
   if (!COLOR_RE.test(b.accent2 || '')) add('accent2', 'Choose a colour.');
   if (!DECORATIONS.includes(b.decoration)) add('decoration', 'Choose a design.');
-  return { problems: P, value: { name, type, startsOn: b.startsOn, endsOn: b.endsOn, recurring, priority, accent: String(b.accent).toLowerCase(), accent2: String(b.accent2).toLowerCase(), decoration: b.decoration, enabled: b.enabled === undefined ? true : !!b.enabled } };
+  const dateOffset = b.dateOffset === undefined || b.dateOffset === '' ? 0 : Number(b.dateOffset);
+  if (!Number.isInteger(dateOffset) || dateOffset < -3 || dateOffset > 3) add('dateOffset', 'The shift must be a whole number of days from −3 to 3.');
+  const autoDates = builtin && MOVABLE_RULES.includes(id) && b.autoDates !== false ? id : null;
+  return { problems: P, value: { autoDates, dateOffset, name, type, startsOn: b.startsOn, endsOn: b.endsOn, recurring, priority, accent: String(b.accent).toLowerCase(), accent2: String(b.accent2).toLowerCase(), decoration: b.decoration, enabled: b.enabled === undefined ? true : !!b.enabled } };
 }
 
 // What the player site needs (no admin details).

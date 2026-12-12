@@ -4,6 +4,7 @@ import { HttpError, bad } from '../http.mjs';
 import { rateLimit, audit } from '../security.mjs';
 import { isTestUser } from '../accounts.mjs';
 import * as S from '../streams.mjs';
+import * as P from '../predictions.mjs';
 import { broadcastStatus } from '../world.mjs';
 
 const host = (ctx) => String(ctx.query.host || '').slice(0, 120).replace(/[^\w.-]/g, '');
@@ -40,6 +41,41 @@ export function register(router) {
 
   // The games on the board next to the video: the streamer's Mateo games and/or the live round of the linked tournament.
   router.add('GET', '/api/streams/:id/games', async (ctx) => { limited(ctx); const b = await streamOr404(idOf(ctx)); return S.streamGames(b, ctx.user); }, { userOptional: true });
+
+  // ---------------------------------------------------------------- free predictions (no money, no prizes)
+  // The game must be one this stream shows right now; its state comes from the server, never from the browser.
+  const cache = new Map();
+  async function gameOf(ctx, id, key) {
+    if (typeof key !== 'string' || !/^[mo]:[\w:.-]{1,80}$/.test(key)) throw bad('Choose a game.');
+    const b = await streamOr404(id);
+    const hit = cache.get(id);
+    let list = hit && Date.now() - hit.at < 1500 ? hit.games : null;
+    if (!list) { list = (await S.streamGames(b, ctx.user)).games; cache.set(id, { at: Date.now(), games: list }); if (cache.size > 200) cache.clear(); }
+    const g = list.find((x) => x.key === key);
+    if (!g) throw new HttpError(404, 'This game is not shown with this stream.');
+    return g;
+  }
+  router.add('GET', '/api/streams/:id/predictions', async (ctx) => {
+    limited(ctx); const id = idOf(ctx);
+    return P.panel(await gameOf(ctx, id, ctx.query.game), ctx.user);
+  }, { userOptional: true });
+  router.add('POST', '/api/streams/:id/predictions/winner', async (ctx) => {
+    const id = idOf(ctx);
+    if (!rateLimit('pw:' + ctx.user.id, 20, 60000)) throw new HttpError(429, 'Slow down.');
+    const b = await ctx.json(); cache.delete(id);
+    const g = await gameOf(ctx, id, b.game);
+    await P.predictWinner(g, ctx.user, id, b.choice);
+    return P.panel(g, ctx.user);
+  }, { user: true });
+  router.add('POST', '/api/streams/:id/predictions/move', async (ctx) => {
+    const id = idOf(ctx);
+    if (!rateLimit('pm:' + ctx.user.id, 30, 60000)) throw new HttpError(429, 'Slow down.');
+    const b = await ctx.json(); cache.delete(id);
+    const g = await gameOf(ctx, id, b.game);
+    await P.predictMove(g, ctx.user, id, b.ply, b.move);
+    return P.panel(g, ctx.user);
+  }, { user: true });
+  router.add('GET', '/api/me/predictions', async (ctx) => P.history(ctx.user), { user: true });
 
   router.add('POST', '/api/streams/:id/chat', async (ctx) => {
     notMuted(ctx); const id = idOf(ctx); const b = await streamOr404(id);

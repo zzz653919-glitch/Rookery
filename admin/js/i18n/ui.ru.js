@@ -1282,5 +1282,14 @@ export default {
  "Messages written on the stream page appear here.": "Здесь появляются сообщения со страницы трансляции.",
  "The live boards of this tournament are shown next to the video.": "Живые доски этого турнира показываются рядом с видео.",
  "Streamer (Mateo username, optional)": "Стример (имя пользователя Mateo, необязательно)",
- "Their profile is shown on the stream page and their Mateo games appear on the board while they play.": "Его профиль показывается на странице трансляции, а партии на Mateo появляются на доске, пока он играет."
+ "Their profile is shown on the stream page and their Mateo games appear on the board while they play.": "Его профиль показывается на странице трансляции, а партии на Mateo появляются на доске, пока он играет.",
+ "When several themes overlap, the highest priority wins (0–100). Ramadan and the two Eids are computed from the Islamic calendar and Thanksgiving from the fourth Thursday of November, every year: no dates to type. Shift them by a day in Edit when the holiday is observed a day earlier or later.": "Если темы пересекаются, выбирается тема с наивысшим приоритетом (0–100). Рамадан и два Ида рассчитываются по исламскому календарю, а День благодарения — по четвёртому четвергу ноября, каждый год: даты вводить не нужно. Если праздник отмечают на день раньше или позже, сдвиньте его в «Изменить».",
+ "Shifted by {n} day(s)": "Сдвиг: {n} дн.",
+ "Fourth Thursday of November": "Четвёртый четверг ноября",
+ "Islamic calendar (Umm al-Qura)": "Исламский календарь (Умм аль-Кура)",
+ "Compute the dates every year": "Рассчитывать даты каждый год",
+ "Shift the computed days": "Сдвинуть рассчитанные дни",
+ "From −3 to +3 days, e.g. +1 when the holiday is observed a day later in Uzbekistan.": "От −3 до +3 дней, например +1, если в Узбекистане праздник отмечают на день позже.",
+ "Switched off, the activation and expiration dates below are used.": "Если выключено, используются даты начала и окончания ниже.",
+ "The shift must be a whole number of days from −3 to 3.": "Сдвиг должен быть целым числом дней от −3 до 3."
 };

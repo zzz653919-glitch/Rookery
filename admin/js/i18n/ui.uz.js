@@ -1282,5 +1282,14 @@ export default {
  "Messages written on the stream page appear here.": "Efir sahifasida yozilgan xabarlar shu yerda chiqadi.",
  "The live boards of this tournament are shown next to the video.": "Bu turnirning jonli doskalari video yonida ko'rsatiladi.",
  "Streamer (Mateo username, optional)": "Striming qiluvchi (Mateo foydalanuvchi nomi, ixtiyoriy)",
- "Their profile is shown on the stream page and their Mateo games appear on the board while they play.": "Uning profili efir sahifasida ko'rsatiladi, o'ynayotganda Mateo o'yinlari doskada chiqadi."
+ "Their profile is shown on the stream page and their Mateo games appear on the board while they play.": "Uning profili efir sahifasida ko'rsatiladi, o'ynayotganda Mateo o'yinlari doskada chiqadi.",
+ "When several themes overlap, the highest priority wins (0–100). Ramadan and the two Eids are computed from the Islamic calendar and Thanksgiving from the fourth Thursday of November, every year: no dates to type. Shift them by a day in Edit when the holiday is observed a day earlier or later.": "Bir nechta mavzu bir vaqtga to'g'ri kelsa, ustuvorligi eng yuqorisi tanlanadi (0–100). Ramazon va ikki hayit sanalari islomiy taqvimdan, Minnatdorchilik kuni esa noyabrning to'rtinchi payshanbasidan har yili avtomatik hisoblanadi: sana kiritish shart emas. Bayram bir kun oldin yoki keyin nishonlansa, «Tahrirlash»da bir kunga suring.",
+ "Shifted by {n} day(s)": "{n} kunga surilgan",
+ "Fourth Thursday of November": "Noyabrning to'rtinchi payshanbasi",
+ "Islamic calendar (Umm al-Qura)": "Islomiy taqvim (Umm al-Quro)",
+ "Compute the dates every year": "Sanalarni har yili avtomatik hisoblash",
+ "Shift the computed days": "Hisoblangan kunlarni surish",
+ "From −3 to +3 days, e.g. +1 when the holiday is observed a day later in Uzbekistan.": "−3 dan +3 kungacha, masalan, bayram O'zbekistonda bir kun keyin nishonlansa +1.",
+ "Switched off, the activation and expiration dates below are used.": "O'chirilsa, quyidagi boshlanish va tugash sanalari ishlatiladi.",
+ "The shift must be a whole number of days from −3 to 3.": "Surish −3 dan 3 gacha butun kun bo'lishi kerak."
 };

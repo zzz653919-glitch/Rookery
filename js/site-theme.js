@@ -1,10 +1,14 @@
-// Seasonal & holiday themes. The administrator decides which theme is active (Theme Management in the admin panel);
-// the server tells this page. Each holiday has its own design (js/site-theme-art.js, css/site-themes.css), loaded only
-// while a theme is shown. The player can always choose the Standard design or still decorations in Settings.
-// Everything sits behind the content or around the logo and never takes clicks, so the board and every control work as before.
+// Seasonal & holiday themes. The theme of today is chosen on the server by date (Theme Management in the admin panel
+// sets dates, priorities and switches); this page asks every minute, so a new season or holiday appears without a
+// reload. Each holiday has its own site design (js/site-theme-art.js, css/site-themes.css) and its own chessboard
+// design (css/site-themes.css, html[data-board-skin]), loaded only while a theme is shown.
+// "Restore standard board" (Settings) hides the current theme for this player only: it remembers that occurrence
+// (theme id @ first day), so the next season or holiday is shown again automatically. Signed-in players keep the
+// choice in their account. Everything sits behind the content and never takes clicks.
 import { store } from './store.js';
 import { remote } from './content.js';
 import { t } from './i18n/core.js';
+import { net, onAuth, get, put } from './net.js';
 
 const POLL_MS = 60000;
 const PREVIEW_PARAM = 'site-theme-preview';
@@ -40,7 +44,33 @@ async function fetchState() {
 export function visibleTheme(s = state, settings = store.get('settings')) {
   if (!s?.theme) return null;
   if (s.preview) return s.theme;
-  return settings.siteTheme === 'standard' ? null : s.theme;
+  return s.key && settings.standardFor === s.key ? null : s.theme;
+}
+
+// For the Settings page: the theme of today and whether this player restored the standard board for it.
+export function themeState() {
+  const settings = store.get('settings');
+  return { theme: state?.theme || null, key: state?.key || null, standard: !!(state?.theme && state.key && settings.standardFor === state.key) };
+}
+async function setStandardFor(value) {
+  await store.update('settings', (x) => { x.standardFor = value; x.siteTheme = 'follow'; });
+  if (net.user) { try { await put('/api/me/theme-pref', { standardFor: value }); } catch { /* kept locally; sent again at the next sign-in */ } }
+}
+// Only this player's view; other players keep the theme. Not permanent: the next season or holiday shows again.
+export const restoreStandardBoard = () => (state?.key ? setStandardFor(state.key) : Promise.resolve());
+export const showThemeAgain = () => setStandardFor(null);
+
+// The account keeps the choice: it follows the player to other devices and survives signing out and in again.
+let syncedFor = null;
+async function syncPref(user) {
+  if (!user || user.id === syncedFor) return;
+  syncedFor = user.id;
+  try {
+    const { standardFor } = await get('/api/me/theme-pref');
+    const local = store.get('settings').standardFor || null;
+    if (standardFor && standardFor !== local) await store.update('settings', (x) => { x.standardFor = standardFor; });
+    else if (!standardFor && local) await put('/api/me/theme-pref', { standardFor: local });
+  } catch { /* offline: the local choice stays */ }
 }
 
 function clear() {
@@ -51,6 +81,7 @@ function clear() {
   root.classList.remove('st-on', 'st-deco', 'st-move', 'st-photo', 'st-front');
   for (const v of ROOT_VARS) root.style.removeProperty(v);
   delete root.dataset.siteThemeId;
+  delete root.dataset.boardSkin;
   root.dataset.siteTheme = 'standard';
 }
 
@@ -102,6 +133,7 @@ async function render() {
   const root = document.documentElement;
   root.dataset.siteTheme = design || 'none';
   root.dataset.siteThemeId = theme.id;
+  root.dataset.boardSkin = design || 'none'; // every chessboard of the site wears the theme's own design
   root.classList.add('st-on');
   root.classList.toggle('st-move', moving);
   root.classList.toggle('st-deco', deco);
@@ -163,6 +195,8 @@ export async function refreshSiteTheme() {
   const next = await fetchState();
   const changed = JSON.stringify(next) !== JSON.stringify(state);
   state = next;
+  // the old "Standard design" switch was a permanent opt-out; it now means "standard for the theme shown now"
+  if (state?.key && store.get('settings').siteTheme === 'standard') await setStandardFor(state.key);
   const shown = document.documentElement.classList.contains('st-on');
   if (changed || shown !== !!visibleTheme()) await render();
 }
@@ -170,6 +204,8 @@ export async function refreshSiteTheme() {
 export function startSiteTheme() {
   if (!remote.available && !previewId()) { document.documentElement.dataset.siteTheme = 'standard'; return; } // static hosting: the Standard design
   refreshSiteTheme();
+  onAuth((n) => { if (!n.user) syncedFor = null; else syncPref(n.user); });
+  if (net.user) syncPref(net.user);
   store.onChange((k) => { if (k === 'settings') render(); });
   const tick = () => { if (document.visibilityState === 'visible') refreshSiteTheme(); };
   timer = setInterval(tick, POLL_MS);

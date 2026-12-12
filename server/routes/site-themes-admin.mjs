@@ -4,13 +4,14 @@ import { getDb, now } from '../db.mjs';
 import { HttpError, bad } from '../http.mjs';
 import { audit } from '../security.mjs';
 import { mustConfirm, problemsError } from './util.mjs';
-import { currentSiteTheme, siteThemeSettings, saveSiteThemeSettings, listThemes, checkTheme, resetBuiltinThemes, ensureBuiltinThemes, publicTheme, validDate, SITE_THEME_DEFAULTS, DECORATIONS, THEME_TYPES } from '../site-themes.mjs';
+import { nextWindow, hijriAvailable, currentSiteTheme, siteThemeSettings, saveSiteThemeSettings, listThemes, checkTheme, resetBuiltinThemes, ensureBuiltinThemes, publicTheme, validDate, SITE_THEME_DEFAULTS, DECORATIONS, THEME_TYPES } from '../site-themes.mjs';
 
 const SWITCHES = ['detection', 'seasonalEffects', 'holidayDecorations', 'animations'];
 
 async function overview() {
   const c = await currentSiteTheme();
-  return { today: c.today, settings: c.settings, themes: c.themes, active: { theme: c.theme ? c.theme.id : null, reason: c.reason }, decorations: DECORATIONS, types: THEME_TYPES };
+  const themes = c.themes.map((t) => ({ ...t, next: nextWindow(t, c.today) }));
+  return { today: c.today, settings: c.settings, themes, active: { theme: c.theme ? c.theme.id : null, reason: c.reason }, decorations: DECORATIONS, types: THEME_TYPES, islamicCalendar: hijriAvailable() };
 }
 async function themeById(id) {
   await ensureBuiltinThemes();
@@ -76,8 +77,8 @@ export function register(router) {
     let id = 'custom-' + slug(v.name), n = 1;
     while (await d.prepare('SELECT 1 FROM site_themes WHERE id = ?').get(id)) id = `custom-${slug(v.name)}-${++n}`;
     const ts = now();
-    await d.prepare(`INSERT INTO site_themes(id, name, type, builtin, enabled, priority, starts_on, ends_on, recurring, accent, accent2, decoration, created_at, updated_at)
-      VALUES (?,?,?,0,?,?,?,?,?,?,?,?,?,?)`).run(id, v.name, v.type, v.enabled ? 1 : 0, v.priority, v.startsOn, v.endsOn, v.recurring ? 1 : 0, v.accent, v.accent2, v.decoration, ts, ts);
+    await d.prepare(`INSERT INTO site_themes(id, name, type, builtin, enabled, priority, starts_on, ends_on, recurring, accent, accent2, decoration, date_offset, created_at, updated_at)
+      VALUES (?,?,?,0,?,?,?,?,?,?,?,?,0,?,?)`).run(id, v.name, v.type, v.enabled ? 1 : 0, v.priority, v.startsOn, v.endsOn, v.recurring ? 1 : 0, v.accent, v.accent2, v.decoration, ts, ts);
     await audit(ctx, 'sitetheme.create', 'site_theme', id, v);
     return { status: 201, body: { id, ...(await overview()) } };
   }, { auth: true, perm: 'themes:write' });
@@ -96,10 +97,10 @@ export function register(router) {
       await audit(ctx, b.enabled ? 'sitetheme.enable' : 'sitetheme.disable', 'site_theme', cur.id);
       return overview();
     }
-    const { value: v, problems } = checkTheme(b, { builtin: !!cur.builtin });
+    const { value: v, problems } = checkTheme(b, { builtin: !!cur.builtin, id: cur.id });
     if (problems.length) throw problemsError({ list: problems });
-    await d.prepare('UPDATE site_themes SET name = ?, type = ?, enabled = ?, priority = ?, starts_on = ?, ends_on = ?, recurring = ?, accent = ?, accent2 = ?, decoration = ?, updated_at = ? WHERE id = ?')
-      .run(v.name, cur.builtin ? cur.type : v.type, v.enabled ? 1 : 0, v.priority, v.startsOn, v.endsOn, v.recurring ? 1 : 0, v.accent, v.accent2, v.decoration, now(), cur.id);
+    await d.prepare('UPDATE site_themes SET name = ?, type = ?, enabled = ?, priority = ?, starts_on = ?, ends_on = ?, recurring = ?, accent = ?, accent2 = ?, decoration = ?, auto_dates = ?, date_offset = ?, updated_at = ? WHERE id = ?')
+      .run(v.name, cur.builtin ? cur.type : v.type, v.enabled ? 1 : 0, v.priority, v.startsOn, v.endsOn, v.recurring ? 1 : 0, v.accent, v.accent2, v.decoration, v.autoDates, v.dateOffset, now(), cur.id);
     if (!v.enabled) { const s = await siteThemeSettings(); if (s.manual?.id === cur.id) await saveSiteThemeSettings({ ...s, manual: null }, ctx.admin.username); }
     await audit(ctx, 'sitetheme.update', 'site_theme', cur.id, v);
     return overview();
@@ -128,7 +129,7 @@ export function registerPublic(router) {
     }
     return { status: 200, headers: { 'cache-control': 'no-store' }, body: {
       mode: c.settings.mode, today: c.today, reason: preview ? 'preview' : c.reason, preview,
-      theme: publicTheme(theme), decorations: !!c.settings.holidayDecorations, animations: !!c.settings.animations,
+      theme: publicTheme(theme), key: preview ? null : c.key, decorations: !!c.settings.holidayDecorations, animations: !!c.settings.animations,
     } };
   });
 }

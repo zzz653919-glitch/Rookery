@@ -18,7 +18,8 @@ export const DEFAULTS = {
     autoQueen: false,
     engine: 'stockfish',  // 'stockfish' | 'builtin'
     telemetry: true,      // anonymous usage statistics, sent only when the optional admin server is present
-    siteTheme: 'follow',  // seasonal & holiday decorations: 'follow' the website | 'standard' design only
+    siteTheme: 'follow',  // legacy: 'standard' was a permanent opt-out; it is turned into standardFor once (js/site-theme.js)
+    standardFor: null,    // "Restore standard board" for this theme occurrence ('winter@2026-12-01'); the next one shows again
     decorAnimations: true, // decorations may move
   },
   profile: {
