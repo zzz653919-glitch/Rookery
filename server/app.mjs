@@ -22,10 +22,9 @@ import { loadUserSession, USER_COOKIE } from './accounts.mjs';
 import { register as publicRoutes } from './routes/public.mjs';
 import { register as socialRoutes } from './routes/social.mjs';
 import { register as siteThemeRoutes, registerPublic as siteThemePublicRoutes } from './routes/site-themes-admin.mjs';
-import { register as tajribaRoutes } from './routes/tajriba-admin.mjs';
 
 export const router = new Router();
-for (const r of [publicRoutes, siteThemePublicRoutes, authRoutes, contentRoutes, themeRoutes, settingsRoutes, systemRoutes, translationRoutes, userRoutes, gameRoutes, communityRoutes, socialRoutes, communityAdminRoutes, worldRoutes, worldAdminRoutes, siteThemeRoutes, tajribaRoutes]) r(router);
+for (const r of [publicRoutes, siteThemePublicRoutes, authRoutes, contentRoutes, themeRoutes, settingsRoutes, systemRoutes, translationRoutes, userRoutes, gameRoutes, communityRoutes, socialRoutes, communityAdminRoutes, worldRoutes, worldAdminRoutes, siteThemeRoutes]) r(router);
 
 const safeEqual = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -72,7 +71,13 @@ export async function handle(req, res) {
       }
     }
     if (route.opts.auth) {
-      if (!ctx.session) throw new HttpError(401, 'Authentication required.');
+      if (!ctx.session) {
+        // Deny by default. A signed-in player is authenticated but not the administrator: 403. Nobody signed in: 401
+        // (the admin page then shows its Google sign-in, which only ADMIN_EMAIL can pass).
+        const player = await loadUserSession(parseCookies(req)[USER_COOKIE]).catch(() => null);
+        if (player) throw new HttpError(403, 'Administrator access only.');
+        throw new HttpError(401, 'Authentication required.');
+      }
       if (route.opts.perm && !can(ctx.perms, route.opts.perm)) throw new HttpError(403, 'You do not have permission to do this.');
       if (method !== 'GET' && !safeEqual(req.headers['x-csrf-token'], ctx.session.csrf)) throw new HttpError(403, 'Missing or invalid CSRF token.');
     }

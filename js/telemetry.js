@@ -3,7 +3,6 @@
 // just an event type, a lesson/puzzle id, a result and a random per-browser id that is not linked to a person.
 import { store } from './store.js';
 import { remote } from './content.js';
-import { tajribaActive } from './tajriba-mode.js';
 
 const ANON_KEY = 'rookery:anon';
 let queue = [], timer = null;
@@ -15,7 +14,7 @@ function anonId() {
     return id;
   } catch { return null; }
 }
-const enabled = () => remote.available && store.ready && store.get('settings').telemetry !== false && !tajribaActive(); // testing is not usage
+const enabled = () => remote.available && store.ready && store.get('settings').telemetry !== false;
 
 export function track(type, ref = null, level = null, value = null, detail = null) {
   try {

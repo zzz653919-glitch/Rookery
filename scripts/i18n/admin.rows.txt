@@ -1243,257 +1243,29 @@ Draw each theme’s artwork: illustration, pattern, top garland, logo ornament a
 Particles, garland lights and small accents move gently. Off = everything stays still. ||| Bezaklar, gulchambar chiroqlari va kichik detallar sekin harakatlanadi. O'chiq = hammasi qimirlamaydi. ||| Частицы, огоньки гирлянды и мелкие детали плавно двигаются. Выкл. = всё неподвижно.
 When several themes overlap, the highest priority wins (0–100). Ramadan and the two Eids follow the lunar calendar and Thanksgiving moves every year: update their dates every year. ||| Bir nechta mavzu bir vaqtga to'g'ri kelsa, ustuvorligi eng yuqorisi tanlanadi (0–100). Ramazon va ikki hayit oy taqvimiga bog'liq, Minnatdorchilik kuni ham har yili siljiydi: ularning sanalarini har yili yangilang. ||| Если темы пересекаются, побеждает наибольший приоритет (0–100). Рамадан и оба Байрама следуют лунному календарю, а День благодарения каждый год сдвигается: обновляйте их даты ежегодно.
 Design: {name} ||| Dizayn: {name} ||| Дизайн: {name}
-Tajriba ||| Tajriba ||| Тест-центр
 Passed ||| O'tdi ||| Пройден
 Failed ||| Xato ||| Не пройден
-Needs review ||| Ko'rib chiqish kerak ||| Требует проверки
-Not tested ||| Tekshirilmagan ||| Не проверен
-Use a test account ||| Test hisob kerak ||| Нужен тестовый аккаунт
-Friends, invitations and profile changes should be tried with a test account: nothing real is touched. ||| Do'stlar, takliflar va profil o'zgarishlarini test hisob bilan sinang: haqiqiy hech narsaga tegilmaydi. ||| Друзей, приглашения и изменения профиля проверяйте с тестовым аккаунтом: ничего настоящего не затрагивается.
-Safe to browse ||| Ko'rish xavfsiz ||| Безопасно смотреть
-Looking around changes nothing. Progress made here stays in this browser. ||| Ko'rib chiqish hech narsani o'zgartirmaydi. Bu yerdagi natijalar faqat shu brauzerda qoladi. ||| Просмотр ничего не меняет. Прогресс остаётся только в этом браузере.
-Live production ||| Jonli sayt ||| Рабочий сайт
-This page changes the live website. Saving or switching something here is real. ||| Bu sahifa jonli saytni o'zgartiradi. Bu yerda saqlash yoki yoqib-o'chirish haqiqiy amal. ||| Эта страница меняет рабочий сайт. Сохранение или переключение здесь — настоящее действие.
-No specific issue ||| Aniq muammo yo'q ||| Без конкретной проблемы
-UI problem ||| Ko'rinish muammosi ||| Проблема интерфейса
-Broken button or feature ||| Ishlamaydigan tugma yoki funksiya ||| Не работает кнопка или функция
-Wrong data ||| Noto'g'ri ma'lumot ||| Неверные данные
 Other ||| Boshqa ||| Другое
 Test account ||| Test hisob ||| Тестовый аккаунт
-Production ||| Haqiqiy sayt ||| Рабочая среда
-Guest (signed out) ||| Mehmon (kirilmagan) ||| Гость (не вошёл)
-Small phone ||| Kichik telefon ||| Маленький телефон
 Phone ||| Telefon ||| Телефон
-Large phone ||| Katta telefon ||| Большой телефон
-Tablet ||| Planshet ||| Планшет
-Tablet landscape ||| Planshet (yotiq) ||| Планшет (альбомный)
-Laptop ||| Noutbuk ||| Ноутбук
-Desktop ||| Kompyuter ||| Компьютер
-Full HD ||| Full HD ||| Full HD
-The player site in this browser uses the test account {name}. Friend requests, invitations and games stay among test accounts. ||| Bu brauzerda o'yinchi sayti {name} test hisobidan foydalanmoqda. Do'stlik so'rovlari, takliflar va o'yinlar faqat test hisoblar orasida qoladi. ||| Сайт в этом браузере использует тестовый аккаунт {name}. Заявки в друзья, приглашения и партии остаются среди тестовых аккаунтов.
-The player site in this browser is signed in with the real account {name}. Anything done in a preview happens to that real account. Sign in as a test account for safe testing. ||| Bu brauzerda o'yinchi saytiga haqiqiy {name} hisobi bilan kirilgan. Ko'rinishda qilingan har bir amal shu haqiqiy hisobga ta'sir qiladi. Xavfsiz sinash uchun test hisob bilan kiring. ||| Сайт в этом браузере открыт под настоящим аккаунтом {name}. Всё, что делается в превью, происходит с этим аккаунтом. Для безопасной проверки войдите тестовым аккаунтом.
-The player site in this browser is signed out. Browsing is safe; for friends, invitations and profiles sign in as a test account. ||| Bu brauzerda o'yinchi saytidan chiqilgan. Ko'rib chiqish xavfsiz; do'stlar, takliflar va profillar uchun test hisob bilan kiring. ||| В этом браузере сайт открыт без входа. Просмотр безопасен; для друзей, приглашений и профилей войдите тестовым аккаунтом.
-Environment ||| Muhit ||| Среда
-Return to my account ||| Hisobimga qaytish ||| Вернуться в мой аккаунт
-Leave test account ||| Test hisobdan chiqish ||| Выйти из тестового аккаунта
 Test accounts ||| Test hisoblar ||| Тестовые аккаунты
-Back on your account {name}. ||| {name} hisobingizga qaytdingiz. ||| Вы снова в аккаунте {name}.
-Signed out of the test account. ||| Test hisobdan chiqildi. ||| Вы вышли из тестового аккаунта.
-Total tests ||| Jami testlar ||| Всего тестов
-Awaiting review ||| Ko'rib chiqish kutilmoqda ||| Ждут проверки
-Not tested yet ||| Hali tekshirilmagan ||| Ещё не проверено
-Tested ||| Tekshirilgan ||| Проверено
-{pct}% tested · {runs} results recorded ||| {pct}% tekshirildi · {runs} ta natija yozilgan ||| Проверено {pct}% · записано результатов: {runs}
-{done}/{total} tested ||| {done}/{total} tekshirildi ||| Проверено {done}/{total}
-Modules ||| Bo'limlar ||| Разделы
-Start Testing ||| Sinashni boshlash ||| Начать проверку
-Open Preview ||| Ko'rinishni ochish ||| Открыть превью
-View Details ||| Batafsil ||| Подробнее
 All ||| Hammasi ||| Все
 Filter ||| Saralash ||| Фильтр
-This page works on the live website ||| Bu sahifa jonli saytda ishlaydi ||| Эта страница работает на рабочем сайте
-“{name}”: the preview is the real page, and its buttons change the live website for every visitor. Opening it changes nothing; only what you save there does. ||| “{name}”: ko'rinish — haqiqiy sahifa, undagi tugmalar saytni barcha tashrifchilar uchun o'zgartiradi. Ochishning o'zi hech narsani o'zgartirmaydi; faqat u yerda saqlagan narsangiz o'zgaradi. ||| «{name}»: превью — это настоящая страница, и её кнопки меняют сайт для всех посетителей. Открытие ничего не меняет; меняет только то, что вы там сохраните.
-Open anyway ||| Baribir ochish ||| Всё равно открыть
-Screen width ||| Ekran kengligi ||| Ширина экрана
 Page ||| Sahifa ||| Страница
-Current theme (as visitors see it) ||| Joriy mavzu (tashrifchilar ko'rganidek) ||| Текущая тема (как видят посетители)
-Sign in as a test account first. ||| Avval test hisob bilan kiring. ||| Сначала войдите тестовым аккаунтом.
-This module sends friend requests, invitations or changes a profile. ||| Bu bo'lim do'stlik so'rovlari, takliflar yuboradi yoki profilni o'zgartiradi. ||| Этот раздел отправляет заявки в друзья, приглашения или меняет профиль.
-Choose a test account ||| Test hisobni tanlash ||| Выбрать тестовый аккаунт
-Live production page. ||| Jonli sayt sahifasi. ||| Страница рабочего сайта.
-Changes ask for confirmation there as usual. ||| O'zgarishlar u yerda odatdagidek tasdiq so'raydi. ||| Изменения там, как обычно, требуют подтверждения.
-All modules ||| Barcha bo'limlar ||| Все разделы
-Reload ||| Qayta yuklash ||| Перезагрузить
-New tab ||| Yangi oyna ||| Новая вкладка
-Checklist ||| Tekshiruv ro'yxati ||| Чек-лист
-Try each item in the preview, then record what you saw. Every result is kept with your name, the date and the screen width. ||| Har bir bandni ko'rinishda sinab ko'ring va natijani yozing. Har bir natija ismingiz, sana va ekran kengligi bilan saqlanadi. ||| Проверьте каждый пункт в превью и запишите результат. Каждый результат сохраняется с вашим именем, датой и шириной экрана.
-What went wrong? (required) ||| Nima noto'g'ri ishladi? (majburiy) ||| Что пошло не так? (обязательно)
-Notes (optional) ||| Izoh (ixtiyoriy) ||| Заметки (необязательно)
-Notes ||| Izoh ||| Заметки
-Issue type ||| Muammo turi ||| Тип проблемы
-Only PNG, JPEG and WebP screenshots. ||| Faqat PNG, JPEG va WebP skrinshotlar. ||| Только скриншоты PNG, JPEG и WebP.
-The screenshot is larger than 5 MB. ||| Skrinshot 5 MB dan katta. ||| Скриншот больше 5 МБ.
-At most 4 screenshots per result. ||| Bitta natijaga ko'pi bilan 4 ta skrinshot. ||| Не больше 4 скриншотов на результат.
-Remove screenshot ||| Skrinshotni olib tashlash ||| Удалить скриншот
-Describe what went wrong. ||| Nima noto'g'ri ishlaganini yozing. ||| Опишите, что пошло не так.
-Result saved; some screenshots were not accepted. ||| Natija saqlandi; ayrim skrinshotlar qabul qilinmadi. ||| Результат сохранён; некоторые скриншоты не приняты.
-Result saved. ||| Natija saqlandi. ||| Результат сохранён.
-Save result ||| Natijani saqlash ||| Сохранить результат
-You can paste a screenshot here. ||| Bu yerga skrinshotni joylashtirishingiz mumkin. ||| Сюда можно вставить скриншот.
-Attach screenshot ||| Skrinshot qo'shish ||| Прикрепить скриншот
 Pass ||| O'tdi ||| Пройден
 Fail ||| Xato ||| Ошибка
 Test ||| Test ||| Тест
-Last checked ||| Oxirgi tekshiruv ||| Последняя проверка
-Previous results ||| Oldingi natijalar ||| Предыдущие результаты
-No results yet ||| Hali natija yo'q ||| Результатов пока нет
-Results appear here after the first test. ||| Natijalar birinchi testdan keyin shu yerda chiqadi. ||| Результаты появятся здесь после первой проверки.
-Screenshot ||| Skrinshot ||| Скриншот
-Try a different filter. ||| Boshqa saralashni tanlang. ||| Попробуйте другой фильтр.
-Open a module and record the first result. ||| Bo'limni oching va birinchi natijani yozing. ||| Откройте раздел и запишите первый результат.
 Module ||| Bo'lim ||| Раздел
 All results ||| Barcha natijalar ||| Все результаты
-{n} results ||| {n} ta natija ||| {n} результат|{n} результата|{n} результатов
-Use the test account {name}? ||| {name} test hisobidan foydalanilsinmi? ||| Использовать тестовый аккаунт {name}?
-The player site in this browser (all its tabs) switches to this test account. Your account {name} is kept and comes back with “Return to my account”. ||| Bu brauzerdagi o'yinchi sayti (barcha oynalari) shu test hisobga o'tadi. {name} hisobingiz saqlanib qoladi va “Hisobimga qaytish” tugmasi bilan qaytadi. ||| Сайт в этом браузере (во всех вкладках) переключится на этот тестовый аккаунт. Ваш аккаунт {name} сохранится и вернётся кнопкой «Вернуться в мой аккаунт».
-The player site in this browser (all its tabs) switches to this test account until you leave it. ||| Bu brauzerdagi o'yinchi sayti (barcha oynalari) siz chiqmaguningizcha shu test hisobda ishlaydi. ||| Сайт в этом браузере (во всех вкладках) будет работать под этим тестовым аккаунтом, пока вы из него не выйдете.
-Use test account ||| Test hisobdan foydalanish ||| Использовать тестовый аккаунт
-Signed in as {name}. ||| {name} sifatida kirildi. ||| Вход выполнен как {name}.
-In use ||| Ishlatilmoqda ||| Используется
-No level yet ||| Daraja hali yo'q ||| Уровня пока нет
-Online (simulated) ||| Onlayn (sun'iy) ||| В сети (имитация)
 Offline ||| Oflayn ||| Не в сети
-No longer simulated online. ||| Sun'iy onlayn o'chirildi. ||| Имитация присутствия выключена.
-Online for {n} minutes. ||| {n} daqiqa onlayn bo'ladi. ||| В сети {n} минуту.|В сети {n} минуты.|В сети {n} минут.
-Stop online ||| Onlaynni to'xtatish ||| Остановить
-Simulate online ||| Onlayn qilish ||| Имитировать «в сети»
 Leave ||| Chiqish ||| Выйти
-Sign in as ||| Shu hisob bilan kirish ||| Войти как
-Isolated test accounts. ||| Ajratilgan test hisoblar. ||| Изолированные тестовые аккаунты.
-Names start with “tajriba_”. They can only befriend, invite and play other test accounts, never join real tournaments, and never appear in leaderboards, online lists or profiles that real players see. Resetting deletes test accounts only. ||| Nomlari “tajriba_” bilan boshlanadi. Ular faqat boshqa test hisoblar bilan do'stlashadi, taklif yuboradi va o'ynaydi, haqiqiy turnirlarga qo'shila olmaydi hamda haqiqiy o'yinchilar ko'radigan reytinglar, onlayn ro'yxatlar va profillarda ko'rinmaydi. Qayta tiklash faqat test hisoblarni o'chiradi. ||| Имена начинаются с «tajriba_». Они могут дружить, приглашать и играть только с другими тестовыми аккаунтами, не попадают в настоящие турниры и не видны в рейтингах, списках «в сети» и профилях для настоящих игроков. Сброс удаляет только тестовые аккаунты.
-All test accounts already exist. ||| Barcha test hisoblar allaqachon mavjud. ||| Все тестовые аккаунты уже существуют.
-Create test accounts ||| Test hisoblarni yaratish ||| Создать тестовые аккаунты
-Reset test accounts? ||| Test hisoblar qayta tiklansinmi? ||| Сбросить тестовые аккаунты?
-Every test account is deleted with its games, friends, invitations and progress, then the ready-made accounts are created again. Real players are not touched. ||| Har bir test hisob o'yinlari, do'stlari, takliflari va natijalari bilan o'chiriladi, so'ng tayyor hisoblar qayta yaratiladi. Haqiqiy o'yinchilarga tegilmaydi. ||| Все тестовые аккаунты удаляются вместе с партиями, друзьями, приглашениями и прогрессом, затем готовые аккаунты создаются заново. Настоящие игроки не затрагиваются.
-Test accounts were reset. ||| Test hisoblar qayta tiklandi. ||| Тестовые аккаунты сброшены.
-Reset test accounts ||| Test hisoblarni qayta tiklash ||| Сбросить тестовые аккаунты
 Best rating ||| Eng yuqori reyting ||| Лучший рейтинг
-Friends / requests ||| Do'stlar / so'rovlar ||| Друзья / заявки
-No test accounts yet ||| Hali test hisoblar yo'q ||| Тестовых аккаунтов пока нет
-Create the ready-made accounts: a new user, a returning user, a strong player and two friends. ||| Tayyor hisoblarni yarating: yangi foydalanuvchi, qaytgan foydalanuvchi, kuchli o'yinchi va ikki do'st. ||| Создайте готовые аккаунты: новый пользователь, вернувшийся пользователь, сильный игрок и двое друзей.
-Admins only ||| Faqat adminlar uchun ||| Только для администраторов
-Tajriba — testing centre ||| Tajriba — test markazi ||| Tajriba — тест-центр
-Open the real pages of the site at any screen size, test them, and keep a record of what works. ||| Saytning haqiqiy sahifalarini istalgan ekran o'lchamida oching, sinang va nima ishlashini yozib boring. ||| Открывайте настоящие страницы сайта на любом размере экрана, проверяйте их и ведите учёт того, что работает.
-Homepage ||| Bosh sahifa ||| Главная страница
-Hero section and main buttons ||| Bosh blok va asosiy tugmalar ||| Главный блок и основные кнопки
-Mode tiles open the right pages ||| Rejim kartalari to'g'ri sahifalarni ochadi ||| Плитки режимов открывают нужные страницы
-Player card, tournaments and leaders widgets ||| O'yinchi kartasi, turnirlar va yetakchilar bloklari ||| Карточка игрока, виджеты турниров и лидеров
-Live ticker and its links ||| Jonli lenta va havolalari ||| Живая лента и её ссылки
-Chess Games ||| Shaxmat o'yinlari ||| Шахматные партии
-Pieces move by tap and by drag ||| Donalar bosish va sudrash bilan yuradi ||| Фигуры ходят по нажатию и перетаскиванием
-Check, mate, stalemate, castling, en passant, promotion ||| Shoh, mot, pat, rokirovka, o'tib olish, aylantirish ||| Шах, мат, пат, рокировка, взятие на проходе, превращение
-Undo, flip board, resign and draw buttons ||| Qaytarish, taxtani aylantirish, taslim bo'lish va durang tugmalari ||| Кнопки отмены, разворота доски, сдачи и ничьей
-Move list and captured pieces ||| Yurishlar ro'yxati va olingan donalar ||| Список ходов и взятые фигуры
-Clocks are readable and count correctly ||| Soatlar aniq ko'rinadi va to'g'ri sanaydi ||| Часы хорошо видны и правильно идут
-Local game ||| Bir qurilmada o'yin ||| Игра на одном устройстве
 Play hub ||| O'yin markazi ||| Центр игры
 Online play ||| Onlayn o'yin ||| Игра онлайн
-Play Against Computer ||| Kompyuterga qarshi o'yin ||| Игра с компьютером
-Every level starts a game ||| Har bir daraja o'yinni boshlaydi ||| Каждый уровень запускает партию
-The engine answers every move ||| Dvijok har bir yurishga javob beradi ||| Движок отвечает на каждый ход
-Practice mode hints and take-backs ||| Mashq rejimi: maslahat va yurishni qaytarish ||| Режим тренировки: подсказки и возврат ходов
-Game-over dialog, rematch and new game ||| O'yin tugashi oynasi, revansh va yangi o'yin ||| Окно конца партии, реванш и новая партия
 Friends ||| Do'stlar ||| Друзья
-Friends list, avatars, online dot and ratings ||| Do'stlar ro'yxati, avatarlar, onlayn belgisi va reytinglar ||| Список друзей, аватары, отметка «в сети» и рейтинги
 Add a friend by username ||| Foydalanuvchi nomi bo'yicha do'st qo'shish ||| Добавить друга по имени
-Remove a friend (with confirmation) ||| Do'stni o'chirish (tasdiq bilan) ||| Удалить друга (с подтверждением)
-Challenge an offline friend ||| Oflayn do'stga chaqiruv yuborish ||| Вызов друга не в сети
-Empty state without friends ||| Do'stlar yo'qligidagi holat ||| Пустой экран без друзей
-Online Players ||| Onlayn o'yinchilar ||| Игроки в сети
-Online list updates within seconds ||| Onlayn ro'yxat bir necha soniyada yangilanadi ||| Список «в сети» обновляется за секунды
-Search among online players ||| Onlayn o'yinchilar orasida qidirish ||| Поиск среди игроков в сети
-Invite and add-friend buttons on the cards ||| Kartalardagi taklif va do'st qo'shish tugmalari ||| Кнопки приглашения и добавления в друзья на карточках
-Game Invitations ||| O'yin takliflari ||| Приглашения в игру
-Send an invitation with a time control ||| Vaqt nazorati bilan taklif yuborish ||| Отправить приглашение с контролем времени
-Incoming invitation pop-up with countdown ||| Kelgan taklif oynasi va teskari sanoq ||| Окно входящего приглашения с отсчётом
-Accepting starts the game for both players ||| Qabul qilish ikkala o'yinchi uchun o'yinni boshlaydi ||| Принятие начинает партию у обоих игроков
-Decline, cancel and expiry messages ||| Rad etish, bekor qilish va muddat tugashi xabarlari ||| Сообщения об отказе, отмене и истечении
-Friend Requests ||| Do'stlik so'rovlari ||| Заявки в друзья
-Send a friend request ||| Do'stlik so'rovini yuborish ||| Отправить заявку в друзья
-Accept and decline a request ||| So'rovni qabul qilish va rad etish ||| Принять и отклонить заявку
-Cancel a sent request ||| Yuborilgan so'rovni bekor qilish ||| Отменить отправленную заявку
-Request count badge in the menu ||| Menyudagi so'rovlar soni belgisi ||| Счётчик заявок в меню
 Daily puzzle ||| Kunlik masala ||| Задача дня
-Right and wrong moves are judged correctly ||| To'g'ri va noto'g'ri yurishlar to'g'ri baholanadi ||| Верные и неверные ходы оцениваются правильно
-Hint and show solution ||| Maslahat va yechimni ko'rsatish ||| Подсказка и показ решения
-Topic training and levels ||| Mavzular bo'yicha mashq va darajalar ||| Тренировка по темам и уровни
-Streak and accuracy counters ||| Ketma-ketlik va aniqlik hisoblagichlari ||| Счётчики серии и точности
-Training and Learning ||| Mashq va o'rganish ||| Обучение и тренировка
-Learning path for the chosen level ||| Tanlangan daraja uchun o'quv yo'li ||| Учебный путь для выбранного уровня
-Open and finish a lesson ||| Darsni ochish va tugatish ||| Открыть и пройти урок
-Openings explorer ||| Debyutlar bo'limi ||| Справочник дебютов
 Endgame trainer ||| Endshpil mashqlari ||| Тренажёр эндшпиля
 Placement test ||| Darajani aniqlash testi ||| Тест на определение уровня
-Learning path ||| O'quv yo'li ||| Учебный путь
-Overview page ||| Umumiy sahifa ||| Обзорная страница
-News list and article page ||| Yangiliklar ro'yxati va maqola sahifasi ||| Список новостей и страница статьи
-Results and game viewer ||| Natijalar va o'yinni ko'rish ||| Результаты и просмотр партий
-Tournament calendar and filters ||| Turnirlar taqvimi va saralash ||| Календарь турниров и фильтры
-Search players, tournaments, games and news ||| O'yinchilar, turnirlar, o'yinlar va yangiliklarni qidirish ||| Поиск игроков, турниров, партий и новостей
-Watch Games ||| O'yinlarni tomosha qilish ||| Смотреть партии
-Live games list ||| Jonli o'yinlar ro'yxati ||| Список партий в прямом эфире
-Following a game move by move ||| O'yinni yurishma-yurish kuzatish ||| Следить за партией ход за ходом
-Official broadcasts page ||| Rasmiy translyatsiyalar sahifasi ||| Страница официальных трансляций
-Tournament list and countdowns ||| Turnirlar ro'yxati va teskari sanoq ||| Список турниров и обратный отсчёт
-Tournament page and standings ||| Turnir sahifasi va jadval ||| Страница турнира и таблица
-Test accounts are refused when joining (by design) ||| Test hisoblar qo'shilmaydi (atayin shunday) ||| Тестовые аккаунты не принимаются (так задумано)
 Leaderboards ||| Reytinglar ||| Рейтинги
-Category tabs ||| Toifa bo'limlari ||| Вкладки категорий
-Ranks, ratings and player links ||| O'rinlar, reytinglar va o'yinchi havolalari ||| Места, рейтинги и ссылки на игроков
-Empty state ||| Bo'sh holat ||| Пустое состояние
-User Profiles ||| Foydalanuvchi profillari ||| Профили пользователей
-Own profile: ratings, statistics, achievements ||| O'z profili: reytinglar, statistika, yutuqlar ||| Свой профиль: рейтинги, статистика, достижения
-Another player's profile ||| Boshqa o'yinchi profili ||| Профиль другого игрока
-Edit profile (bio, country) ||| Profilni tahrirlash (bio, mamlakat) ||| Редактирование профиля (о себе, страна)
-Recent games list ||| So'nggi o'yinlar ro'yxati ||| Список последних партий
-Own profile ||| O'z profili ||| Свой профиль
-Another test player ||| Boshqa test o'yinchi ||| Другой тестовый игрок
-Profile Image Upload ||| Profil rasmini yuklash ||| Загрузка фото профиля
-Choose or drop a picture ||| Rasmni tanlash yoki tashlash ||| Выбрать или перетащить фото
-Crop, move and zoom ||| Kesish, surish va kattalashtirish ||| Обрезка, сдвиг и масштаб
-Upload progress and saving ||| Yuklash jarayoni va saqlash ||| Ход загрузки и сохранение
-Replace and remove the picture ||| Rasmni almashtirish va o'chirish ||| Замена и удаление фото
-Wrong file type and too-large file messages ||| Noto'g'ri fayl turi va juda katta fayl xabarlari ||| Сообщения о неверном типе и слишком большом файле
-Notifications ||| Bildirishnomalar ||| Уведомления
-Pop-ups for requests and invitations ||| So'rov va takliflar uchun qalqib chiquvchi oynalar ||| Всплывающие окна для заявок и приглашений
-Badges in the menu and bottom bar ||| Menyu va pastki paneldagi belgilar ||| Значки в меню и нижней панели
-Marking notifications as read ||| Bildirishnomalarni o'qilgan deb belgilash ||| Отметка уведомлений прочитанными
-Language switch (English, O'zbekcha, Русский) ||| Tilni almashtirish (English, O'zbekcha, Русский) ||| Переключение языка (English, O'zbekcha, Русский)
-Dark and light theme ||| Qorong'i va yorug' mavzu ||| Тёмная и светлая тема
-Board and piece styles ||| Taxta va donalar uslubi ||| Стили доски и фигур
-Change password and sign out ||| Parolni almashtirish va chiqish ||| Смена пароля и выход
-Seasonal & Holiday Themes ||| Fasl va bayram mavzulari ||| Сезонные и праздничные темы
-Every holiday and season design can be previewed ||| Har bir bayram va fasl dizaynini ko'rish mumkin ||| Каждый праздничный и сезонный дизайн можно посмотреть
-Corner pictures visible on desktop ||| Burchak rasmlari kompyuterda ko'rinadi ||| Угловые картинки видны на компьютере
-Decorations on phones ||| Telefonlardagi bezaklar ||| Украшения на телефонах
-No decoration covers the chess board ||| Hech bir bezak shaxmat taxtasini yopmaydi ||| Украшения не закрывают доску
-Automatic schedule and current theme ||| Avtomatik jadval va joriy mavzu ||| Автоматическое расписание и текущая тема
-Activate and deactivate a theme ||| Mavzuni yoqish va o'chirish ||| Включение и выключение темы
-Edit dates, colours and decoration ||| Sanalar, ranglar va bezakni tahrirlash ||| Редактирование дат, цветов и оформления
-Preview link opens the design ||| Ko'rish havolasi dizaynni ochadi ||| Ссылка превью открывает дизайн
-Responsive Design ||| Moslashuvchan dizayn ||| Адаптивный дизайн
-Phones 320–430 px: no sideways scrolling or overlap ||| Telefonlar 320–430 px: yonga aylantirish va ustma-ust tushish yo'q ||| Телефоны 320–430 px: без горизонтальной прокрутки и наложений
-Tablets 768–1024 px ||| Planshetlar 768–1024 px ||| Планшеты 768–1024 px
-Desktops 1280–1920 px ||| Kompyuterlar 1280–1920 px ||| Компьютеры 1280–1920 px
-Bottom bar, drawer and "More" sheet on phones ||| Telefonlarda pastki panel, yon menyu va "Yana" oynasi ||| Нижняя панель, боковое меню и окно «Ещё» на телефонах
-Analysis Board ||| Tahlil taxtasi ||| Доска анализа
-Load a PGN and step through it ||| PGN yuklash va yurishma-yurish ko'rish ||| Загрузить PGN и пройти по ходам
-Engine evaluation and best move ||| Dvijok bahosi va eng yaxshi yurish ||| Оценка движка и лучший ход
-Progress & Achievements ||| Natijalar va yutuqlar ||| Прогресс и достижения
-Progress numbers match what was done ||| Natija raqamlari bajarilgan ishga mos ||| Цифры прогресса совпадают с сделанным
-Achievements unlock ||| Yutuqlar ochiladi ||| Достижения открываются
-Sign-up & Sign-in ||| Ro'yxatdan o'tish va kirish ||| Регистрация и вход
-Registration form and its messages ||| Ro'yxatdan o'tish shakli va xabarlari ||| Форма регистрации и её сообщения
-Sign in and sign out ||| Kirish va chiqish ||| Вход и выход
-New visitor: level step and welcome ||| Yangi tashrifchi: daraja tanlash va xush kelibsiz ||| Новый посетитель: выбор уровня и приветствие
-Home (sign-in buttons) ||| Bosh sahifa (kirish tugmalari) ||| Главная (кнопки входа)
-Welcome / level step ||| Xush kelibsiz / daraja tanlash ||| Приветствие / выбор уровня
-Admin Panel ||| Admin panel ||| Админ-панель
-Every admin page opens ||| Har bir admin sahifasi ochiladi ||| Каждая страница админки открывается
-Tables, filters and paging ||| Jadvallar, saralash va sahifalash ||| Таблицы, фильтры и страницы
-Forms validate and save ||| Shakllar tekshiradi va saqlaydi ||| Формы проверяют и сохраняют данные
-New user (first visit, no level yet) ||| Yangi foydalanuvchi (birinchi tashrif, darajasi yo'q) ||| Новый пользователь (первый визит, без уровня)
-Returning user (intermediate, has friends) ||| Qaytgan foydalanuvchi (o'rta daraja, do'stlari bor) ||| Вернувшийся пользователь (средний уровень, есть друзья)
-Strong player (expert, high ratings) ||| Kuchli o'yinchi (ekspert, yuqori reyting) ||| Сильный игрок (эксперт, высокий рейтинг)
-Friend of the returning user ||| Qaytgan foydalanuvchining do'sti ||| Друг вернувшегося пользователя
-Sent a friend request to the returning user ||| Qaytgan foydalanuvchiga do'stlik so'rovi yuborgan ||| Отправил заявку в друзья вернувшемуся пользователю
-Custom test account ||| Boshqa test hisob ||| Другой тестовый аккаунт
 Elementary ||| Boshlang'ich+ ||| Начальный+
-Unknown test. ||| Noma'lum test. ||| Неизвестный тест.
-Choose a result: passed, failed or needs review. ||| Natijani tanlang: o'tdi, xato yoki ko'rib chiqish kerak. ||| Выберите результат: пройден, не пройден или требует проверки.
-Result not found. ||| Natija topilmadi. ||| Результат не найден.
-A test-account name is already used by a real account; nothing was changed. ||| Test hisob nomi haqiqiy hisobda band; hech narsa o'zgartirilmadi. ||| Имя тестового аккаунта уже занято настоящим аккаунтом; ничего не изменено.
-Test account not found. ||| Test hisob topilmadi. ||| Тестовый аккаунт не найден.
-Resetting requires confirmation. ||| Qayta tiklash uchun tasdiq kerak. ||| Для сброса нужно подтверждение.
-This test account is banned. ||| Bu test hisob bloklangan. ||| Этот тестовый аккаунт заблокирован.
-This browser is signed in with a real account, not a test account. ||| Bu brauzerda test hisob emas, haqiqiy hisob bilan kirilgan. ||| В этом браузере выполнен вход в настоящий аккаунт, а не в тестовый.

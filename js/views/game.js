@@ -7,7 +7,7 @@ import { avatarHtml, flag, ratingText } from '../ui/user.js';
 import { play as sfx, moveSound } from '../sound.js';
 import { t, tn } from '../i18n/core.js';
 import { net, get, post, ApiError } from '../net.js';
-import { watchGame, onGame, onChat, sendSocket } from '../realtime.js';
+import { watchGame, onGame, onChat, sendSocket, isSocket } from '../realtime.js';
 import { ensureSignedIn } from '../auth-ui.js';
 
 const REASONS = {
@@ -273,22 +273,48 @@ export async function mount(root, { params, navigate }) {
     log.innerHTML = chat.length ? chat.map((m) => `<div class="msg ${m.username === net.user?.username ? 'mine' : ''}"><b>${esc(m.username)}</b> ${esc(m.text)}</div>`).join('') : `<div class="muted small">${t('No messages yet.')}</div>`;
     log.scrollTop = log.scrollHeight;
   }
-  async function loadChat() { if (!myColor()) return; try { chat = (await get('/api/games/' + id + '/chat')).messages; renderChat(); } catch { /* not a player */ } }
+  // a message is added once, whichever way it arrives (the send reply, the socket or polling)
+  function addChat(list, fromOthers) {
+    let added = false;
+    for (const m of list || []) if (m && !chat.some((c) => c.id === m.id)) { chat.push(m); added = true; if (fromOthers && m.username !== net.user?.username) sfx('move'); }
+    if (added) { chat.sort((a, b) => a.id - b.id); renderChat(); }
+  }
+  // The cursor only moves with what the server listed: a message I just sent can have a higher id than one my friend
+  // sent a moment earlier, so it must not make the next fetch skip theirs.
+  let chatCursor = 0;
+  async function loadChat(fromOthers = false) {
+    if (!myColor()) return;
+    try {
+      const list = (await get('/api/games/' + id + '/chat' + (chatCursor ? '?after=' + chatCursor : ''))).messages || [];
+      for (const m of list) chatCursor = Math.max(chatCursor, m.id);
+      addChat(list, fromOthers);
+    } catch { /* offline or not a player: retried */ }
+  }
+  // without a WebSocket (serverless hosting) new messages are fetched every few seconds while the chat is shown
+  let chatTimer = null, chatSending = false;
+  const pollChat = async () => {
+    chatTimer = null; if (disposed) return;
+    if (!isSocket() && !$('#chat-card').hidden && !document.hidden) await loadChat(true);
+    if (!disposed) chatTimer = setTimeout(pollChat, document.hidden ? 6000 : 2500);
+  };
+  chatTimer = setTimeout(pollChat, 2500);
   $('#chat-form').onsubmit = async (e) => {
-    e.preventDefault(); const inp = $('#chat-in'); const text = inp.value.trim(); if (!text) return;
-    inp.value = '';
-    try { await post('/api/games/' + id + '/chat', { text }); } catch (ex) { toast(t(ex.message), 'bad'); inp.value = text; }
+    e.preventDefault(); const inp = $('#chat-in'); const btn = $('#chat-form button'); const text = inp.value.trim();
+    if (!text || chatSending) return;
+    chatSending = true; btn.disabled = true; inp.value = '';
+    try { addChat([await post('/api/games/' + id + '/chat', { text })]); } catch (ex) { toast(t(ex.message), 'bad'); inp.value = text; }
+    chatSending = false; btn.disabled = false; inp.focus();
   };
 
   // ---------------------------------------------------------------- wiring
   $('#live-btn').onclick = () => setReview(null);
   const offGame = onGame((ns) => accept(ns));
-  const offChat = onChat((m) => { if (m.game === id && !chat.some((c) => c.id === m.msg.id)) { chat.push(m.msg); renderChat(); if (m.msg.username !== net.user?.username) sfx('move'); } });
+  const offChat = onChat((m) => { if (m.game === id) addChat([m.msg], true); });
   const unwatch = watchGame(id);
   tickTimer = setInterval(tick, 100);
   const keys = (e) => { if (e.target.matches('input,textarea,select')) return; const h = g.history(); const cur = review === null ? h.length - 1 : review; if (e.key === 'ArrowLeft' && cur >= 0) { e.preventDefault(); setReview(cur - 1 < 0 ? -1 : cur - 1); } else if (e.key === 'ArrowRight' && review !== null) { e.preventDefault(); setReview(review + 1 >= h.length - 1 ? null : review + 1); } };
   document.addEventListener('keydown', keys);
   refreshAll(); loadChat(); renderChat();
 
-  return () => { disposed = true; clearInterval(tickTimer); offGame(); offChat(); unwatch(); document.removeEventListener('keydown', keys); board?.destroy(); };
+  return () => { disposed = true; clearInterval(tickTimer); clearTimeout(chatTimer); offGame(); offChat(); unwatch(); document.removeEventListener('keydown', keys); board?.destroy(); };
 }

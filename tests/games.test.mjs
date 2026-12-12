@@ -179,3 +179,47 @@ test('private games are joined with a 6-character code (no look-alike characters
   for (let i = 0; i < 3; i++) { const x = await late.post('/api/games/room', { base: 180, inc: 2 }); codes.add((await late.get('/api/games/' + x.json.id)).json.code); }
   assert.equal(codes.size, 3);
 });
+
+test('a leftover test account (users.is_test) cannot join a real player\'s game, by code or by id', async () => {
+  const host = await player('HaqiqiyEga'), tester = await player('EskiTest');
+  dbWrite('UPDATE users SET is_test = 1 WHERE id = ?', tester.me.id);
+  const r = await host.post('/api/games/room', { base: 300, inc: 0 }); assert.equal(r.status, 201, r.text);
+  const code = (await host.get('/api/games/' + r.json.id)).json.code;
+  assert.equal((await tester.post('/api/games/join-code', { code })).status, 404);
+  assert.equal((await tester.post(`/api/games/${r.json.id}/join`, {})).status, 404);
+  assert.equal((await host.get('/api/games/' + r.json.id)).json.status, 'waiting', 'the real game is untouched');
+});
+
+test('friend games: nothing is cancelled while the host is away before the first move; the clock starts with the first move', async () => {
+  const host = await player('DoEga'), friend = await player('DoDost');
+  const r = await host.post('/api/games/room', { base: 300, inc: 0, color: 'w' });
+  const code = (await host.get('/api/games/' + r.json.id)).json.code;
+  const j = await friend.post('/api/games/join-code', { code });
+  assert.equal(j.json.status, 'active'); assert.equal(j.json.friendly, true); assert.equal(j.json.clock.running, false, 'no clock before the first move');
+  // the host was away for 5 minutes (e.g. sending the code in a messenger): the game is still there
+  dbWrite('UPDATE games SET turn_since = turn_since - 300000 WHERE id = ?', r.json.id);
+  let v = (await host.get('/api/games/' + r.json.id)).json;
+  assert.equal(v.status, 'active'); assert.equal(v.clock.w, 300000, "White's clock did not run");
+  // White's first move starts Black's clock
+  v = (await mv(host, r.json.id, 'e2e4')).json;
+  assert.equal(v.clock.running, true);
+  dbWrite('UPDATE games SET turn_since = turn_since - 20000 WHERE id = ?', r.json.id);
+  v = (await friend.get('/api/games/' + r.json.id)).json;
+  assert.ok(v.clock.b <= 280000 && v.clock.b > 270000, 'Black is thinking on the clock: ' + v.clock.b);
+  assert.equal(v.clock.w, 300000);
+  v = (await mv(friend, r.json.id, 'e7e5')).json;
+  assert.ok(v.clock.b <= 280000, 'the time Black used is kept');
+  // a friendly game nobody starts is closed quietly after a long time, without a result
+  const r2 = await host.post('/api/games/room', { base: 300, inc: 0, color: 'w' });
+  await friend.post('/api/games/join-code', { code: (await host.get('/api/games/' + r2.json.id)).json.code });
+  dbWrite('UPDATE games SET turn_since = turn_since - 31 * 60000 WHERE id = ?', r2.json.id);
+  v = (await host.get('/api/games/' + r2.json.id)).json;
+  assert.equal(v.status, 'aborted');
+});
+
+test('matchmade games keep the 90-second first-move rule', async () => {
+  const { id, white } = await matched(await player('QoidaA'), await player('QoidaB'), 180, 0);
+  assert.equal((await white.get('/api/games/' + id)).json.friendly, false);
+  dbWrite('UPDATE games SET turn_since = turn_since - 120000 WHERE id = ?', id);
+  assert.equal((await white.get('/api/games/' + id)).json.status, 'aborted');
+});

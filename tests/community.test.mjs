@@ -127,3 +127,18 @@ test('built-in news in three languages, recurring arena schedule, recent finishe
   assert.equal((await b.post(`/api/games/${room.id}/resign`)).status, 200);
   const recent = (await anon.get('/api/games/recent')).json.games; assert.ok(recent.some((g) => g.id === room.id && g.result === '1-0'));
 });
+
+test('game chat: ?after returns only newer messages, so pages without a WebSocket can poll it cheaply', async () => {
+  const mk = async (n) => { const c = client(srv.base); const r = await c.post('/api/register', { username: n, password: 'Rook-7788-x' }); c.cookie = r.setCookie.split(';')[0]; c.csrf = r.json.csrf; return c; };
+  const a = await mk('ChatA1'), b = await mk('ChatB1');
+  const room = await a.post('/api/games/room', { base: 300, inc: 0 });
+  const code = (await a.get('/api/games/' + room.json.id)).json.code;
+  assert.equal((await b.post('/api/games/join-code', { code })).status, 200);
+  const m1 = await a.post(`/api/games/${room.json.id}/chat`, { text: 'salom' });
+  assert.equal(m1.status, 200); assert.equal(typeof m1.json.id, 'number'); assert.equal(m1.json.username, 'ChatA1');
+  const m2 = await b.post(`/api/games/${room.json.id}/chat`, { text: 'omad' });
+  const newer = (await a.get(`/api/games/${room.json.id}/chat?after=${m1.json.id}`)).json.messages;
+  assert.deepEqual(newer.map((m) => m.text), ['omad']);
+  assert.equal((await a.get(`/api/games/${room.json.id}/chat?after=${m2.json.id}`)).json.messages.length, 0);
+  assert.equal((await a.get(`/api/games/${room.json.id}/chat?after=x`)).json.messages.length, 2, 'a bad value means everything');
+});

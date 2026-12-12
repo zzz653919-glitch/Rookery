@@ -168,7 +168,9 @@ export function register(router) {
   };
   router.add('GET', '/api/games/:id/chat', async (ctx) => {
     await chatGame(ctx);
-    const rows = await getDb().prepare('SELECT c.id, c.text, c.ts, u.username FROM game_chat c JOIN users u ON u.id = c.user_id WHERE c.game_id = ? ORDER BY c.id DESC LIMIT 100').all(ctx.params.id);
+    // ?after=<id>: only newer messages (the page polls this where the host has no WebSocket, e.g. serverless hosting)
+    const after = /^\d{1,15}$/.test(ctx.query.after || '') ? Number(ctx.query.after) : 0;
+    const rows = await getDb().prepare('SELECT c.id, c.text, c.ts, u.username FROM game_chat c JOIN users u ON u.id = c.user_id WHERE c.game_id = ? AND c.id > ? ORDER BY c.id DESC LIMIT 100').all(ctx.params.id, after);
     return { messages: rows.reverse() };
   }, { user: true });
   router.add('POST', '/api/games/:id/chat', async (ctx) => {

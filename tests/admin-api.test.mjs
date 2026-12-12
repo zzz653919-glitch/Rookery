@@ -202,8 +202,9 @@ test('a player account (regular user session) gets no admin access', async () =>
   assert.equal(reg.status, 201, reg.text);
   const playerCookie = reg.headers.getSetCookie().find((x) => x.startsWith('rk_user=')).split(';')[0];
   assert.equal((await anon.get('/api/me', { headers: { cookie: playerCookie } })).status, 200, 'player sign-in still works');
-  assert.equal((await anon.get('/api/admin/dashboard', { headers: { cookie: playerCookie } })).status, 401);
-  assert.equal((await anon.get('/api/admin/dashboard', { headers: { cookie: playerCookie.replace('rk_user', 'rk_admin') } })).status, 401);
+  // signed in, but not the administrator: 403 (tests/admin-only-email.test.mjs walks every route)
+  assert.equal((await anon.get('/api/admin/dashboard', { headers: { cookie: playerCookie } })).status, 403);
+  assert.equal((await anon.get('/api/admin/dashboard', { headers: { cookie: playerCookie.replace('rk_user', 'rk_admin') } })).status, 401, 'a player token is no admin token');
 });
 
 test('logout, "sign out everywhere", idle and absolute expiry', async () => {

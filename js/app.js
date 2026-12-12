@@ -9,7 +9,6 @@ import { connect, reconnect, onNotify } from './realtime.js';
 import { startSocial, onSocial } from './social.js';
 import { startSync, reconcileLevel } from './sync.js';
 import { startSiteTheme } from './site-theme.js';
-import { startTajribaBanner } from './tajriba-mode.js';
 import { openAuth, showAuthPrompt } from './auth-ui.js';
 import { avatarHtml, flag } from './ui/user.js';
 import { installErrorReporting, track } from './telemetry.js';
@@ -134,6 +133,21 @@ function setDrawer(open) {
   if (open) side?.querySelector('.nav a, a, button')?.focus({ preventScroll: true });
 }
 
+// The Admin links are shown only while this browser holds a valid administrator session, as the server reports it
+// (GET /api/admin/session checks the HttpOnly admin cookie and that its owner is ADMIN_EMAIL). Nothing on the page can
+// switch them on; and hiding them is only cosmetic: every /api/admin endpoint is protected on the server.
+let adminCheckedAt = 0;
+async function refreshAdminLinks(force = false) {
+  const links = document.querySelectorAll('.admin-link');
+  if (!links.length) return;
+  if (!net.available) { links.forEach((a) => { a.hidden = true; }); return; }
+  if (!force && Date.now() - adminCheckedAt < 30000) return;
+  adminCheckedAt = Date.now();
+  let admin = false;
+  try { admin = (await get('/api/admin/session')).authenticated === true; } catch { admin = false; }
+  document.querySelectorAll('.admin-link').forEach((a) => { a.hidden = !admin; });
+}
+
 function buildShell() {
   const app = appEl();
   app.hidden = false;
@@ -146,7 +160,7 @@ function buildShell() {
       <div class="sidebar-foot">
         <div id="user-box"></div>
         <div class="streak-chip" id="streak-chip">${icon('flame', 22)}<div><span id="streak-n">0</span><small id="streak-sub">${t('Learn something today')}</small></div></div>
-        <a class="btn sm block admin-link" href="/admin/" id="admin-link">${icon('lock', 16)} ${t('Admin')}</a>
+        <a class="btn sm block admin-link" href="/admin/" id="admin-link" hidden>${icon('lock', 16)} ${t('Admin')}</a>
         <div class="row foot-tools">${langSelect('lang-sel')}<button class="theme-toggle" id="theme-btn" type="button"></button></div>
       </div>
     </aside>
@@ -155,7 +169,7 @@ function buildShell() {
         <button class="btn icon-btn ghost menu-btn" id="menu-btn" type="button" aria-label="${t('Menu')}" aria-controls="sidebar" aria-expanded="false">${icon('menu', 22)}</button>
         <a class="brand" href="#/home">${LOGO_TOP}<div class="brand-name">Mateo</div></a>
         <div class="grow"></div>
-        <a class="btn sm ghost admin-link" href="/admin/">${t('Admin')}</a>
+        <a class="btn sm ghost admin-link" href="/admin/" hidden>${t('Admin')}</a>
         <div id="top-user"></div>
         <button class="btn icon-btn ghost" id="theme-btn-m" type="button" aria-label="${t('Switch theme')}"></button>
       </header>
@@ -177,7 +191,9 @@ function buildShell() {
   updateThemeButtons();
   updateStreak();
   renderUser();
-  onAuth(() => { renderUser(); pollBadges(); });
+  onAuth(() => { renderUser(); pollBadges(); refreshAdminLinks(); });
+  refreshAdminLinks();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAdminLinks(); });
   onNotify((m) => { if (m.kind === 'challenge') toast(t('{name} challenged you to a game', { name: m.from }), 'good'); pollBadges(); });
   onSocial((s, news) => { if (news.length) pollBadges(); });
   setInterval(pollBadges, 45000);
@@ -294,7 +310,6 @@ async function boot() {
   try { if (!sessionStorage.getItem('rk_visit')) { sessionStorage.setItem('rk_visit', '1'); track('visit', null, getLang()); } } catch { /* storage blocked */ }
   applyTheme();
   buildShell();
-  startTajribaBanner({ net, onAuth, t, esc });
   startSiteTheme();
   syncOffline();
   window.addEventListener('offline', syncOffline);

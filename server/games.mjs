@@ -15,6 +15,11 @@ events.setMaxListeners(0);
 // Offered time controls [seconds, increment seconds]
 export const TIME_CONTROLS = [[60, 0], [60, 1], [120, 1], [180, 0], [180, 2], [300, 0], [300, 3], [600, 0], [600, 5], [900, 10], [1800, 0]];
 const WAIT_ROOM_MS = 30 * 60000, FIRST_MOVE_MS = 90000, QUEUE_STALE_MS = 25000;
+// Friendly games (server/migrations/018_friendly_games.sql) run their clocks from the first move on and only close a
+// game nobody has started after this long, quietly (nothing counts, nobody loses).
+const FRIEND_IDLE_MS = 30 * 60000;
+// how many moves must be played before the clocks run: 1 for friendly games, 2 (both players moved) otherwise
+const clockFrom = (row) => (row.friendly ? 1 : 2);
 const ms = () => Date.now();
 const newId = () => randomBytes(6).toString('base64url').replace(/[-_]/g, 'x').slice(0, 8).toLowerCase();
 // Join codes for private games: 6 characters without look-alikes (no 0/O, 1/I/L), easy to read out and type.
@@ -53,7 +58,7 @@ function canMate(g, color) {
 // Remaining clock time of a side at this moment.
 function clocks(row) {
   let w = row.wtime, b = row.btime;
-  if (row.status === 'active' && row.moves.length >= 2 && row.turn_since) {
+  if (row.status === 'active' && row.moves.length >= clockFrom(row) && row.turn_since) {
     const used = Math.max(0, ms() - row.turn_since);
     if (row.moves.length % 2 === 0) w = Math.max(0, w - used); else b = Math.max(0, b - used);
   }
@@ -91,15 +96,15 @@ async function settle(id) {
   const t = ms();
   let action = null;
   if (row.status === 'waiting' && t - Date.parse(row.created_at) > WAIT_ROOM_MS) action = 'expire';
-  else if (row.status === 'active' && row.moves.length < 2 && t - (row.turn_since || Date.parse(row.started_at)) > FIRST_MOVE_MS) action = 'abandon';
-  else if (row.status === 'active' && row.moves.length >= 2 && clocks(row)[row.moves.length % 2 === 0 ? 'w' : 'b'] <= 0) action = 'flag';
+  else if (row.status === 'active' && row.moves.length < clockFrom(row) && t - (row.turn_since || Date.parse(row.started_at)) > (row.friendly ? FRIEND_IDLE_MS : FIRST_MOVE_MS)) action = 'abandon';
+  else if (row.status === 'active' && row.moves.length >= clockFrom(row) && clocks(row)[row.moves.length % 2 === 0 ? 'w' : 'b'] <= 0) action = 'flag';
   if (!action) return row;
   return tx(async (db) => {
     row = await load(id, db);
     if (!row || !['waiting', 'active'].includes(row.status)) return row;
     if (action === 'expire') await finish(db, row, '*', 'expired', 'aborted');
     else if (action === 'abandon') await finish(db, row, '*', 'aborted: no first move', 'aborted');
-    else if (row.moves.length >= 2 && clocks(row)[row.moves.length % 2 === 0 ? 'w' : 'b'] <= 0) {
+    else if (row.moves.length >= clockFrom(row) && clocks(row)[row.moves.length % 2 === 0 ? 'w' : 'b'] <= 0) {
       const loser = row.moves.length % 2 === 0 ? 'w' : 'b';
       const g = replay(row.moves);
       const winner = loser === 'w' ? 'b' : 'w';
@@ -132,7 +137,7 @@ export async function viewOf(row) {
     id: row.id, kind: row.kind, category: row.category, base: row.base_ms / 1000, inc: row.inc_ms / 1000,
     status: row.status, result: row.result, reason: row.reason, version: row.version,
     fen: g.fen(), turn: g.turn(), moves: row.moves, sans, startFen: START_FEN,
-    check: g.checkSquare(), clock: { w: c.w, b: c.b, running: row.status === 'active' && row.moves.length >= 2 }, serverTime: ms(),
+    check: g.checkSquare(), clock: { w: c.w, b: c.b, running: row.status === 'active' && row.moves.length >= clockFrom(row) }, friendly: !!row.friendly, serverTime: ms(),
     players,
     drawOffer: row.draw_offer, rematchId: row.rematch_id, code: row.status === 'waiting' ? row.join_code || null : null,
     ratingChange: row.w_delta == null ? null : { w: row.w_delta, b: row.b_delta },
@@ -150,7 +155,7 @@ export async function getView(id) {
 export const getViewWithNames = getView;
 
 // ------------------------------------------------------------------------------------------------ creating games
-async function createGame(db, { white, black, creator, kind, tc, tournamentId = null, status = 'active' }) {
+async function createGame(db, { white, black, creator, kind, tc, tournamentId = null, status = 'active', friendly = false }) {
   const id = newId();
   const category = categoryOf(tc.base_ms, tc.inc_ms);
   const wr = white ? (await db.prepare('SELECT rating FROM ratings WHERE user_id = ? AND category = ?').get(white, category))?.rating ?? 1200 : null;
@@ -158,6 +163,7 @@ async function createGame(db, { white, black, creator, kind, tc, tournamentId = 
   await db.prepare(`INSERT INTO games(id, white_id, black_id, creator_id, kind, category, base_ms, inc_ms, status, fen, wtime, btime, turn_since, version, w_rating, b_rating, tournament_id, created_at, started_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(id, white, black, creator, kind, category, tc.base_ms, tc.inc_ms, status, START_FEN, tc.base_ms, tc.base_ms, status === 'active' ? ms() : null, 0,
     wr == null ? null : Math.round(wr), br == null ? null : Math.round(br), tournamentId, isoNow(), status === 'active' ? isoNow() : null);
+  if (friendly) await db.prepare('UPDATE games SET friendly = 1 WHERE id = ?').run(id);
   return id;
 }
 
@@ -167,7 +173,7 @@ export async function createRoom(user, { base, inc, color = 'random' }) {
   const open = await getDb().prepare("SELECT count(*) n FROM games WHERE creator_id = ? AND status = 'waiting'").get(user.id);
   if (open.n >= 5) throw new HttpError(429, 'You already have several open rooms. Wait for a friend to join or let them expire.');
   const id = await tx(async (db) => {
-    const gid = await createGame(db, { white: mine === 'w' ? user.id : null, black: mine === 'b' ? user.id : null, creator: user.id, kind: 'casual', tc, status: 'waiting' });
+    const gid = await createGame(db, { white: mine === 'w' ? user.id : null, black: mine === 'b' ? user.id : null, creator: user.id, kind: 'casual', tc, status: 'waiting', friendly: true });
     // a code no other waiting game uses (the unique index is the final guard)
     for (let i = 0; ; i++) {
       const code = newCode();
@@ -198,7 +204,7 @@ export async function createInvitedGame(fromId, toId, { base_ms, inc_ms }, color
       const active = await db.prepare("SELECT count(*) n FROM games WHERE status = 'active' AND (white_id = ? OR black_id = ?)").get(uid, uid);
       if (active.n >= 4) throw new HttpError(429, uid === toId ? 'Finish your running games before starting new ones.' : 'Your opponent has too many running games right now.');
     }
-    return createGame(db, { white: fromColor === 'w' ? fromId : toId, black: fromColor === 'w' ? toId : fromId, creator: fromId, kind: 'casual', tc: { base_ms, inc_ms } });
+    return createGame(db, { white: fromColor === 'w' ? fromId : toId, black: fromColor === 'w' ? toId : fromId, creator: fromId, kind: 'casual', tc: { base_ms, inc_ms }, friendly: true });
   });
   queueEvent(id);
   setImmediate(() => events.emit('queue', id)); // tells both players' open pages over the WebSocket
@@ -250,7 +256,7 @@ export async function playMove(user, id, uci) {
     if (turn !== color) throw new HttpError(409, 'It is not your turn.');
     const g = replay(row.moves);
     let left = turn === 'w' ? row.wtime : row.btime;
-    if (row.moves.length >= 2) {
+    if (row.moves.length >= clockFrom(row)) {
       left -= Math.max(0, ms() - row.turn_since);
       if (left <= 0) { // the flag fell before this move arrived
         const winner = turn === 'w' ? 'b' : 'w';
@@ -320,7 +326,7 @@ export async function rematch(user, id) {
     }
     const tc = { base_ms: cur.base_ms, inc_ms: cur.inc_ms };
     const mine = color === 'w' ? 'b' : 'w';          // colours swap; the first to ask opens the room, the other one joins it
-    const gid = await createGame(db, { white: mine === 'w' ? user.id : null, black: mine === 'b' ? user.id : null, creator: user.id, kind: cur.kind, tc, status: 'waiting' });
+    const gid = await createGame(db, { white: mine === 'w' ? user.id : null, black: mine === 'b' ? user.id : null, creator: user.id, kind: cur.kind, tc, status: 'waiting', friendly: !!cur.friendly });
     await db.prepare('UPDATE games SET rematch_id = ?, version = version + 1 WHERE id = ?').run(gid, id);
     return { id: gid };
   });
@@ -404,9 +410,10 @@ export async function gamesOfUser(userId, { limit = 20, offset = 0 } = {}) {
 export async function sweepClocks() {
   const t = ms();
   const rows = await getDb().prepare(`SELECT id FROM games WHERE
-      (status = 'active' AND json_array_length(moves) >= 2 AND turn_since + CASE WHEN json_array_length(moves) % 2 = 0 THEN wtime ELSE btime END < ?)
-   OR (status = 'active' AND json_array_length(moves) < 2 AND turn_since < ?)
-   OR (status = 'waiting' AND created_at < ?)`).all(t, t - FIRST_MOVE_MS, new Date(t - WAIT_ROOM_MS).toISOString());
+      (status = 'active' AND json_array_length(moves) >= 2 - friendly AND turn_since + CASE WHEN json_array_length(moves) % 2 = 0 THEN wtime ELSE btime END < ?)
+   OR (status = 'active' AND friendly = 0 AND json_array_length(moves) < 2 AND turn_since < ?)
+   OR (status = 'active' AND friendly = 1 AND json_array_length(moves) = 0 AND turn_since < ?)
+   OR (status = 'waiting' AND created_at < ?)`).all(t, t - FIRST_MOVE_MS, t - FRIEND_IDLE_MS, new Date(t - WAIT_ROOM_MS).toISOString());
   for (const r of rows) await settle(r.id);
 }
 export { colorOf, load as loadGame, settle };

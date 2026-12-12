@@ -2,7 +2,6 @@
 // so it follows them to other devices. Merge rule: nothing is ever lost — what either side has done is kept.
 import { store } from './store.js';
 import { net, onAuth, get, put, saveAccountLevel } from './net.js';
-import { testNs } from './tajriba-mode.js';
 
 const KEYS = ['lessons', 'puzzles', 'skills', 'achievements', 'activity', 'endgames', 'openingsDone'];
 let timer = null, running = false, lastUserId = null;
@@ -31,8 +30,8 @@ export function mergeProgress(local, remote) {
 }
 const snapshot = () => Object.fromEntries(KEYS.map((k) => [k, store.get(k)]));
 
-// A test account and this browser's real data never meet: no syncing unless the test store is in use (js/tajriba-mode.js).
-const separated = () => !net.user || !!net.user.test === !!testNs();
+// A leftover test account (users.is_test) never syncs with this browser's data.
+const separated = () => !net.user?.test;
 async function pullAndMerge() {
   if (running || !net.user || !separated()) return;
   running = true;
