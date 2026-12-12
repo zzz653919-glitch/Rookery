@@ -24,6 +24,15 @@ export function register(router) {
   // --- private rooms (friends join through the link)
   router.add('POST', '/api/games/room', async (ctx) => { const b = await ctx.json(); return { status: 201, body: { id: await G.createRoom(ctx.user, { base: b.base, inc: b.inc, color: b.color }) } }; }, { user: true });
 
+  // cheap polling for hosts without WebSocket: ?v=<version the page has>&c=<last chat id it has>
+  router.add('GET', '/api/games/:id/poll', async (ctx) => {
+    if (!idOk(ctx.params.id)) throw new HttpError(404, 'Game not found.');
+    const int = (v) => (/^\d{1,15}$/.test(v || '') ? Number(v) : null);
+    const r = await G.pollGame(ctx.params.id, int(ctx.query.v) ?? -1, int(ctx.query.c), ctx.user);
+    if (!r) throw new HttpError(404, 'Game not found.');
+    if (r.state) r.state = withYou(r.state, ctx.user);
+    return r;
+  }, { userOptional: true });
   router.add('GET', '/api/games/:id', async (ctx) => {
     if (!idOk(ctx.params.id)) throw new HttpError(404, 'Game not found.');
     const v = await G.getViewWithNames(ctx.params.id);

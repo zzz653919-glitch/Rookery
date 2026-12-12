@@ -223,3 +223,34 @@ test('matchmade games keep the 90-second first-move rule', async () => {
   dbWrite('UPDATE games SET turn_since = turn_since - 120000 WHERE id = ?', id);
   assert.equal((await white.get('/api/games/' + id)).json.status, 'aborted');
 });
+
+test('polling without a socket: one request says whether the game changed and brings new chat to the players', async () => {
+  const host = await player('PollEga'), friend = await player('PollDost'), watcher = await player('PollKuzatuvchi');
+  const r = await host.post('/api/games/room', { base: 300, inc: 0, color: 'w' });
+  const id = r.json.id;
+  await friend.post('/api/games/join-code', { code: (await host.get('/api/games/' + id)).json.code });
+  let p = (await host.get(`/api/games/${id}/poll?v=-1&c=0`)).json;
+  assert.equal(p.state.status, 'active'); assert.equal(p.state.you, 'w'); assert.equal(p.chatMax, 0);
+  const v = p.version;
+  p = (await host.get(`/api/games/${id}/poll?v=${v}&c=0`)).json;
+  assert.equal(p.state, undefined, 'unchanged: no state is sent'); assert.equal(p.version, v);
+  // a move (the quick path) shows up as a new version with the new state
+  const m = await mv(host, id, 'e2e4'); assert.equal(m.status, 200, m.text); assert.deepEqual(m.json.moves, ['e2e4']); assert.equal(m.json.version, v + 1);
+  p = (await friend.get(`/api/games/${id}/poll?v=${v}&c=0`)).json;
+  assert.deepEqual(p.state.moves, ['e2e4']); assert.equal(p.state.you, 'b'); assert.equal(p.state.clock.running, true);
+  // chat arrives with the poll, only after the given id, and only for the players
+  const c1 = (await host.post(`/api/games/${id}/chat`, { text: 'salom' })).json;
+  p = (await friend.get(`/api/games/${id}/poll?v=${v + 1}&c=0`)).json;
+  assert.equal(p.state, undefined); assert.deepEqual(p.chat.map((x) => x.text), ['salom']); assert.equal(p.chatMax, c1.id);
+  assert.equal((await friend.get(`/api/games/${id}/poll?v=${v + 1}&c=${c1.id}`)).json.chat, undefined);
+  const w = (await watcher.get(`/api/games/${id}/poll?v=-1&c=0`)).json;
+  assert.equal(w.chat, undefined, 'spectators never get the chat'); assert.equal(w.state.you, null);
+  // wrong-turn and illegal moves still get their proper errors; a mate still ends the game
+  assert.equal((await mv(host, id, 'd2d4')).status, 409);
+  assert.equal((await mv(friend, id, 'e7e4')).status, 400);
+  for (const [c, u] of [[friend, 'f7f6'], [host, 'd2d4'], [friend, 'g7g5']]) assert.equal((await mv(c, id, u)).status, 200);
+  const mate = await mv(host, id, 'd1h5');
+  assert.equal(mate.json.status, 'finished'); assert.equal(mate.json.result, '1-0');
+  assert.equal((await host.get(`/api/games/${id}/poll?v=0`)).json.state.status, 'finished');
+  assert.equal((await host.get('/api/games/abcdefgh/poll?v=1')).status, 404);
+});

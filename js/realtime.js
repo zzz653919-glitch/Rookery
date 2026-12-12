@@ -5,7 +5,7 @@ import { get } from './net.js';
 const listeners = new Map();   // event -> Set<fn>
 let ws = null, wsOk = false, wsFailures = 0, retry = null, closedByUs = false, ref = 1;
 const pending = new Map();
-const watching = new Map();    // game id -> { count, version }
+const watching = new Map();    // game id -> { count, version, chat (last chat id seen), pace (ms between polls) }
 let pollTimer = null;
 
 const on = (ev, fn) => { if (!listeners.has(ev)) listeners.set(ev, new Set()); listeners.get(ev).add(fn); return () => listeners.get(ev)?.delete(fn); };
@@ -54,14 +54,20 @@ export function sendSocket(msg) {
 
 // Follow a game. Returns a function that stops following.
 export function watchGame(id) {
-  const w = watching.get(id) || { count: 0, version: -1 };
+  const w = watching.get(id) || { count: 0, version: -1, chat: 0, pace: 1200 };
   w.count++; watching.set(id, w);
   if (w.count === 1 && ws && wsOk) ws.send(JSON.stringify({ t: 'sub', game: id }));
   if (!wsOk) startPolling();
   return () => { const x = watching.get(id); if (!x) return; if (--x.count <= 0) { watching.delete(id); if (ws && wsOk) ws.send(JSON.stringify({ t: 'unsub', game: id })); } };
 }
 
+// How often a game page asks for news when there is no socket: the game page sets it (fast while the opponent is to
+// move, slower while you think, slow for spectators). The time is counted from the end of the previous answer.
+export function setPollPace(id, ms) { const w = watching.get(id); if (w) w.pace = Math.max(250, ms | 0); }
+
 // ---- polling fallback (also keeps working when the socket drops for a while)
+// One small request per game and round: the game state only when its version changed, plus new chat messages
+// (players only), so moves and messages from the other side arrive in about a second without a socket.
 function startPolling() {
   if (pollTimer) return;
   const tick = async () => {
@@ -69,12 +75,18 @@ function startPolling() {
     if (wsOk) return;
     if (!document.hidden || watching.size) {
       for (const [id, w] of [...watching]) {
-        try { const g = await get('/api/games/' + id); if (g.version !== w.version) { w.version = g.version; fire('game', g); } } catch { /* retried next tick */ }
+        try {
+          const r = await get('/api/games/' + id + '/poll?v=' + w.version + '&c=' + w.chat);
+          if (r.state && r.state.version !== w.version) { w.version = r.state.version; fire('game', r.state); }
+          for (const msg of r.chat || []) fire('chat', { t: 'chat', game: id, msg });
+          w.chat = Math.max(w.chat, r.chatMax || 0);
+        } catch { /* retried next round */ }
       }
     }
-    if (watching.size || listeners.get('matched')?.size) pollTimer = setTimeout(tick, document.hidden ? 5000 : 1200);
+    const pace = Math.min(1200, ...[...watching.values()].map((w) => w.pace));
+    if (watching.size || listeners.get('matched')?.size) pollTimer = setTimeout(tick, document.hidden ? 5000 : pace);
   };
-  pollTimer = setTimeout(tick, 400);
+  pollTimer = setTimeout(tick, 150);
 }
 function stopPolling() { clearTimeout(pollTimer); pollTimer = null; }
 

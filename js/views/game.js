@@ -7,7 +7,7 @@ import { avatarHtml, flag, ratingText } from '../ui/user.js';
 import { play as sfx, moveSound } from '../sound.js';
 import { t, tn } from '../i18n/core.js';
 import { net, get, post, ApiError } from '../net.js';
-import { watchGame, onGame, onChat, sendSocket, isSocket } from '../realtime.js';
+import { watchGame, onGame, onChat, sendSocket, setPollPace } from '../realtime.js';
 import { ensureSignedIn } from '../auth-ui.js';
 
 const REASONS = {
@@ -261,6 +261,7 @@ export async function mount(root, { params, navigate }) {
     m.el.querySelector('#rp-go').onclick = async () => { try { await post('/api/reports', { username: them.username, reason: m.el.querySelector('#rp-reason').value, detail: m.el.querySelector('#rp-detail').value, gameId: id }); toast(t('Thank you — a moderator will look at it.'), 'good'); m.close(); } catch (e) { toast(t(e.message), 'bad'); } };
   }
   function refreshAll() {
+    pace();
     refreshBars(); refreshStatus(); refreshLobby(); refreshControls(); refreshMoves();
     board.setCheck(review === null ? g.checkSquare() : null);
     $('#chat-card').hidden = !(myColor() && state.players.w && state.players.b);
@@ -290,14 +291,13 @@ export async function mount(root, { params, navigate }) {
       addChat(list, fromOthers);
     } catch { /* offline or not a player: retried */ }
   }
-  // without a WebSocket (serverless hosting) new messages are fetched every few seconds while the chat is shown
-  let chatTimer = null, chatSending = false;
-  const pollChat = async () => {
-    chatTimer = null; if (disposed) return;
-    if (!isSocket() && !$('#chat-card').hidden && !document.hidden) await loadChat(true);
-    if (!disposed) chatTimer = setTimeout(pollChat, document.hidden ? 6000 : 2500);
-  };
-  chatTimer = setTimeout(pollChat, 2500);
+  // without a WebSocket new messages come with the game polling (js/realtime.js), as 'chat' events like the socket's
+  let chatSending = false;
+  // poll quickly while the other side may act, calmly while it is my move, slowly as a spectator or after the end
+  function pace() {
+    const mine = myColor(), live = state.status === 'active' || state.status === 'waiting';
+    setPollPace(id, !mine || !live ? 1500 : state.status === 'active' && g.turn() === mine ? 900 : 350);
+  }
   $('#chat-form').onsubmit = async (e) => {
     e.preventDefault(); const inp = $('#chat-in'); const btn = $('#chat-form button'); const text = inp.value.trim();
     if (!text || chatSending) return;
@@ -316,5 +316,5 @@ export async function mount(root, { params, navigate }) {
   document.addEventListener('keydown', keys);
   refreshAll(); loadChat(); renderChat();
 
-  return () => { disposed = true; clearInterval(tickTimer); clearTimeout(chatTimer); offGame(); offChat(); unwatch(); document.removeEventListener('keydown', keys); board?.destroy(); };
+  return () => { disposed = true; clearInterval(tickTimer); offGame(); offChat(); unwatch(); document.removeEventListener('keydown', keys); board?.destroy(); };
 }

@@ -86,18 +86,23 @@ async function finish(db, row, result, reason, status = 'finished') {
   await db.prepare('UPDATE games SET status = ?, result = ?, reason = ?, ended_at = ?, draw_offer = NULL, version = version + 1, w_delta = ?, b_delta = ?, wtime = ?, btime = ?, turn_since = NULL WHERE id = ?')
     .run(status, result, reason, isoNow(), deltas.w_delta ?? null, deltas.b_delta ?? null, clocks(row).w, clocks(row).b, row.id);
   row.status = status; row.result = result; row.reason = reason;
+  dropPlayers(row);
   return row;
 }
 
 // Lazy clock / abandonment handling. Returns the (possibly updated) game.
+// What the clock or the calendar has decided for this game since it was last touched (null: nothing).
+function pendingAction(row, t = ms()) {
+  if (row.status === 'waiting' && t - Date.parse(row.created_at) > WAIT_ROOM_MS) return 'expire';
+  if (row.status === 'active' && row.moves.length < clockFrom(row) && t - (row.turn_since || Date.parse(row.started_at)) > (row.friendly ? FRIEND_IDLE_MS : FIRST_MOVE_MS)) return 'abandon';
+  if (row.status === 'active' && row.moves.length >= clockFrom(row) && clocks(row)[row.moves.length % 2 === 0 ? 'w' : 'b'] <= 0) return 'flag';
+  return null;
+}
+
 async function settle(id) {
   let row = await load(id);
   if (!row) return null;
-  const t = ms();
-  let action = null;
-  if (row.status === 'waiting' && t - Date.parse(row.created_at) > WAIT_ROOM_MS) action = 'expire';
-  else if (row.status === 'active' && row.moves.length < clockFrom(row) && t - (row.turn_since || Date.parse(row.started_at)) > (row.friendly ? FRIEND_IDLE_MS : FIRST_MOVE_MS)) action = 'abandon';
-  else if (row.status === 'active' && row.moves.length >= clockFrom(row) && clocks(row)[row.moves.length % 2 === 0 ? 'w' : 'b'] <= 0) action = 'flag';
+  const action = pendingAction(row);
   if (!action) return row;
   return tx(async (db) => {
     row = await load(id, db);
@@ -119,6 +124,21 @@ async function settle(id) {
 function queueEvent(id, finishedRow) { setImmediate(() => { events.emit('game', id); if (finishedRow) events.emit('finished', finishedRow); }); }
 
 // ------------------------------------------------------------------------------------------------ views
+// Names, avatars and ratings of the two players hardly change during a game, but every view needs them. Kept for a
+// few seconds per server instance (a serverless host answers each poll from its own copy instead of two more database
+// round trips); a finished game drops its players' entries, so new ratings show at once.
+const PLAYER_TTL_MS = 20000;
+const playerCache = new Map();
+const dropPlayers = (row) => { for (const u of [row.white_id, row.black_id]) if (u) playerCache.delete(u + ':' + row.category); };
+async function playerInfoCached(db, userId, category) {
+  if (!userId) return null;
+  const k = userId + ':' + category, hit = playerCache.get(k);
+  if (hit && ms() - hit.at < PLAYER_TTL_MS) return hit.v;
+  const v = await playerInfo(db, userId, category);
+  if (playerCache.size > 5000) playerCache.clear();
+  playerCache.set(k, { v, at: ms() });
+  return v;
+}
 async function playerInfo(db, userId, category) {
   if (!userId) return null;
   const u = await db.prepare('SELECT id, username, avatar, avatar_version, country, created_at, last_seen_at, banned, bio FROM users WHERE id = ?').get(userId);
@@ -132,7 +152,7 @@ export async function viewOf(row) {
   const g = replay(row.moves);
   const c = clocks(row);
   const sans = g.history();
-  const players = { w: await playerInfo(db, row.white_id, row.category), b: await playerInfo(db, row.black_id, row.category) };
+  const players = { w: await playerInfoCached(db, row.white_id, row.category), b: await playerInfoCached(db, row.black_id, row.category) };
   return {
     id: row.id, kind: row.kind, category: row.category, base: row.base_ms / 1000, inc: row.inc_ms / 1000,
     status: row.status, result: row.result, reason: row.reason, version: row.version,
@@ -251,6 +271,8 @@ async function mutate(user, id, fn) {
 
 export async function playMove(user, id, uci) {
   if (typeof uci !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw bad('Send the move like e2e4 (promotion: e7e8q).');
+  const fast = await quickMove(user, id, uci);
+  if (fast) return fast;
   await mutate(user, id, async (db, row, color) => {
     const turn = row.moves.length % 2 === 0 ? 'w' : 'b';
     if (turn !== color) throw new HttpError(409, 'It is not your turn.');
@@ -276,6 +298,53 @@ export async function playMove(user, id, uci) {
     if (st.over) await finish(db, row, st.result, st.reason);
   });
   return getView(id);
+}
+
+// The common case in two database round trips (one read, one guarded write) instead of a transaction: an ordinary move
+// in a running game. The write only lands if nobody changed the game meanwhile (same version); anything unusual (not
+// your turn, an illegal or game-ending move, a fallen flag, a concurrent change) returns null and takes the full path
+// above, which also produces the proper error message.
+async function quickMove(user, id, uci) {
+  const row = await load(id);
+  if (!row || row.status !== 'active' || pendingAction(row)) return null;
+  const color = colorOf(row, user.id);
+  const turn = row.moves.length % 2 === 0 ? 'w' : 'b';
+  if (!color || turn !== color) return null;
+  const g = replay(row.moves);
+  const t = ms();
+  let left = turn === 'w' ? row.wtime : row.btime;
+  if (row.moves.length >= clockFrom(row)) {
+    left -= Math.max(0, t - row.turn_since);
+    if (left <= 0) return null;
+    left += row.inc_ms;
+  }
+  const mv = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  if (!mv || g.status().over) return null;
+  const w = turn === 'w' ? left : row.wtime, b = turn === 'b' ? left : row.btime;
+  const moves = [...row.moves, uci];
+  const r = await getDb().prepare("UPDATE games SET moves = ?, fen = ?, wtime = ?, btime = ?, turn_since = ?, version = version + 1, draw_offer = NULL WHERE id = ? AND version = ? AND status = 'active'")
+    .run(JSON.stringify(moves), g.fen(), w, b, t, id, row.version);
+  if (r.changes !== 1) return null;
+  Object.assign(row, { moves, fen: g.fen(), wtime: w, btime: b, turn_since: t, version: row.version + 1, draw_offer: null });
+  queueEvent(id);
+  return viewOf(row);
+}
+
+// One round trip for what a page without a WebSocket asks every second: has the game changed since version `known`,
+// and (for its players) are there chat messages after id `chatAfter`? The state comes back only when it changed.
+export async function pollGame(id, known, chatAfter, user) {
+  const d = getDb();
+  let row = await d.prepare('SELECT g.*, (SELECT max(c.id) FROM game_chat c WHERE c.game_id = g.id) AS chat_max FROM games g WHERE g.id = ?').get(id);
+  if (!row) return null;
+  const chatMax = Number(row.chat_max || 0);
+  row = parse(row); delete row.chat_max;
+  if (pendingAction(row)) row = await settle(id);
+  const out = { version: row.version, chatMax };
+  if (row.version !== known) out.state = await viewOf(row);
+  if (chatAfter != null && chatMax > chatAfter && user && colorOf(row, user.id)) {
+    out.chat = await d.prepare('SELECT c.id, c.text, c.ts, u.username FROM game_chat c JOIN users u ON u.id = c.user_id WHERE c.game_id = ? AND c.id > ? ORDER BY c.id LIMIT 100').all(id, chatAfter);
+  }
+  return out;
 }
 
 export async function resign(user, id) {
