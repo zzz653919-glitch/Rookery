@@ -52,8 +52,11 @@ export function themeState() {
   const settings = store.get('settings');
   return { theme: state?.theme || null, key: state?.key || null, standard: !!(state?.theme && state.key && settings.standardFor === state.key) };
 }
+// Pages that describe the theme (the Settings page) redraw their part when it, or this player's choice, changes.
+const announce = () => window.dispatchEvent(new Event('mateo:site-theme'));
 async function setStandardFor(value) {
   await store.update('settings', (x) => { x.standardFor = value; x.siteTheme = 'follow'; });
+  announce();
   if (net.user) { try { await put('/api/me/theme-pref', { standardFor: value }); } catch { /* kept locally; sent again at the next sign-in */ } }
 }
 // Only this player's view; other players keep the theme. Not permanent: the next season or holiday shows again.
@@ -68,7 +71,7 @@ async function syncPref(user) {
   try {
     const { standardFor } = await get('/api/me/theme-pref');
     const local = store.get('settings').standardFor || null;
-    if (standardFor && standardFor !== local) await store.update('settings', (x) => { x.standardFor = standardFor; });
+    if (standardFor && standardFor !== local) { await store.update('settings', (x) => { x.standardFor = standardFor; }); announce(); }
     else if (!standardFor && local) await put('/api/me/theme-pref', { standardFor: local });
   } catch { /* offline: the local choice stays */ }
 }
@@ -199,6 +202,7 @@ export async function refreshSiteTheme() {
   if (state?.key && store.get('settings').siteTheme === 'standard') await setStandardFor(state.key);
   const shown = document.documentElement.classList.contains('st-on');
   if (changed || shown !== !!visibleTheme()) await render();
+  if (changed) announce();
 }
 
 export function startSiteTheme() {
