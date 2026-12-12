@@ -27,7 +27,7 @@ export async function mount(root, { params, navigate }) {
     let g, board, token = 0, over = false, moves = 0, thinking = false, hintTimer = null, disposed = false;
     const goal = MAX_MOVES[e.goal];
     root.innerHTML = `
-      <div class="page-head compact"><div><a class="btn ghost sm" href="#/endgames">${icon('back', 16)} ${t('All endgames')}</a><h1 style="margin-top:10px">${esc(t(e.name))}</h1></div><div class="btn-row"><button class="btn" id="restart" type="button">${icon('refresh', 18)} ${t('Restart')}</button></div></div>
+      <div class="page-head compact eg-head"><div><a class="btn ghost sm" href="#/endgames">${icon('back', 16)} ${t('All endgames')}</a><h1 style="margin-top:10px">${esc(t(e.name))}</h1></div><div class="btn-row"><button class="btn" id="restart" type="button" title="${t('Restart')}">${icon('refresh', 18)} <span class="lbl">${t('Restart')}</span></button></div></div>
       <div class="play-layout"><section><div class="board-wrap"><div id="board"></div></div></section>
         <aside class="side-panel"><div class="card"><div class="status-line" id="status" aria-live="polite"></div><div class="progress" style="margin:10px 0"><i id="mprog" style="width:0"></i></div><div class="muted small" id="mcount"></div>
           <p style="margin-top:12px"><b>${e.goal === 'win' ? t('Goal: checkmate the opponent') : t('Goal: do not lose — hold the draw')}</b></p><p class="muted">${esc(t(e.tip))}</p></div>

@@ -1,12 +1,13 @@
 /* Chess World: news, tournaments, results, live games, broadcasts and players. Builds on the Fusion tokens. */
-.wsub { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px 14px; margin-bottom: 6px; scrollbar-width: none; }
+.wsub-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 6px; }
+.wsub { flex: 1 0 auto; max-width: 100%; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; }
 .wsub::-webkit-scrollbar { display: none; }
 .wsub a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 99px; border: 1px solid var(--glass-line); color: var(--muted); font: 700 .9rem var(--cond); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; background: rgba(0, 0, 0, .18); }
 :root[data-theme='light'] .wsub a { background: rgba(255, 255, 255, .7); }
 .wsub a:hover { color: var(--text); border-color: var(--gold-hi); }
 .wsub a.on { background: linear-gradient(180deg, var(--gold-pale), var(--gold)); color: #0b1410; border-color: transparent; box-shadow: 0 3px 0 var(--gold-deep); }
-.wsearch { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-.wsearch input { min-height: 38px !important; width: 230px; padding: 6px 14px !important; border-radius: 99px !important; }
+.wsearch { margin: 0 0 14px auto; display: flex; align-items: center; gap: 4px; flex: 0 1 300px; min-width: 220px; }
+.wsearch input { min-height: 40px !important; width: 100%; min-width: 0; padding: 6px 16px !important; border-radius: 99px !important; }
 .wfilters { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 18px; align-items: center; }
 .wfilters input, .wfilters select { min-width: 150px; flex: 1 1 150px; max-width: 260px; }
 .wfilters.wide input, .wfilters.wide select { max-width: 220px; }
@@ -138,7 +139,7 @@
 
 @media (max-width: 1000px) { .lead-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .whero, .w2col, .wreplay, .wreplay.live { grid-template-columns: 1fr; } .news-grid2 .wcard.lead { flex-direction: column; } .news-grid2 .wcard.lead .wimg { min-height: 0; aspect-ratio: 16 / 9; } }
 @media (max-width: 700px) {
-  .wsearch input { width: 150px; } .wsub { margin-right: -14px; padding-right: 14px; }
+  .wsearch { flex: 1 1 100%; margin: -4px 0 12px; } .wsub { margin-right: -14px; padding-right: 14px; }
   .lead-grid { grid-template-columns: 1fr; } .lead-grid .wcard.lead { grid-column: auto; grid-row: auto; }
   .wrow.game { grid-template-columns: 1fr auto 1fr; padding: 10px; font-size: .88rem; } .wrow { gap: 8px; }
   .wevhead { grid-template-columns: 1fr; padding: 18px; } .wimg.round.big { width: 130px; height: 130px; } .wpro { gap: 16px; }

@@ -186,6 +186,9 @@ export async function joinRoom(user, id) {
   if (!row) throw new HttpError(404, 'Game not found.');
   if (colorOf(row, user.id)) return viewOf(row);   // already in it
   if (row.status !== 'waiting' || (row.white_id && row.black_id)) throw new HttpError(409, 'This game has already started or is no longer open.');
+  // a test account never sits down with a real player (server/tajriba.mjs)
+  const host = await getDb().prepare('SELECT is_test FROM users WHERE id = ?').get(row.white_id || row.black_id);
+  if (!!host?.is_test !== !!user.is_test) throw new HttpError(404, 'Game not found.');
   await tx(async (db) => {
     const cur = await load(id, db);
     if (cur.status !== 'waiting') throw new HttpError(409, 'This game has already started.');
@@ -308,8 +311,10 @@ const waitWindow = (waitMs) => 150 + Math.floor(waitMs / 1000) * 15;
 async function tryPair(db, me) {
   const t = ms();
   await db.prepare('DELETE FROM matchmaking WHERE seen_at < ? AND game_id IS NULL').run(t - QUEUE_STALE_MS);
-  const cands = await db.prepare('SELECT * FROM matchmaking WHERE game_id IS NULL AND user_id != ? AND category = ? AND base_ms = ? AND inc_ms = ? AND rated = ? AND tournament_id IS ? ORDER BY created_at LIMIT 25')
-    .all(me.user_id, me.category, me.base_ms, me.inc_ms, me.rated, me.tournament_id ?? null);
+  // test accounts are only paired with test accounts, real players only with real players
+  const world = (await db.prepare('SELECT is_test FROM users WHERE id = ?').get(me.user_id))?.is_test ? 1 : 0;
+  const cands = await db.prepare('SELECT * FROM matchmaking WHERE game_id IS NULL AND user_id != ? AND category = ? AND base_ms = ? AND inc_ms = ? AND rated = ? AND tournament_id IS ? AND user_id IN (SELECT id FROM users WHERE is_test = ?) ORDER BY created_at LIMIT 25')
+    .all(me.user_id, me.category, me.base_ms, me.inc_ms, me.rated, me.tournament_id ?? null, world);
   for (const c of cands) {
     const window = Math.max(waitWindow(t - me.created_at), waitWindow(t - c.created_at));
     if (Math.abs(c.rating - me.rating) > window) continue;
@@ -351,14 +356,16 @@ export async function pollQueue(user) {
 export const leaveQueue = (user) => getDb().prepare('DELETE FROM matchmaking WHERE user_id = ?').run(user.id);
 
 // ------------------------------------------------------------------------------------------------ lists
-export async function liveGames(limit = 20) {
-  const rows = await getDb().prepare("SELECT * FROM games WHERE status = 'active' AND white_id IS NOT NULL AND black_id IS NOT NULL ORDER BY (coalesce(w_rating,1200) + coalesce(b_rating,1200)) DESC LIMIT ?").all(limit);
+// Games of test accounts are only listed for test accounts (and real games only for everybody else).
+const WORLD = 'white_id IN (SELECT id FROM users WHERE is_test = ?)';
+export async function liveGames(limit = 20, testWorld = false) {
+  const rows = await getDb().prepare(`SELECT * FROM games WHERE status = 'active' AND white_id IS NOT NULL AND black_id IS NOT NULL AND ${WORLD} ORDER BY (coalesce(w_rating,1200) + coalesce(b_rating,1200)) DESC LIMIT ?`).all(testWorld ? 1 : 0, limit);
   const out = [];
   for (const r of rows) { const row = await settle(r.id); if (row?.status === 'active') out.push(await viewOf(row)); }
   return out;
 }
-export async function recentGames(limit = 12) {
-  const rows = await getDb().prepare("SELECT * FROM games WHERE status = 'finished' AND white_id IS NOT NULL AND black_id IS NOT NULL AND result IS NOT NULL ORDER BY ended_at DESC LIMIT ?").all(limit);
+export async function recentGames(limit = 12, testWorld = false) {
+  const rows = await getDb().prepare(`SELECT * FROM games WHERE status = 'finished' AND white_id IS NOT NULL AND black_id IS NOT NULL AND result IS NOT NULL AND ${WORLD} ORDER BY ended_at DESC LIMIT ?`).all(testWorld ? 1 : 0, limit);
   const out = []; for (const r of rows) out.push(await viewOf(parse(r) ?? r)); return out;
 }
 export async function gamesOfUser(userId, { limit = 20, offset = 0 } = {}) {

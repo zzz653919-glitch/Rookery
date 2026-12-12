@@ -494,8 +494,12 @@ export const PHOTOS = {
 export const photoUrl = (design, file) => PHOTO_BASE + design + '/' + file;
 // every picture file a design uses (for tests and checks)
 export const photoFiles = (ph) => [ph.left?.[0], ph.right?.[0], ph.strip?.[0], ph.badge, ...(ph.flakes || [])].filter(Boolean);
+// A corner picture at most LOW_CORNER px tall (at 1440px) would sit wholly under the page's bottom row of cards on wide
+// screens: it is marked sd-low and drawn in front of the page there (js/site-theme.js).
+const LOW_CORNER = 200;
+const cornerH = ([, w, h, shown]) => Math.round((shown * h) / w);
 const photoImg = (design, [file, w, h, shown, cut], side) =>
-  `<img class="sd-ph sd-ph-${side}${cut ? ' sd-cut' : ''}" src="${photoUrl(design, file)}" alt="" width="${w}" height="${h}" style="--w:${shown}" decoding="async" draggable="false">`;
+  `<img class="sd-ph sd-ph-${side}${cut ? ' sd-cut' : ''}${cornerH([file, w, h, shown]) <= LOW_CORNER ? ' sd-low' : ''}" src="${photoUrl(design, file)}" alt="" width="${w}" height="${h}" style="--w:${shown}" decoding="async" draggable="false">`;
 const plainImg = (design, file) => `<img src="${photoUrl(design, file)}" alt="" decoding="async" draggable="false">`;
 
 // Colours for a theme: the two admin colours plus the design's own.
@@ -524,6 +528,8 @@ export function designArt(design, a, b) {
   if (!ph) return art;
   const out = { ...art, photo: !!(ph.left || ph.right) };
   if (out.photo) out.scene = (ph.left ? photoImg(design, ph.left, 'l') : '') + (ph.right ? photoImg(design, ph.right, 'r') : '');
+  // height (px at 1440) of the tallest corner drawn in front of the page; 0 = none
+  out.frontH = Math.max(0, ...[ph.left, ph.right].filter(Boolean).map(cornerH).filter((h) => h <= LOW_CORNER));
   if (ph.strip) Object.assign(out, { garland: `url("${photoUrl(design, ph.strip[0])}")`, garlandAlt: null, garlandSize: 'auto 100%', garlandH: 64 });
   if (ph.badge) out.badge = plainImg(design, ph.badge);
   // pictured particles, plus two of the design's own

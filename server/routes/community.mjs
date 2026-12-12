@@ -2,7 +2,7 @@
 import { getDb, tx, now } from '../db.mjs';
 import { HttpError, bad } from '../http.mjs';
 import { rateLimit } from '../security.mjs';
-import { publicUser } from '../accounts.mjs';
+import { publicUser, sameWorld, isTestUser } from '../accounts.mjs';
 import { categoryOf } from '../rating.mjs';
 import * as G from '../games.mjs';
 import { builtinList, builtinGet, SCHEDULE } from '../editorial.mjs';
@@ -67,6 +67,7 @@ export function register(router) {
     const { username } = await ctx.json();
     const other = await userByName(username);
     if (other.id === ctx.user.id) throw bad('You cannot add yourself.');
+    sameWorld(ctx.user, other);
     const d = getDb();
     const existing = await d.prepare('SELECT * FROM friendships WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)').get(ctx.user.id, other.id, other.id, ctx.user.id);
     if (existing) {
@@ -123,6 +124,7 @@ export function register(router) {
     if (!rateLimit('ch:' + ctx.user.id, 20, 600000)) throw new HttpError(429, 'Too many challenges. Try again later.');
     const b = await ctx.json();
     const other = await userByName(b.username);
+    sameWorld(ctx.user, other);
     if (!(await areFriends(ctx.user.id, other.id))) throw new HttpError(403, 'You can only challenge your friends.');
     const id = await G.createRoom(ctx.user, { base: b.base, inc: b.inc, color: b.color });
     await getDb().prepare("INSERT INTO challenges(game_id, from_id, to_id, status, created_at) VALUES (?,?,?,'pending',?)").run(id, ctx.user.id, other.id, now());
@@ -241,7 +243,10 @@ export function register(router) {
     if ((await tournamentState(t)) === 'finished') throw new HttpError(409, 'This tournament has finished.');
     return t;
   };
+  // Tournaments are real events: test accounts may look at them but never take part (their games would count).
+  const noTestAccounts = (ctx) => { if (isTestUser(ctx.user)) throw new HttpError(403, 'Test accounts cannot take part in real tournaments.'); };
   router.add('POST', '/api/tournaments/:id/join', async (ctx) => {
+    noTestAccounts(ctx);
     const t = await openTournament(ctx);
     await getDb().prepare('INSERT OR IGNORE INTO tournament_players(tournament_id, user_id, joined_at) VALUES (?,?,?)').run(t.id, ctx.user.id, now());
     return tview(t, ctx.user.id);
@@ -253,6 +258,7 @@ export function register(router) {
   }, { user: true });
   // "Play": enter the tournament's pairing pool (only joined players, only while it is running)
   router.add('POST', '/api/tournaments/:id/play', async (ctx) => {
+    noTestAccounts(ctx);
     const t = await openTournament(ctx);
     if ((await tournamentState(t)) !== 'running') throw new HttpError(409, 'The tournament has not started yet.');
     const joined = await getDb().prepare('SELECT 1 FROM tournament_players WHERE tournament_id = ? AND user_id = ?').get(t.id, ctx.user.id);
@@ -266,6 +272,7 @@ export function register(router) {
     const b = await ctx.json();
     const target = await userByName(b.username);
     if (target.id === ctx.user.id) throw bad('You cannot report yourself.');
+    sameWorld(ctx.user, target);
     if (!['cheating', 'abuse', 'spam', 'other'].includes(b.reason)) throw bad('Choose a reason.');
     const detail = typeof b.detail === 'string' ? b.detail.replace(/[<>]/g, '').trim().slice(0, 500) : '';
     const gameId = typeof b.gameId === 'string' && /^[a-z0-9]{8}$/.test(b.gameId) ? b.gameId : null;

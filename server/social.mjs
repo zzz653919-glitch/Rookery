@@ -4,7 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { getDb, tx, now } from './db.mjs';
 import { HttpError, bad } from './http.mjs';
-import { publicUser } from './accounts.mjs';
+import { publicUser, sameWorld } from './accounts.mjs';
 import { categoryOf } from './rating.mjs';
 import * as G from './games.mjs';
 
@@ -46,7 +46,7 @@ export async function onlinePlayers(me, limit = 100) {
   const d = getDb(), since = ms() - PRESENCE_TTL_MS;
   const rows = await d.prepare(`SELECT u.*, max(p.seen_at) AS seen, (SELECT activity FROM presence p2 WHERE p2.user_id = u.id ORDER BY p2.seen_at DESC LIMIT 1) AS act,
       (SELECT rating FROM ratings r WHERE r.user_id = u.id AND r.category = 'blitz') AS blitz
-    FROM presence p JOIN users u ON u.id = p.user_id WHERE p.seen_at > ? AND u.banned = 0 AND u.id != ? GROUP BY u.id ORDER BY blitz DESC, u.username LIMIT ?`).all(since, me.id, limit);
+    FROM presence p JOIN users u ON u.id = p.user_id WHERE p.seen_at > ? AND u.banned = 0 AND u.id != ? AND u.is_test = ? GROUP BY u.id ORDER BY blitz DESC, u.username LIMIT ?`).all(since, me.id, me.is_test ? 1 : 0, limit);
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id), qs = ids.map(() => '?').join(',');
   const rel = await d.prepare(`SELECT * FROM friendships WHERE (requester_id = ? AND addressee_id IN (${qs})) OR (addressee_id = ? AND requester_id IN (${qs}))`).all(me.id, ...ids, me.id, ...ids);
@@ -107,6 +107,7 @@ export async function inviteView(inv) {
 
 export async function sendInvite(me, other, { base, inc, color }) {
   if (other.id === me.id) throw bad('You cannot invite yourself.');
+  sameWorld(me, other);
   const tc = G.checkTimeControl(base, inc);
   const col = ['w', 'b', 'random'].includes(color) ? color : 'random';
   if (!(await isOnline(other.id))) throw new HttpError(409, 'This player is offline now.');

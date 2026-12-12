@@ -60,9 +60,11 @@ async function hub(root, { navigate }) {
 }
 
 async function search(root, { params, navigate }) {
-  const q = params.id || '';
-  root.innerHTML = `${subnav('hub')}<div class="page-head"><div><div class="eyebrow">${t('Search')}</div><h1>“${esc(q)}”</h1></div></div><div id="s-body">${loader()}</div>`; bindSubnav(root, navigate);
-  root.querySelector('#w-search').value = q;
+  const q = (params.id || '').trim();
+  root.innerHTML = `${subnav('hub')}<div class="page-head"><div><div class="eyebrow">${t('Search')}</div><h1>${q ? `“${esc(q)}”` : t('Search')}</h1></div></div><div id="s-body">${loader()}</div>`; bindSubnav(root, navigate);
+  const box = root.querySelector('#w-search'); box.value = q;
+  // nothing (or one letter) to look for: ask for a query instead of sending a request the server rejects
+  if (q.length < 2) { root.querySelector('#s-body').innerHTML = emptyState({ emoji: '🔎', title: t('Search players, tournaments, games, news'), body: t('Type at least 2 characters.') }); box.focus(); return; }
   let d; try { d = await wget('search', { q }); } catch (e) { root.querySelector('#s-body').innerHTML = errorBox(e); return; }
   const total = d.players.length + d.events.length + d.games.length + d.broadcasts.length + d.countries.length + d.news.length;
   const grp = (title, rows) => rows ? `<section class="wsec"><h2>${title}</h2><div class="wlist">${rows}</div></section>` : '';

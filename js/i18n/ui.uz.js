@@ -1317,5 +1317,15 @@ export default {
  "You have several invitations waiting for an answer. Wait for them or cancel one.": "Sizda javob kutayotgan bir nechta taklif bor. Ularni kuting yoki bittasini bekor qiling.",
  "Invitation not found.": "Taklif topilmadi.",
  "This invitation has expired.": "Bu taklifning muddati tugagan.",
- "This invitation is no longer open.": "Bu taklif endi faol emas."
+ "This invitation is no longer open.": "Bu taklif endi faol emas.",
+ "Testing mode": "Tajriba rejimi",
+ "test account": "test hisob",
+ "real players cannot see it": "haqiqiy o'yinchilar uni ko'rmaydi",
+ "Testing preview": "Tajriba ko'rinishi",
+ "real account": "haqiqiy hisob",
+ "actions here are real": "bu yerdagi amallar haqiqiy",
+ "signed out": "kirilmagan",
+ "Testing centre": "Tajriba markazi",
+ "Test accounts can only interact with other test accounts.": "Test hisoblar faqat boshqa test hisoblar bilan muloqot qila oladi.",
+ "Test accounts cannot take part in real tournaments.": "Test hisoblar haqiqiy turnirlarda qatnasha olmaydi."
 };

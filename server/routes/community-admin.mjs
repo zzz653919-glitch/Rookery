@@ -9,7 +9,7 @@ import { TIME_CONTROLS } from '../games.mjs';
 import { paging, like, mustConfirm } from './util.mjs';
 
 const clean = (v, max) => (typeof v === 'string' ? v.replace(/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max) : '');
-const playerRow = (u) => ({ id: u.id, username: u.username, country: u.country, createdAt: u.created_at, lastSeenAt: u.last_seen_at, banned: !!u.banned, banReason: u.ban_reason, muted: !!u.muted });
+const playerRow = (u) => ({ id: u.id, username: u.username, country: u.country, createdAt: u.created_at, lastSeenAt: u.last_seen_at, banned: !!u.banned, banReason: u.ban_reason, muted: !!u.muted, test: !!u.is_test });
 
 export function register(router) {
   // ------------------------------------------------------------------ players
@@ -17,7 +17,7 @@ export function register(router) {
     const { page, pageSize, offset } = paging(ctx.query, { def: 20 });
     const where = [], args = [];
     if (ctx.query.q) { where.push("username LIKE ? ESCAPE '\\'"); args.push(like(ctx.query.q)); }
-    if (ctx.query.status === 'banned') where.push('banned = 1'); else if (ctx.query.status === 'muted') where.push('muted = 1');
+    if (ctx.query.status === 'banned') where.push('banned = 1'); else if (ctx.query.status === 'muted') where.push('muted = 1'); else if (ctx.query.status === 'test') where.push('is_test = 1');
     const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
     const d = getDb();
     const total = (await d.prepare(`SELECT count(*) n FROM users ${w}`).get(...args)).n;

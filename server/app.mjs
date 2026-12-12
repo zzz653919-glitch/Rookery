@@ -22,9 +22,10 @@ import { loadUserSession, USER_COOKIE } from './accounts.mjs';
 import { register as publicRoutes } from './routes/public.mjs';
 import { register as socialRoutes } from './routes/social.mjs';
 import { register as siteThemeRoutes, registerPublic as siteThemePublicRoutes } from './routes/site-themes-admin.mjs';
+import { register as tajribaRoutes } from './routes/tajriba-admin.mjs';
 
 export const router = new Router();
-for (const r of [publicRoutes, siteThemePublicRoutes, authRoutes, contentRoutes, themeRoutes, settingsRoutes, systemRoutes, translationRoutes, userRoutes, gameRoutes, communityRoutes, socialRoutes, communityAdminRoutes, worldRoutes, worldAdminRoutes, siteThemeRoutes]) r(router);
+for (const r of [publicRoutes, siteThemePublicRoutes, authRoutes, contentRoutes, themeRoutes, settingsRoutes, systemRoutes, translationRoutes, userRoutes, gameRoutes, communityRoutes, socialRoutes, communityAdminRoutes, worldRoutes, worldAdminRoutes, siteThemeRoutes, tajribaRoutes]) r(router);
 
 const safeEqual = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 

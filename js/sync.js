@@ -2,6 +2,7 @@
 // so it follows them to other devices. Merge rule: nothing is ever lost — what either side has done is kept.
 import { store } from './store.js';
 import { net, onAuth, get, put, saveAccountLevel } from './net.js';
+import { testNs } from './tajriba-mode.js';
 
 const KEYS = ['lessons', 'puzzles', 'skills', 'achievements', 'activity', 'endgames', 'openingsDone'];
 let timer = null, running = false, lastUserId = null;
@@ -30,8 +31,10 @@ export function mergeProgress(local, remote) {
 }
 const snapshot = () => Object.fromEntries(KEYS.map((k) => [k, store.get(k)]));
 
+// A test account and this browser's real data never meet: no syncing unless the test store is in use (js/tajriba-mode.js).
+const separated = () => !net.user || !!net.user.test === !!testNs();
 async function pullAndMerge() {
-  if (running || !net.user) return;
+  if (running || !net.user || !separated()) return;
   running = true;
   try {
     const { data } = await get('/api/me/progress');
@@ -42,9 +45,9 @@ async function pullAndMerge() {
   running = false;
 }
 function schedulePush() {
-  if (!net.user) return;
+  if (!net.user || !separated()) return;
   clearTimeout(timer);
-  timer = setTimeout(() => { if (net.user && !running) put('/api/me/progress', { data: snapshot() }).catch(() => {}); }, 4000);
+  timer = setTimeout(() => { if (net.user && !running && separated()) put('/api/me/progress', { data: snapshot() }).catch(() => {}); }, 4000);
 }
 
 // ---- chess level ---------------------------------------------------------------------------------------------------
@@ -55,7 +58,7 @@ const when = (iso) => Date.parse(iso || '') || 0;
 // Upload the level stored in this browser (after a pick, or for accounts created before levels were saved).
 export async function saveLevel() {
   const p = store.get('profile');
-  if (!net.user || !p.level) return;
+  if (!net.user || !p.level || !separated()) return;
   try {
     await saveAccountLevel({ level: p.level, source: p.levelSource || 'manual', date: p.levelDate || undefined, placement: p.levelSource === 'placement' ? p.placement : undefined });
   } catch { /* offline: uploaded again at the next sign-in */ }
@@ -65,7 +68,7 @@ export async function saveLevel() {
 export async function reconcileLevel() {
   const u = net.user;
   const p = store.get('profile');
-  if (!u) return !!p.onboarded;
+  if (!u || !separated()) return !!p.onboarded;
   const remote = u.level;
   if (remote && (!p.level || when(remote.date) >= when(p.levelDate))) {
     if (p.level !== remote.id || p.levelSource !== remote.source || p.levelDate !== remote.date || !p.onboarded) {

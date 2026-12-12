@@ -1317,5 +1317,15 @@ export default {
  "You have several invitations waiting for an answer. Wait for them or cancel one.": "У вас несколько приглашений ждут ответа. Дождитесь их или отмените одно.",
  "Invitation not found.": "Приглашение не найдено.",
  "This invitation has expired.": "Срок этого приглашения истёк.",
- "This invitation is no longer open.": "Это приглашение больше не действует."
+ "This invitation is no longer open.": "Это приглашение больше не действует.",
+ "Testing mode": "Режим тестирования",
+ "test account": "тестовый аккаунт",
+ "real players cannot see it": "настоящие игроки его не видят",
+ "Testing preview": "Тестовый просмотр",
+ "real account": "настоящий аккаунт",
+ "actions here are real": "действия здесь настоящие",
+ "signed out": "без входа",
+ "Testing centre": "Тест-центр",
+ "Test accounts can only interact with other test accounts.": "Тестовые аккаунты могут взаимодействовать только с другими тестовыми аккаунтами.",
+ "Test accounts cannot take part in real tournaments.": "Тестовые аккаунты не могут участвовать в настоящих турнирах."
 };

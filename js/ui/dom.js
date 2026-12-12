@@ -30,11 +30,15 @@ export function modal(content, { dismissible = true, onClose } = {}) {
     closed = true;
     back.remove();
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('hashchange', onRoute);
     prevFocus?.focus?.();
     onClose?.(val);
   };
   const onKey = (e) => { if (e.key === 'Escape' && dismissible) close(null); };
+  // leaving the page (Back button, a link) closes a dialog that can be dismissed, so it never sits over the next page
+  const onRoute = () => close(null);
   document.addEventListener('keydown', onKey);
+  if (dismissible) window.addEventListener('hashchange', onRoute);
   if (dismissible) back.addEventListener('pointerdown', (e) => { if (e.target === back) close(null); });
   root.appendChild(back);
   const first = back.querySelector('[autofocus], button, [href]');

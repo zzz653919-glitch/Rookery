@@ -1,5 +1,5 @@
 {
- "version": "7fad6a76d9",
+ "version": "2097054817",
  "files": [
   "./",
   "ADMIN.md",
@@ -80,6 +80,7 @@
   "js/stockfish-client.js",
   "js/store.js",
   "js/sync.js",
+  "js/tajriba-mode.js",
   "js/telemetry.js",
   "js/ui/avatar-editor.js",
   "js/ui/board.js",

@@ -2,6 +2,7 @@
 import { config } from './config.mjs';
 import { getDb, now } from './db.mjs';
 import { sha256, newToken, hashPassword, verifyPassword } from './security.mjs';
+import { HttpError } from './http.mjs';
 
 export const USER_COOKIE = 'rk_user';
 export const USERNAME_RE = /^[A-Za-z0-9_-]{3,20}$/;
@@ -11,8 +12,17 @@ export const PRESET_AVATARS = 12;
 
 export function usernameProblem(u) {
   if (typeof u !== 'string' || !USERNAME_RE.test(u)) return 'Username: 3–20 letters, digits, dash or underscore.';
-  if (RESERVED.has(u.toLowerCase())) return 'That username is reserved.';
+  if (RESERVED.has(u.toLowerCase()) || u.toLowerCase().startsWith(TEST_PREFIX)) return 'That username is reserved.';
   return null;
+}
+
+// ---- test accounts (the admin's "Tajriba" testing centre, server/tajriba.mjs) -------------------------------------
+// Names starting with this prefix belong to test accounts only; nobody can register one.
+export const TEST_PREFIX = 'tajriba_';
+export const isTestUser = (u) => !!u?.is_test;
+// Test accounts and real players live in separate worlds: every interaction between two players goes through this.
+export function sameWorld(a, b) {
+  if (isTestUser(a) !== isTestUser(b)) throw isTestUser(a) ? new HttpError(403, 'Test accounts can only interact with other test accounts.') : new HttpError(404, 'Player not found.');
 }
 export function playerPasswordProblems(pw, username = '') {
   const out = [];

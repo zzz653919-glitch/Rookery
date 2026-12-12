@@ -2,9 +2,13 @@
 // Everything is cached in memory after init() so views can read synchronously.
 // Data never leaves this device.
 
-const DB_NAME = 'rookery';
+import { testNs } from './tajriba-mode.js';
+
+// A test account of the admin's testing centre keeps its browser data apart from the real account's (js/tajriba-mode.js).
+const NS = testNs();
+const DB_NAME = NS ? 'rookery-tajriba-' + NS : 'rookery';
 const STORE = 'kv';
-const LS_PREFIX = 'rookery:';
+const LS_PREFIX = NS ? `rookery-tajriba-${NS}:` : 'rookery:';
 
 export const DEFAULTS = {
   settings: {

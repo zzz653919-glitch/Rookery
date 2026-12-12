@@ -29,16 +29,17 @@ const NAV = [
   { id: 'site-themes', label: 'Theme Management', icon: 'palette', perm: 'themes:read' },
   { id: 'settings', label: 'Chess settings', icon: 'gear', perm: 'settings:read' },
   { id: 'users', label: 'Statistics', icon: 'users', perm: 'dashboard:read' },
+  { id: 'tajriba', label: 'Tajriba', icon: 'target', perm: 'tajriba:use' },
   { sec: 'Administration' },
   { id: 'audit', label: 'Audit log', icon: 'log', perm: 'audit:read' },
   { id: 'admins', label: 'Admin access', icon: 'shield', perm: 'admins:manage' },
 ];
 const VIEWS = {
   dashboard: () => import('./views/dashboard.js'), lessons: () => import('./views/lessons.js'), puzzles: () => import('./views/puzzles.js'),
-  themes: () => import('./views/themes.js'), 'site-themes': () => import('./views/site-themes.js'), translations: () => import('./views/translations.js'), news: () => import('./views/news.js'), 'world-events': () => import('./views/world-events.js'), 'world-games': () => import('./views/world-games.js'), 'world-broadcasts': () => import('./views/world-broadcasts.js'), 'world-players': () => import('./views/world-players.js'), 'world-sources': () => import('./views/world-sources.js'), tournaments: () => import('./views/tournaments.js'), players: () => import('./views/players.js'), reports: () => import('./views/reports.js'), settings: () => import('./views/settings.js'), users: () => import('./views/users.js'),
+  themes: () => import('./views/themes.js'), 'site-themes': () => import('./views/site-themes.js'), tajriba: () => import('./views/tajriba.js'), translations: () => import('./views/translations.js'), news: () => import('./views/news.js'), 'world-events': () => import('./views/world-events.js'), 'world-games': () => import('./views/world-games.js'), 'world-broadcasts': () => import('./views/world-broadcasts.js'), 'world-players': () => import('./views/world-players.js'), 'world-sources': () => import('./views/world-sources.js'), tournaments: () => import('./views/tournaments.js'), players: () => import('./views/players.js'), reports: () => import('./views/reports.js'), settings: () => import('./views/settings.js'), users: () => import('./views/users.js'),
   audit: () => import('./views/audit.js'), admins: () => import('./views/admins.js'), account: () => import('./views/account.js'),
 };
-const TITLES = { 'site-themes': 'Theme Management', 'world-events': 'World tournaments', 'world-games': 'Games', 'world-broadcasts': 'Broadcasts', 'world-players': 'Grandmasters', 'world-sources': 'News sources', dashboard: 'Dashboard', lessons: 'Lessons', puzzles: 'Puzzles', themes: 'Themes', translations: 'Translations', news: 'News', tournaments: 'Tournaments', players: 'Players', reports: 'Reports', settings: 'Chess settings', users: 'Statistics', audit: 'Audit log', admins: 'Admin access', account: 'My account' };
+const TITLES = { 'site-themes': 'Theme Management', tajriba: 'Tajriba', 'world-events': 'World tournaments', 'world-games': 'Games', 'world-broadcasts': 'Broadcasts', 'world-players': 'Grandmasters', 'world-sources': 'News sources', dashboard: 'Dashboard', lessons: 'Lessons', puzzles: 'Puzzles', themes: 'Themes', translations: 'Translations', news: 'News', tournaments: 'Tournaments', players: 'Players', reports: 'Reports', settings: 'Chess settings', users: 'Statistics', audit: 'Audit log', admins: 'Admin access', account: 'My account' };
 
 let cleanup = null, guard = null, token = 0, prevHash = '', shell = null;
 // phones/small tablets: the sidebar is a drawer (Escape, the scrim, a link or growing past 900px closes it)

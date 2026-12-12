@@ -10,8 +10,9 @@ export const PAGES = [['hub', 'Overview', 'globe'], ['news', 'News', 'news'], ['
 export const hrefOf = (page, id) => (page === 'news' ? `#/news${id ? '/' + encodeURIComponent(id) : ''}` : `#/world/${page === 'hub' ? '' : page}${id ? '/' + encodeURIComponent(id) : ''}`);
 
 export function subnav(cur) {
-  return `<nav class="wsub" aria-label="${esc(t('Chess World'))}">${PAGES.map(([id, label, ic]) => `<a href="${hrefOf(id)}" class="${cur === id ? 'on' : ''}" ${cur === id ? 'aria-current="page"' : ''}>${icon(ic, 16)}<span>${t(label)}</span></a>`).join('')}
-    <form class="wsearch" role="search" id="w-search-form"><input type="search" id="w-search" name="q" placeholder="${esc(t('Search players, tournaments, games, news'))}" aria-label="${esc(t('Search'))}" maxlength="60" autocomplete="off"><button class="btn icon-btn ghost" type="submit" aria-label="${esc(t('Search'))}">${icon('target', 16)}</button></form></nav>`;
+  // the search form sits beside (not inside) the scrolling row of pills, so it is always visible
+  return `<div class="wsub-bar"><nav class="wsub" aria-label="${esc(t('Chess World'))}">${PAGES.map(([id, label, ic]) => `<a href="${hrefOf(id)}" class="${cur === id ? 'on' : ''}" ${cur === id ? 'aria-current="page"' : ''}>${icon(ic, 16)}<span>${t(label)}</span></a>`).join('')}</nav>
+    <form class="wsearch" role="search" id="w-search-form"><input type="search" id="w-search" name="q" placeholder="${esc(t('Search players, tournaments, games, news'))}" aria-label="${esc(t('Search'))}" maxlength="60" autocomplete="off"><button class="btn icon-btn ghost" type="submit" aria-label="${esc(t('Search'))}">${icon('target', 16)}</button></form></div>`;
 }
 export function bindSubnav(root, navigate) {
   const f = root.querySelector('#w-search-form'); if (!f) return;

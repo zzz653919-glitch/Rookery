@@ -9,6 +9,7 @@ import { connect, reconnect, onNotify } from './realtime.js';
 import { startSocial, onSocial } from './social.js';
 import { startSync, reconcileLevel } from './sync.js';
 import { startSiteTheme } from './site-theme.js';
+import { startTajribaBanner } from './tajriba-mode.js';
 import { openAuth, showAuthPrompt } from './auth-ui.js';
 import { avatarHtml, flag } from './ui/user.js';
 import { installErrorReporting, track } from './telemetry.js';
@@ -264,6 +265,7 @@ async function route() {
 
 async function registerSW() {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  if (window.top !== window) return; // inside the admin's testing-centre preview: the real tab installs the offline copy
   try {
     await navigator.serviceWorker.register('sw.js');
   } catch (e) {
@@ -292,6 +294,7 @@ async function boot() {
   try { if (!sessionStorage.getItem('rk_visit')) { sessionStorage.setItem('rk_visit', '1'); track('visit', null, getLang()); } } catch { /* storage blocked */ }
   applyTheme();
   buildShell();
+  startTajribaBanner({ net, onAuth, t, esc });
   startSiteTheme();
   syncOffline();
   window.addEventListener('offline', syncOffline);

@@ -98,6 +98,17 @@ test('every holiday and season: its own design, shown on its day, gone the day a
   for (const id of REMOVED_THEMES) assert.ok(!DESIGNS[id] && !T.some((t) => t.id === id), id);
 });
 
+test('low corner pictures are marked to be drawn in front of the page on wide screens; tall ones stay behind', () => {
+  const low = (d) => designArt(d, '#111111', '#222222');
+  assert.match(low('halloween').scene, /sd-ph-r[^"]*sd-low/); assert.ok(low('halloween').frontH > 0 && low('halloween').frontH <= 200);
+  assert.doesNotMatch(low('new-year').scene.match(/<img class="[^"]*sd-ph-r[^"]*"/)[0], /sd-low/, 'the tall New Year corner stays behind');
+  assert.doesNotMatch(low('new-year').scene.match(/<img class="[^"]*sd-ph-l[^"]*"/)[0], /sd-low/, 'the New Year tree stays behind');
+  for (const d of Object.keys(PHOTOS)) if (low(d).photo) assert.ok(low(d).frontH <= 200, d);
+  const css = readFileSync(new URL('../css/site-themes.css', import.meta.url), 'utf8');
+  assert.match(css, /\.site-decor-front \{[^}]*pointer-events: none/, 'the front pictures never catch a click');
+  assert.match(css, /@media \(max-width: 900px\) \{\s*\.site-decor-front \{ display: none; \}/, 'phones keep the pictures behind the page');
+});
+
 test('migration 012 removes Islamic New Year and Mawlid, re-seeds built-ins and maps old decorations', () => {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../server/migrations/011_site_themes.sql', import.meta.url), 'utf8'));

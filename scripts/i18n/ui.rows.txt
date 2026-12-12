@@ -1316,3 +1316,13 @@ You have several invitations waiting for an answer. Wait for them or cancel one.
 Invitation not found. ||| Taklif topilmadi. ||| Приглашение не найдено.
 This invitation has expired. ||| Bu taklifning muddati tugagan. ||| Срок этого приглашения истёк.
 This invitation is no longer open. ||| Bu taklif endi faol emas. ||| Это приглашение больше не действует.
+Testing mode ||| Tajriba rejimi ||| Режим тестирования
+test account ||| test hisob ||| тестовый аккаунт
+real players cannot see it ||| haqiqiy o'yinchilar uni ko'rmaydi ||| настоящие игроки его не видят
+Testing preview ||| Tajriba ko'rinishi ||| Тестовый просмотр
+real account ||| haqiqiy hisob ||| настоящий аккаунт
+actions here are real ||| bu yerdagi amallar haqiqiy ||| действия здесь настоящие
+signed out ||| kirilmagan ||| без входа
+Testing centre ||| Tajriba markazi ||| Тест-центр
+Test accounts can only interact with other test accounts. ||| Test hisoblar faqat boshqa test hisoblar bilan muloqot qila oladi. ||| Тестовые аккаунты могут взаимодействовать только с другими тестовыми аккаунтами.
+Test accounts cannot take part in real tournaments. ||| Test hisoblar haqiqiy turnirlarda qatnasha olmaydi. ||| Тестовые аккаунты не могут участвовать в настоящих турнирах.
