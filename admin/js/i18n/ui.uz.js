@@ -1269,5 +1269,18 @@ export default {
  "Endgame trainer": "Endshpil mashqlari",
  "Placement test": "Darajani aniqlash testi",
  "Leaderboards": "Reytinglar",
- "Elementary": "Boshlang'ich+"
+ "Elementary": "Boshlang'ich+",
+ "No category": "Toifasiz",
+ "Commentary": "Sharh",
+ "Mateo games": "Mateo o'yinlari",
+ "Chat": "Chat",
+ "Loading": "Yuklanmoqda",
+ "Hidden": "Yashirilgan",
+ "Hide": "Yashirish",
+ "Chat · {x}": "Chat · {x}",
+ "No messages yet": "Hali xabar yo'q",
+ "Messages written on the stream page appear here.": "Efir sahifasida yozilgan xabarlar shu yerda chiqadi.",
+ "The live boards of this tournament are shown next to the video.": "Bu turnirning jonli doskalari video yonida ko'rsatiladi.",
+ "Streamer (Mateo username, optional)": "Striming qiluvchi (Mateo foydalanuvchi nomi, ixtiyoriy)",
+ "Their profile is shown on the stream page and their Mateo games appear on the board while they play.": "Uning profili efir sahifasida ko'rsatiladi, o'ynayotganda Mateo o'yinlari doskada chiqadi."
 };

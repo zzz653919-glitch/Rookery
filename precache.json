@@ -1,5 +1,5 @@
 {
- "version": "fd783fb653",
+ "version": "350a0fbf56",
  "files": [
   "./",
   "ADMIN.md",
@@ -84,6 +84,8 @@
   "js/telemetry.js",
   "js/ui/avatar-editor.js",
   "js/ui/board.js",
+  "js/ui/broadcast-board.js",
+  "js/ui/broadcast-merge.js",
   "js/ui/dom.js",
   "js/ui/icons.js",
   "js/ui/mini.js",
@@ -111,6 +113,7 @@
   "js/views/progress.js",
   "js/views/puzzles.js",
   "js/views/settings.js",
+  "js/views/stream.js",
   "js/views/tournaments.js",
   "js/views/watch.js",
   "js/views/welcome.js",

@@ -1329,3 +1329,85 @@ No open game has this code. Check it, or ask your friend for a new one. ||| Bu k
 Too many attempts. Wait a minute and try again. ||| Juda ko'p urinish. Bir daqiqa kutib, qayta urinib ko'ring. ||| Слишком много попыток. Подождите минуту и попробуйте снова.
 Could not create a game code. Try again. ||| O'yin kodini yaratib bo'lmadi. Qayta urinib ko'ring. ||| Не удалось создать код игры. Попробуйте ещё раз.
 Code copied ||| Kod nusxalandi ||| Код скопирован
+All streams ||| Barcha efirlar ||| Все трансляции
+Connection lost — reconnecting… ||| Aloqa uzildi — qayta ulanmoqda… ||| Связь потеряна — переподключение…
+Share ||| Ulashish ||| Поделиться
+Theatre mode ||| Teatr rejimi ||| Режим кинотеатра
+Full screen ||| To'liq ekran ||| Во весь экран
+Reload player ||| Pleyerni qayta yuklash ||| Перезагрузить плеер
+Open on {site} ||| {site} da ochish ||| Открыть на {site}
+Organisers ||| Tashkilotchilar ||| Организаторы
+Official stream of the organisers ||| Tashkilotchilarning rasmiy efiri ||| Официальная трансляция организаторов
+About ||| Ma'lumot ||| О трансляции
+Live board ||| Jonli doska ||| Живая доска
+Stream chat ||| Efir chati ||| Чат трансляции
+Closed ||| Yopilgan ||| Закрыт
+About this stream ||| Efir haqida ||| Об этой трансляции
+Ends ||| Tugaydi ||| Окончание
+Most viewers on Mateo ||| Mateo'dagi eng ko'p tomoshabin ||| Больше всего зрителей на Mateo
+Official page ||| Rasmiy sahifa ||| Официальная страница
+The video is played by {site}. The number of viewers counts the people who have this page open on Mateo. ||| Video {site} orqali ko'rsatiladi. Tomoshabinlar soni — Mateo'da shu sahifani ochib turgan odamlar. ||| Видео воспроизводит {site}. Число зрителей — это люди, у которых эта страница открыта на Mateo.
+the organisers’ site ||| tashkilotchilar sayti ||| сайт организаторов
+Open the player now ||| Pleyerni hozir ochish ||| Открыть плеер сейчас
+This stream cannot be embedded. Watch it on the organisers’ page. ||| Bu efirni saytga joylab bo'lmaydi. Uni tashkilotchilar sahifasida ko'ring. ||| Эту трансляцию нельзя встроить. Смотрите её на странице организаторов.
+Watch on {site} ||| {site} da ko'rish ||| Смотреть на {site}
+Loading the video… ||| Video yuklanmoqda… ||| Загрузка видео…
+LIVE ||| JONLI ||| В ЭФИРЕ
+The video is slow to load. Check your connection or reload the player. ||| Video sekin yuklanyapti. Internetni tekshiring yoki pleyerni qayta yuklang. ||| Видео загружается медленно. Проверьте соединение или перезагрузите плеер.
+Link copied ||| Havola nusxalandi ||| Ссылка скопирована
+Copying is not allowed in this browser. ||| Bu brauzerda nusxalashga ruxsat yo'q. ||| В этом браузере копирование запрещено.
+Full screen is not available here. ||| Bu yerda to'liq ekran ishlamaydi. ||| Полноэкранный режим здесь недоступен.
+The stream has ended; its chat is closed. ||| Efir tugadi, chat yopilgan. ||| Трансляция закончилась, чат закрыт.
+Sign in to chat ||| Chatda yozish uchun kiring ||| Войдите, чтобы писать в чат
+Write a message ||| Xabar yozing ||| Напишите сообщение
+Your stream ||| Sizning efiringiz ||| Ваша трансляция
+Answer their request ||| So'roviga javob berish ||| Ответить на заявку
+{n} watching on Mateo|{n} watching on Mateo ||| Mateo'da {n} kishi tomosha qilmoqda ||| {n} зритель на Mateo|{n} зрителя на Mateo|{n} зрителей на Mateo
+Loading the games… ||| O'yinlar yuklanmoqda… ||| Загрузка партий…
+The games could not be loaded. Trying again… ||| O'yinlarni yuklab bo'lmadi. Qayta urinilmoqda… ||| Не удалось загрузить партии. Пробуем снова…
+The tournament has not started yet. Its games appear here as soon as the round begins. ||| Turnir hali boshlanmagan. Tur boshlanishi bilan o'yinlar shu yerda chiqadi. ||| Турнир ещё не начался. Партии появятся здесь, как только начнётся тур.
+No game of {event} is being played right now. ||| Hozir {event} turnirida o'yin ketmayapti. ||| Сейчас в турнире {event} партии не идут.
+No game is shown with this stream right now. When the streamer plays on Mateo, the game appears here by itself. ||| Hozir bu efirda o'yin yo'q. Striming qiluvchi Mateo'da o'ynay boshlasa, o'yin shu yerda o'zi chiqadi. ||| Сейчас с этой трансляцией не показывается ни одна партия. Когда стример играет на Mateo, партия появится здесь сама.
+Back to live ||| Jonli holatga qaytish ||| Вернуться в эфир
+Moves ||| Yurishlar ||| Ходы
+Move navigation ||| Yurishlar bo'ylab yurish ||| Навигация по ходам
+Latest move ||| Oxirgi yurish ||| Последний ход
+Evaluation ||| Baho ||| Оценка
+PGN copied ||| PGN nusxalandi ||| PGN скопирован
+You are looking at move {n}. The game goes on live. ||| Siz {n}-yurishni ko'ryapsiz. O'yin jonli davom etmoqda. ||| Вы смотрите {n}-й ход. Партия продолжается в эфире.
+Move {n} of {total} ||| {total} ta yurishdan {n}-yurish ||| Ход {n} из {total}
+Board {n} ||| {n}-doska ||| Доска {n}
+Not started ||| Boshlanmagan ||| Не началась
+Game {n} ||| {n}-o'yin ||| Партия {n}
+Moves come from the organisers’ official broadcast feed. Clocks show the time left after each side’s last move. ||| Yurishlar tashkilotchilarning rasmiy translyatsiyasidan olinadi. Soatlar har bir tomonning oxirgi yurishidan keyin qolgan vaqtni ko'rsatadi. ||| Ходы приходят из официальной трансляции организаторов. Часы показывают время, оставшееся после последнего хода каждой стороны.
+A real game on Mateo: every move is checked by the server before it appears here. ||| Mateo'dagi haqiqiy o'yin: har bir yurish shu yerda chiqishidan oldin server tomonidan tekshiriladi. ||| Настоящая партия на Mateo: каждый ход проверяется сервером, прежде чем появится здесь.
+The bar is a quick Stockfish estimate made in your browser, not a prediction of the result. ||| Chiziq — brauzeringizda Stockfish bergan tezkor baho, natija bashorati emas. ||| Шкала — быстрая оценка Stockfish в вашем браузере, а не прогноз результата.
+Post-game analysis: Stockfish in your browser looks at the position you choose. ||| O'yindan keyingi tahlil: brauzeringizdagi Stockfish siz tanlagan pozitsiyani baholaydi. ||| Анализ после партии: Stockfish в вашем браузере оценивает выбранную позицию.
+{side} can mate in {n} ||| {side} {n} yurishda mot qila oladi ||| {side} может поставить мат в {n} ход.
+Engine estimate: {score} (positive is better for White) ||| Dvigatel bahosi: {score} (musbat — Oqlar uchun yaxshiroq) ||| Оценка движка: {score} (плюс — лучше для белых)
+The engine is not available in this browser. ||| Bu brauzerda dvigatel ishlamaydi. ||| В этом браузере движок недоступен.
+Light board ||| Yorug' doska ||| Светлая доска
+Dark board ||| Qorong'i doska ||| Тёмная доска
+Chess streams with the live board next to the video: official tournament broadcasts and Mateo players streaming their games. ||| Video yonida jonli doska bilan shaxmat efirlari: rasmiy turnir translyatsiyalari va o'z o'yinlarini efirga uzatayotgan Mateo o'yinchilari. ||| Шахматные трансляции с живой доской рядом с видео: официальные турниры и игроки Mateo, которые транслируют свои партии.
+No stream is live right now ||| Hozir jonli efir yo'q ||| Сейчас нет трансляций в эфире
+When a stream starts it appears here automatically. Nothing is shown unless someone is really streaming. ||| Efir boshlanishi bilan shu yerda o'zi chiqadi. Kimdir haqiqatan efirga chiqmaguncha hech narsa ko'rsatilmaydi. ||| Когда трансляция начнётся, она появится здесь автоматически. Пока никто действительно не ведёт эфир, ничего не показывается.
+Featured streams ||| Tavsiya etilgan efirlar ||| Рекомендуемые трансляции
+Popular streams ||| Mashhur efirlar ||| Популярные трансляции
+Upcoming streams ||| Yaqinlashayotgan efirlar ||| Предстоящие трансляции
+Recently completed ||| Yaqinda tugaganlar ||| Недавно завершённые
+Streams are added by the Mateo team. A Mateo player who streams on YouTube or Twitch can ask to be listed: their games then appear on the board next to the video. ||| Efirlarni Mateo jamoasi qo'shadi. YouTube yoki Twitch'da efir qiladigan Mateo o'yinchisi ro'yxatga qo'shilishni so'rashi mumkin: shunda uning o'yinlari video yonidagi doskada chiqadi. ||| Трансляции добавляет команда Mateo. Игрок Mateo, который ведёт стримы на YouTube или Twitch, может попросить добавить его: тогда его партии появятся на доске рядом с видео.
+Lesson ||| Dars ||| Урок
+Mateo games ||| Mateo o'yinlari ||| Партии на Mateo
+Resignation ||| Taslim bo'lish ||| Сдача
+Time out ||| Vaqt tugadi ||| Время вышло
+Stalemate ||| Pat ||| Пат
+Threefold repetition ||| Uch marta takrorlanish ||| Троекратное повторение
+Insufficient material ||| Mot uchun kuch yetarli emas ||| Недостаточно материала
+Fifty-move rule ||| 50 yurish qoidasi ||| Правило 50 ходов
+Final position ||| Yakuniy pozitsiya ||| Финальная позиция
+Starts ||| Boshlanadi ||| Начало
+Started ||| Boshlangan ||| Началась
+Checkmate ||| Mot ||| Мат
+This stream does not exist. ||| Bunday efir yo'q. ||| Такой трансляции нет.
+Nobody wrote in the chat. ||| Chatda hech kim yozmadi. ||| В чате никто не писал.
+No messages yet. Say hello! ||| Hali xabar yo'q. Salom bering! ||| Сообщений пока нет. Поздоровайтесь!

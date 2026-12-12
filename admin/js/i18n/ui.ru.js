@@ -1269,5 +1269,18 @@ export default {
  "Endgame trainer": "Тренажёр эндшпиля",
  "Placement test": "Тест на определение уровня",
  "Leaderboards": "Рейтинги",
- "Elementary": "Начальный+"
+ "Elementary": "Начальный+",
+ "No category": "Без категории",
+ "Commentary": "Комментарий",
+ "Mateo games": "Партии на Mateo",
+ "Chat": "Чат",
+ "Loading": "Загрузка",
+ "Hidden": "Скрыто",
+ "Hide": "Скрыть",
+ "Chat · {x}": "Чат · {x}",
+ "No messages yet": "Сообщений пока нет",
+ "Messages written on the stream page appear here.": "Здесь появляются сообщения со страницы трансляции.",
+ "The live boards of this tournament are shown next to the video.": "Живые доски этого турнира показываются рядом с видео.",
+ "Streamer (Mateo username, optional)": "Стример (имя пользователя Mateo, необязательно)",
+ "Their profile is shown on the stream page and their Mateo games appear on the board while they play.": "Его профиль показывается на странице трансляции, а партии на Mateo появляются на доске, пока он играет."
 };

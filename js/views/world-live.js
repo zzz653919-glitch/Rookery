@@ -1,7 +1,8 @@
-// Live games (official broadcast rounds, polled every few seconds) and Live broadcasts (official embedded streams).
+// Live games (official broadcast rounds, polled every few seconds) and Live broadcasts: the list of streams; one stream opens js/views/stream.js.
 import { esc, emptyState, loader, icon } from '../ui/dom.js';
+import { get } from '../net.js';
 import { t } from '../i18n/core.js';
-import { avatarHtml, hydrateFide, subnav, bindSubnav, wget, fmtTime, fmtRange, statusChip, flagOf, nameOf, startCountdowns, errorBox, resultLabel, boardHtml, evalGraph, evalText, clockText, pairs, hrefOf } from '../ui/world.js';
+import { avatarHtml, hydrateFide, subnav, bindSubnav, wget, fmtTime, fmtRange, statusChip, flagOf, nameOf, startCountdowns, errorBox, resultLabel, boardHtml, evalGraph, evalText, clockText, pairs, hrefOf, imgTag } from '../ui/world.js';
 
 export async function mount(root, ctx) { return ctx.params.page === 'broadcasts' ? broadcasts(root, ctx) : live(root, ctx); }
 
@@ -61,27 +62,47 @@ async function live(root, { navigate }) {
   return () => { disposed = true; clearTimeout(timer); };
 }
 
-// ---------------------------------------------------------------------------------------------------------- broadcasts
-async function broadcasts(root, { navigate }) {
+// ---------------------------------------------------------------------------------------------------------- streams
+// The list of streams: live now (most watched on Mateo first), featured, popular (most viewers on Mateo at any time),
+// upcoming and recently completed. Every number is real: an empty section is left out, never filled.
+async function broadcasts(root, ctx) {
+  if (ctx.params.id) return (await import('./stream.js')).mount(root, ctx);
+  const { navigate } = ctx;
+  const { CATEGORY, duration, viewersText, streamAvatar } = await import('./stream.js');
   let stop = () => {}, disposed = false;
+  const card = (b, big = false) => `<a class="stc ${big ? 'big' : ''}" href="${hrefOf('broadcasts', b.id)}">
+      <div class="stc-thumb" data-img>${imgTag(b.thumbnail, '')}<span class="stc-ph">${icon('play', big ? 40 : 28)}</span>
+        <span class="stc-tl">${b.status === 'live' ? `<span class="st-live-badge"><i></i>${t('LIVE')}</span>` : statusChip(b.status)}</span>
+        ${b.status === 'live' && b.viewers ? `<span class="stc-bl">${icon('eye', 13)} ${b.viewers}</span>` : ''}
+        ${b.status === 'live' && b.startsAt ? `<span class="stc-br" data-dur="${esc(b.startsAt)}">${duration(b.startsAt)}</span>` : b.status === 'upcoming' && b.startsAt ? `<span class="stc-br">${esc(fmtTime(b.startsAt))}</span>` : ''}</div>
+      <div class="stc-body">${streamAvatar(b, big ? 44 : 36)}<div><h3>${esc(b.title)}</h3>
+        <p class="muted small">${esc(b.streamer?.username || b.channel || '')}${b.status === 'live' ? ` · ${esc(viewersText(b.viewers))}` : b.status === 'completed' && b.endsAt ? ` · ${esc(fmtTime(b.endsAt))}` : ''}</p>
+        <div class="stc-chips">${b.category ? `<span class="chip">${t(CATEGORY[b.category])}</span>` : ''}${b.language ? `<span class="chip">${esc(b.language)}</span>` : ''}${b.official ? `<span class="chip good">${t('Official')}</span>` : ''}</div></div></div></a>`;
+  const sec = (title, list, cls = '') => (list.length ? `<section class="wsec ${cls}"><h2>${title}</h2><div class="stc-grid">${list.map((b) => card(b)).join('')}</div></section>` : '');
   async function draw() {
     let d, ev = { events: [] };
-    try { d = await wget('broadcasts', { host: location.hostname }); } catch (e) { root.innerHTML = `${subnav('broadcasts')}${errorBox(e)}`; root.querySelector('[data-retry]').onclick = () => { root.innerHTML = loader(); draw(); }; bindSubnav(root, navigate); return; }
+    try { d = await get(`/api/streams?host=${encodeURIComponent(location.hostname)}`); } catch (e) { if (disposed) return; root.innerHTML = `${subnav('broadcasts')}${errorBox(e)}`; root.querySelector('[data-retry]').onclick = () => { root.innerHTML = loader(); draw(); }; bindSubnav(root, navigate); return; }
     try { ev = await wget('events', { status: 'live', size: 8 }); } catch { /* optional */ }
     if (disposed) return; stop();
-    const f = d.featured;
-    const player = (b) => b.embed?.url ? `<div class="wvideo"><iframe src="${esc(b.embed.url)}" title="${esc(b.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="muted small">${t('If the stream does not load, it may not be live yet or the organiser blocks embedding.')} ${b.embed.watch ? `<a href="${esc(b.embed.watch)}" target="_blank" rel="noopener noreferrer">${t('Open it on the platform')} ${icon('arrow', 12)}</a>` : ''}</p>` : `<div class="empty small"><p>${t('This broadcast cannot be embedded.')}</p>${b.embed?.watch ? `<a class="btn primary" href="${esc(b.embed.watch)}" target="_blank" rel="noopener noreferrer">${t('Watch on the official page')} ${icon('arrow', 14)}</a>` : ''}</div>`;
-    const row = (b) => `<div class="wrow ev"><span><b>${esc(b.title)}</b><small class="muted"> ${esc(b.channel || '')}${b.official ? ` · ${t('Official')}` : ''}</small></span><span class="small muted">${b.startsAt ? fmtTime(b.startsAt) : ''}</span>${b.status === 'upcoming' && b.startsAt ? `<span class="wcd small"><b data-cd="${esc(b.startsAt)}"></b></span>` : statusChip(b.status)}</div>`;
-    root.innerHTML = `${subnav('broadcasts')}<div class="page-head"><div><div class="eyebrow">${t('Chess World')}</div><h1>${t('Live broadcasts')}</h1><p>${t('Official streams of tournaments, embedded from the organisers’ own channels. Only broadcasts added by Mateo editors from official sources appear here.')}</p></div></div>
-      ${f ? `<section class="wsec wstage"><div class="row spread"><h2>${esc(f.title)}</h2>${statusChip(f.status)}</div><p class="muted small">${esc(f.channel || '')}${f.language ? ` · ${esc(f.language)}` : ''}</p>${player(f)}${f.commentary ? `<div class="card"><b>${t('Commentary')}</b><p>${esc(f.commentary)}</p></div>` : f.description ? `<p>${esc(f.description)}</p>` : ''}</section>`
-        : `<section class="wsec"><div class="empty"><div class="big">📺</div><h3>${t('No official stream is live right now')}</h3><p>${t('When an official broadcast starts it appears here automatically. Nothing is shown unless the organisers stream it.')}</p></div></section>`}
-      ${d.live.length > 1 ? `<section class="wsec"><h2>${t('Also live')}</h2><div class="wgrid">${d.live.filter((b) => b.id !== f?.id).map((b) => `<div class="card"><h3>${esc(b.title)}</h3>${player(b)}</div>`).join('')}</div></section>` : ''}
-      ${ev.events.length ? `<section class="wsec"><h2>${t('Tournament broadcasts')}</h2><p class="muted small">${t('Moves of these official tournaments are broadcast live; follow the boards here.')}</p><div class="wlist">${ev.events.map((e) => `<div class="wrow ev"><span><b>${esc(e.name)}</b><small class="muted"> ${esc(e.location || '')}</small></span><span class="btn-row"><a class="btn sm primary" href="${hrefOf('live')}">${icon('eye', 14)} ${t('Live games')}</a>${e.source_url ? `<a class="btn sm" href="${esc(e.source_url)}" target="_blank" rel="noopener noreferrer">Lichess ${icon('arrow', 12)}</a>` : ''}</span></div>`).join('')}</div></section>` : ''}
-      <section class="wsec"><h2>${t('Upcoming broadcasts')}</h2>${d.upcoming.length ? `<div class="wlist">${d.upcoming.map(row).join('')}</div>` : `<p class="muted wempty">${t('No broadcasts are scheduled yet.')}</p>`}</section>
-      <section class="wsec"><h2>${t('Broadcast archive')}</h2>${d.archive.length ? `<div class="wgrid">${d.archive.map((b) => `<div class="card"><div class="row spread"><h3>${esc(b.title)}</h3>${statusChip('completed')}</div><p class="muted small">${esc(b.channel || '')} · ${b.startsAt ? fmtRange(b.startsAt, b.endsAt) : ''}</p>${b.embed?.url ? `<details><summary class="btn sm">${icon('play', 14)} ${t('Watch the recording')}</summary>${player(b)}</details>` : b.embed?.watch ? `<a class="btn sm" href="${esc(b.embed.watch)}" target="_blank" rel="noopener noreferrer">${t('Watch on the official page')} ${icon('arrow', 12)}</a>` : ''}</div>`).join('')}</div>` : `<p class="muted wempty">${t('Completed broadcasts will be archived here.')}</p>`}</section>`;
+    const [top, ...moreLive] = d.live;
+    const shown = new Set(d.live.map((b) => b.id));
+    const featured = d.featured.filter((b) => !shown.has(b.id)); featured.forEach((b) => shown.add(b.id));
+    const popular = d.popular.filter((b) => !shown.has(b.id));
+    const nothing = !d.live.length && !featured.length && !popular.length && !d.upcoming.length && !d.completed.length;
+    root.innerHTML = `${subnav('broadcasts')}<div class="page-head"><div><div class="eyebrow">${t('Chess World')}</div><h1>${t('Live broadcasts')}</h1><p>${t('Chess streams with the live board next to the video: official tournament broadcasts and Mateo players streaming their games.')}</p></div></div>
+      ${top ? `<section class="wsec live"><h2>${t('Live now')}</h2><div class="stc-hero">${card(top, true)}${moreLive.length ? `<div class="stc-grid">${moreLive.map((b) => card(b)).join('')}</div>` : ''}</div></section>`
+        : `<section class="wsec"><div class="empty"><div class="big">📺</div><h3>${t('No stream is live right now')}</h3><p>${t('When a stream starts it appears here automatically. Nothing is shown unless someone is really streaming.')}</p></div></section>`}
+      ${sec(t('Featured streams'), featured)}
+      ${sec(t('Popular streams'), popular)}
+      ${sec(t('Upcoming streams'), d.upcoming)}
+      ${ev.events.length ? `<section class="wsec"><h2>${t('Tournament broadcasts')}</h2><p class="muted small">${t('Moves of these official tournaments are broadcast live; follow the boards here.')}</p><div class="wlist">${ev.events.map((e) => `<a class="wrow ev" href="#/world/event/${e.id}"><span><b>${esc(e.name)}</b><small class="muted"> ${esc(e.location || '')}</small></span>${statusChip('live')}</a>`).join('')}</div><a class="btn sm" style="margin-top:10px" href="${hrefOf('live')}">${icon('eye', 15)} ${t('Live games')}</a></section>` : ''}
+      ${sec(t('Recently completed'), d.completed)}
+      ${nothing ? `<p class="muted small">${t('Streams are added by the Mateo team. A Mateo player who streams on YouTube or Twitch can ask to be listed: their games then appear on the board next to the video.')}</p>` : ''}`;
     bindSubnav(root, navigate); stop = startCountdowns(root);
+    const tick = setInterval(() => root.querySelectorAll('[data-dur]').forEach((el) => { el.textContent = duration(el.dataset.dur); }), 1000);
+    const prev = stop; stop = () => { prev(); clearInterval(tick); };
   }
   root.innerHTML = loader(); await draw();
-  const timer = setInterval(() => { if (!document.hidden) draw(); }, 90000);
+  const timer = setInterval(() => { if (!document.hidden) draw(); }, 30000);
   return () => { disposed = true; clearInterval(timer); stop(); };
 }

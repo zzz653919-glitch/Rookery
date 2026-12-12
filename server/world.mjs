@@ -323,19 +323,29 @@ export async function liveRounds({ limit = 4 } = {}) {
   const d = getDb();
   const evs = (await d.prepare("SELECT * FROM world_events WHERE live = 1 AND live_round_id IS NOT NULL AND (status_override IS NULL OR status_override = 'live') ORDER BY coalesce(tier, 0) DESC, starts_on DESC LIMIT ?").all(limit)).map(parseEvent);
   const out = []; let stale = false;
-  for (const e of evs) {
-    let round = e.schedule.find((r) => r.id === e.live_round_id);
-    if (!round) { try { await syncEvent(e.id, { maxRounds: 0 }); const again = parseEvent(await d.prepare('SELECT * FROM world_events WHERE id = ?').get(e.id)); round = again.schedule.find((r) => r.id === e.live_round_id); } catch { /* the round keeps a generic name */ } }
-    round = round || { id: e.live_round_id, name: 'Live round' };
-    try {
-      const r = await upstream(`${LI()}/api/broadcast/round/${encodeURIComponent(round.id)}.pgn`, { ttl: 6000, persist: false, accept: 'application/x-chess-pgn', timeout: 15000 });
-      stale = stale || r.stale;
-      const games = liveSummary(r.body, round);
-      await upsertGames(splitGames(r.body).map((g, i) => gameRow(e.id, round, g, i + 1))).catch(() => {});
-      out.push({ event: { id: e.id, name: e.name, location: e.location, tier: e.tier, image: e.image, source_url: e.source_url }, round: { id: round.id, name: round.name || 'Live round', url: round.url || null }, updatedAt: r.at, stale: r.stale, games });
-    } catch (err) { out.push({ event: { id: e.id, name: e.name, location: e.location, tier: e.tier, image: e.image, source_url: e.source_url }, round: { id: round.id, name: round.name || 'Live round' }, error: err.message, games: [] }); }
-  }
+  for (const e of evs) { const r = await roundOf(e); stale = stale || !!r.stale; out.push(r); }
   return { rounds: out, stale };
+}
+// The live round of one event (the board panel of a stream page shows the tournament the stream belongs to).
+// Returns null when the event does not exist; { round: null, games: [] } while none of its rounds is being played.
+export async function eventLiveRound(eventId) {
+  const row = await getDb().prepare('SELECT * FROM world_events WHERE id = ?').get(eventId);
+  if (!row) return null;
+  const e = parseEvent(row);
+  if (!e.live || !e.live_round_id || (e.status_override && e.status_override !== 'live')) return { event: eventBrief(e), round: null, games: [], status: eventStatus(row) };
+  return { ...(await roundOf(e)), status: 'live' };
+}
+const eventBrief = (e) => ({ id: e.id, name: e.name, location: e.location, tier: e.tier, image: e.image, source_url: e.source_url });
+async function roundOf(e) {
+  let round = e.schedule.find((r) => r.id === e.live_round_id);
+  if (!round) { try { await syncEvent(e.id, { maxRounds: 0 }); const again = parseEvent(await getDb().prepare('SELECT * FROM world_events WHERE id = ?').get(e.id)); round = again.schedule.find((r) => r.id === e.live_round_id); } catch { /* the round keeps a generic name */ } }
+  round = round || { id: e.live_round_id, name: 'Live round' };
+  try {
+    const r = await upstream(`${LI()}/api/broadcast/round/${encodeURIComponent(round.id)}.pgn`, { ttl: 6000, persist: false, accept: 'application/x-chess-pgn', timeout: 15000 });
+    const games = liveSummary(r.body, round);
+    await upsertGames(splitGames(r.body).map((g, i) => gameRow(e.id, round, g, i + 1))).catch(() => {});
+    return { event: eventBrief(e), round: { id: round.id, name: round.name || 'Live round', url: round.url || null }, updatedAt: r.at, stale: r.stale, games };
+  } catch (err) { return { event: eventBrief(e), round: { id: round.id, name: round.name || 'Live round' }, error: err.message, games: [] }; }
 }
 
 // ------------------------------------------------------------------------------------------------ players

@@ -38,6 +38,7 @@ function eventInput(b, cur = {}) {
   probs(P); return v;
 }
 
+const STREAM_CATEGORIES = ['tournament', 'commentary', 'lesson', 'games'];
 const BROADCAST_PROVIDERS = ['youtube_live', 'youtube_video', 'twitch', 'lichess', 'link'];
 function refFrom(provider, raw) {
   const s = String(raw || '').trim();
@@ -61,8 +62,18 @@ function broadcastInput(b, cur = {}) {
   if ('status_override' in b) { if (b.status_override && !['upcoming', 'live', 'completed'].includes(b.status_override)) P.push({ path: 'status_override', message: 'Choose a status from the list.' }); v.status_override = b.status_override || null; }
   if ('featured' in b) v.featured = b.featured ? 1 : 0;
   if ('official' in b) v.official = b.official ? 1 : 0;
+  if ('category' in b) { if (b.category && !STREAM_CATEGORIES.includes(b.category)) P.push({ path: 'category', message: 'Choose a category from the list.' }); v.category = b.category || null; }
+  if ('streamer' in b) v.streamer = clean(b.streamer, 40).replace(/^@/, '') || null;
   if (v.starts_at && v.ends_at && Date.parse(v.ends_at) < Date.parse(v.starts_at)) P.push({ path: 'ends_at', message: 'The end must come after the start.' });
   probs(P); return v;
+}
+
+// the streamer is a Mateo account: stored with the exact spelling of its username, refused if there is no such account
+async function withStreamer(v) {
+  if (!v.streamer) return v;
+  const u = await getDb().prepare('SELECT username FROM users WHERE username = ? COLLATE NOCASE').get(v.streamer);
+  if (!u) probs([{ path: 'streamer', message: 'No Mateo account has this username.' }]);
+  return { ...v, streamer: u.username };
 }
 
 export function register(router) {
@@ -134,18 +145,18 @@ export function register(router) {
   // ------------------------------------------------------------------ broadcasts
   router.add('GET', '/api/admin/world/broadcasts', async () => ({ items: (await d().prepare('SELECT * FROM world_broadcasts ORDER BY coalesce(starts_at, created_at) DESC LIMIT 200').all()).map((b) => ({ ...b, status: W.broadcastStatus(b) })) }), R);
   router.add('POST', '/api/admin/world/broadcasts', async (ctx) => {
-    const v = broadcastInput(await ctx.json());
-    const r = await d().prepare('INSERT INTO world_broadcasts(title, description, provider, ref, channel_name, official_url, language, event_id, starts_at, ends_at, status_override, featured, official, commentary, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .run(v.title, v.description ?? '', v.provider, v.ref, v.channel_name ?? null, v.official_url ?? null, v.language ?? null, v.event_id ?? null, v.starts_at ?? null, v.ends_at ?? null, v.status_override ?? null, v.featured ?? 0, v.official ?? 1, v.commentary ?? '', now(), now());
+    const v = await withStreamer(broadcastInput(await ctx.json()));
+    const r = await d().prepare('INSERT INTO world_broadcasts(title, description, provider, ref, channel_name, official_url, language, event_id, starts_at, ends_at, status_override, featured, official, commentary, streamer, category, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(v.title, v.description ?? '', v.provider, v.ref, v.channel_name ?? null, v.official_url ?? null, v.language ?? null, v.event_id ?? null, v.starts_at ?? null, v.ends_at ?? null, v.status_override ?? null, v.featured ?? 0, v.official ?? 1, v.commentary ?? '', v.streamer ?? null, v.category ?? null, now(), now());
     await auditW(ctx, 'world.broadcast.create', 'world_broadcast', r.lastInsertRowid, { title: v.title, provider: v.provider });
     return { status: 201, body: await d().prepare('SELECT * FROM world_broadcasts WHERE id = ?').get(r.lastInsertRowid) };
   }, Wr);
   router.add('PUT', '/api/admin/world/broadcasts/:id', async (ctx) => {
     const cur = await d().prepare('SELECT * FROM world_broadcasts WHERE id = ?').get(+ctx.params.id || 0); if (!cur) throw new HttpError(404, 'Broadcast not found.');
-    const b = await ctx.json(); const v = broadcastInput({ provider: cur.provider, ...b }, cur);
-    await d().prepare('UPDATE world_broadcasts SET title=?, description=?, provider=?, ref=?, channel_name=?, official_url=?, language=?, event_id=?, starts_at=?, ends_at=?, status_override=?, featured=?, official=?, commentary=?, updated_at=? WHERE id = ?')
-      .run(v.title, v.description ?? '', v.provider, v.ref, v.channel_name ?? null, v.official_url ?? null, v.language ?? null, v.event_id ?? null, v.starts_at ?? null, v.ends_at ?? null, v.status_override ?? null, v.featured ?? 0, v.official ?? 1, v.commentary ?? '', now(), cur.id);
-    await auditW(ctx, 'world.broadcast.update', 'world_broadcast', cur.id, { title: v.title, changes: diff(cur, v, ['title', 'provider', 'ref', 'starts_at', 'ends_at', 'status_override', 'featured', 'official', 'channel_name']) });
+    const b = await ctx.json(); const v = await withStreamer(broadcastInput({ provider: cur.provider, ...b }, cur));
+    await d().prepare('UPDATE world_broadcasts SET title=?, description=?, provider=?, ref=?, channel_name=?, official_url=?, language=?, event_id=?, starts_at=?, ends_at=?, status_override=?, featured=?, official=?, commentary=?, streamer=?, category=?, updated_at=? WHERE id = ?')
+      .run(v.title, v.description ?? '', v.provider, v.ref, v.channel_name ?? null, v.official_url ?? null, v.language ?? null, v.event_id ?? null, v.starts_at ?? null, v.ends_at ?? null, v.status_override ?? null, v.featured ?? 0, v.official ?? 1, v.commentary ?? '', v.streamer ?? null, v.category ?? null, now(), cur.id);
+    await auditW(ctx, 'world.broadcast.update', 'world_broadcast', cur.id, { title: v.title, changes: diff(cur, v, ['title', 'provider', 'ref', 'starts_at', 'ends_at', 'status_override', 'featured', 'official', 'channel_name', 'streamer', 'category']) });
     return d().prepare('SELECT * FROM world_broadcasts WHERE id = ?').get(cur.id);
   }, Wr);
   router.add('DELETE', '/api/admin/world/broadcasts/:id', async (ctx) => {
