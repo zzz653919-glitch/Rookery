@@ -8,9 +8,10 @@ const root = join(fileURLToPath(import.meta.url), '..', '..');
 // server/, data/ and admin/ are never part of the player app: they must not be cached for offline use.
 const SKIP_DIRS = new Set(['node_modules', 'tests', 'scripts', '.git', 'docs']);
 const SKIP_TOP = new Set(['server', 'data', 'admin', 'api']); // top-level only (js/data/ is part of the app)
-const SKIP_FILES = new Set(['precache.json', 'package.json', 'package-lock.json', 'README.md', 'sw.js']);
+const SKIP_FILES = new Set(['precache.json', 'package.json', 'package-lock.json', 'README.md', 'sw.js', 'robots.txt', 'sitemap.xml']);
+const SEARCH_ONLY = /^google[0-9a-f]+\.html$/; // Search Console ownership file: for Google only, never cached
 const RUNTIME = /^engine\/stockfish\/stockfish-.*\.(js|wasm)$/; // large: cached on first use instead of at install (see sw.js)
-const ON_DEMAND = /^img\/themes\//; // holiday-theme pictures: fetched only while that theme is shown, never at install
+const ON_DEMAND = /^img\/(themes|share)\//; // holiday-theme pictures (fetched only while shown) and the link-preview picture: never at install
 const files = [];
 const hashed = [];
 
@@ -19,7 +20,7 @@ const hashed = [];
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) { if (!SKIP_DIRS.has(name) && !(dir === root && SKIP_TOP.has(name))) walk(p); }
-    else if (!SKIP_FILES.has(name) && !name.startsWith('.')) { const rel = relative(root, p).split(sep).join('/'); hashed.push(rel); if (!RUNTIME.test(rel) && !ON_DEMAND.test(rel)) files.push(rel); }
+    else if (!SKIP_FILES.has(name) && !name.startsWith('.') && !(dir === root && SEARCH_ONLY.test(name))) { const rel = relative(root, p).split(sep).join('/'); hashed.push(rel); if (!RUNTIME.test(rel) && !ON_DEMAND.test(rel)) files.push(rel); }
   }
 })(root);
 

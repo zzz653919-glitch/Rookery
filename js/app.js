@@ -17,6 +17,7 @@ import { initLanguage, reconcileLanguage, changeLanguage } from './i18n/runtime.
 import { applyBundledTranslations } from './i18n/content-runtime.js';
 
 // labels are English dictionary keys, translated where they are displayed
+const SITE_TITLE = document.title || 'Mateo';
 const NAV = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'play', label: 'Play', icon: 'play', main: true },
@@ -259,7 +260,8 @@ async function route() {
   mount.innerHTML = `<div class="view"><div class="row" style="justify-content:center;padding:80px;color:var(--muted)"><span class="spinner"></span><span>${t('Loading')}<span class="dots"></span></span></div></div>`;
   $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === r.nav));
   const navLabel = NAV.find((n) => n.id === r.nav)?.label;
-  document.title = navLabel ? `${t(navLabel)} · Mateo` : 'Mateo';
+  // The home and welcome screens keep the full title from index.html: it is what search engines show for the site.
+  document.title = navLabel && r.nav !== 'home' ? `${t(navLabel)} · Mateo` : SITE_TITLE;
   document.body.dataset.route = r.name;
 
   try {
