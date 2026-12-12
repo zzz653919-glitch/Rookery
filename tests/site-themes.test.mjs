@@ -98,15 +98,16 @@ test('every holiday and season: its own design, shown on its day, gone the day a
   for (const id of REMOVED_THEMES) assert.ok(!DESIGNS[id] && !T.some((t) => t.id === id), id);
 });
 
-test('low corner pictures are marked to be drawn in front of the page on wide screens; tall ones stay behind', () => {
+test('every decoration lies behind the page; low corner pictures get room at the end of each page', () => {
   const low = (d) => designArt(d, '#111111', '#222222');
   assert.match(low('halloween').scene, /sd-ph-r[^"]*sd-low/); assert.ok(low('halloween').frontH > 0 && low('halloween').frontH <= 200);
-  assert.doesNotMatch(low('new-year').scene.match(/<img class="[^"]*sd-ph-r[^"]*"/)[0], /sd-low/, 'the tall New Year corner stays behind');
-  assert.doesNotMatch(low('new-year').scene.match(/<img class="[^"]*sd-ph-l[^"]*"/)[0], /sd-low/, 'the New Year tree stays behind');
   for (const d of Object.keys(PHOTOS)) if (low(d).photo) assert.ok(low(d).frontH <= 200, d);
   const css = readFileSync(new URL('../css/site-themes.css', import.meta.url), 'utf8');
-  assert.match(css, /\.site-decor-front \{[^}]*pointer-events: none/, 'the front pictures never catch a click');
-  assert.match(css, /@media \(max-width: 900px\) \{\s*\.site-decor-front \{ display: none; \}/, 'phones keep the pictures behind the page');
+  const js = readFileSync(new URL('../js/site-theme.js', import.meta.url), 'utf8');
+  assert.match(css, /\.site-decor \{[^}]*z-index: 0;[^}]*pointer-events: none/, 'the decoration layer sits at the bottom and never catches a click');
+  assert.match(css, /:root\.st-on \.main \{ position: relative; z-index: 1; \}/, 'the page content is drawn over every decoration');
+  assert.doesNotMatch(css + js, /site-decor-front/, 'no copy of a picture is drawn in front of the page');
+  assert.match(css, /:root\.st-front \.view::after \{ content: ''/, 'pages end with room for the low pictures');
 });
 
 test('migration 012 removes Islamic New Year and Mawlid, re-seeds built-ins and maps old decorations', () => {

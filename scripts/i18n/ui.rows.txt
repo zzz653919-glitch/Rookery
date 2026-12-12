@@ -588,8 +588,8 @@ Your opponent offers a draw. ||| Raqibingiz durang taklif qilmoqda. ||| Сопе
 Draw offered — waiting for an answer. ||| Durang taklif qilindi — javob kutilmoqda. ||| Ничья предложена — ждём ответа.
 Rating change ||| Reyting o'zgarishi ||| Изменение рейтинга
 Invite a friend ||| Do'stni taklif qilish ||| Пригласить друга
-Share this link. The game starts as soon as your friend opens it and signs in. ||| Bu havolani ulashing. Do'stingiz uni ochib kirishi bilan o'yin boshlanadi. ||| Поделитесь этой ссылкой. Партия начнётся, как только друг откроет её и войдёт.
-Game link ||| O'yin havolasi ||| Ссылка на партию
+Tell your friend this code. They enter it under Play → With a friend, and the game starts at once. ||| Bu kodni do'stingizga ayting. U O'ynash → Do'st bilan bo'limida kodni yozadi va o'yin darhol boshlanadi. ||| Сообщите другу этот код. Он вводит его в разделе «Играть → С другом», и партия сразу начинается.
+Game code ||| O'yin kodi ||| Код игры
 Copy ||| Nusxalash ||| Копировать
 Waiting for your opponent… ||| Raqibingiz kutilmoqda… ||| Ожидание соперника…
 You are invited ||| Siz taklif qilindingiz ||| Вас пригласили
@@ -688,14 +688,14 @@ No news yet ||| Hozircha yangiliklar yo'q ||| Новостей пока нет
 Check back soon. ||| Tez orada qaytib keling. ||| Загляните позже.
 Create a private game ||| Shaxsiy o'yin yaratish ||| Создать частную партию
 Find an opponent ||| Raqib topish ||| Найти соперника
-Pick the time control, then send the link to your friend. ||| Vaqt nazoratini tanlang, so'ng havolani do'stingizga yuboring. ||| Выберите контроль времени и отправьте ссылку другу.
+Pick the time control, then tell your friend the game code. ||| Vaqt nazoratini tanlang, so'ng o'yin kodini do'stingizga ayting. ||| Выберите контроль времени и сообщите другу код игры.
 We pair you with a player of similar strength. Your rating changes only in rated games. ||| Sizni teng kuchdagi o'yinchi bilan juftlaymiz. Reyting faqat reytingli o'yinlarda o'zgaradi. ||| Мы подберём соперника вашей силы. Рейтинг меняется только в рейтинговых партиях.
 Quick pairing ||| Tez juftlash ||| Быстрый подбор
 With a friend ||| Do'st bilan ||| С другом
 Your rating ||| Sizning reytingingiz ||| Ваш рейтинг
 Rated game ||| Reytingli o'yin ||| Рейтинговая партия
 Casual games never change your rating. ||| Oddiy o'yinlar reytingni hech qachon o'zgartirmaydi. ||| Обычные партии никогда не меняют рейтинг.
-Create game link ||| O'yin havolasini yaratish ||| Создать ссылку на партию
+Create game code ||| O'yin kodini yaratish ||| Создать код игры
 Play {tc} ||| {tc} o'ynash ||| Играть {tc}
 You will be asked to sign in or create a free account. ||| Sizdan tizimga kirish yoki bepul hisob yaratish so'raladi. ||| Вам предложат войти или создать бесплатный аккаунт.
 How it works ||| Qanday ishlaydi ||| Как это работает
@@ -728,12 +728,12 @@ Book moves ||| Kitob yurishlari ||| Книжные ходы
 lines ||| variant ||| линий
 Nothing found. ||| Hech narsa topilmadi. ||| Ничего не найдено.
 Choose how you want to play ||| Qanday o'ynashni tanlang ||| Выберите, как хотите играть
-Rated games against real people, friends by link, or a Stockfish opponent at your level. ||| Haqiqiy odamlar bilan reytingli o'yinlar, havola orqali do'stlar yoki darajangizdagi Stockfish raqib. ||| Рейтинговые партии с живыми людьми, друзья по ссылке или Stockfish вашего уровня.
+Rated games against real people, friends by game code, or a Stockfish opponent at your level. ||| Haqiqiy odamlar bilan reytingli o'yinlar, o'yin kodi orqali do'stlar yoki darajangizdagi Stockfish raqib. ||| Рейтинговые партии с живыми людьми, друзья по коду игры или Stockfish вашего уровня.
 You have a game in progress. ||| Sizda davom etayotgan o'yin bor. ||| У вас есть незавершённая партия.
 Resume ||| Davom ettirish ||| Продолжить
 Quick pairing with a player of your strength. Rated or casual. ||| Kuchingizdagi o'yinchi bilan tez juftlash. Reytingli yoki oddiy. ||| Быстрый подбор соперника вашей силы. Рейтинговая или обычная.
 Needs the Mateo server — not available in this copy. ||| Mateo serveri kerak — bu nusxada mavjud emas. ||| Нужен сервер Mateo — в этой копии недоступно.
-Create a private room and share the link — your friend joins in one click. ||| Shaxsiy xona yarating va havolani ulashing — do'stingiz bir bosishda qo'shiladi. ||| Создайте частную комнату и поделитесь ссылкой — друг присоединится в один клик.
+Create a private game and tell your friend its code — they type it in and the game starts. ||| Shaxsiy o'yin yarating va kodini do'stingizga ayting — u kodni yozadi va o'yin boshlanadi. ||| Создайте частную партию и сообщите другу её код — он вводит код, и партия начинается.
 Stockfish 19 with eight levels from beginner to full strength. Works offline. ||| Stockfish 19: boshlovchidan to'liq kuchgacha sakkizta daraja. Oflayn ishlaydi. ||| Stockfish 19: восемь уровней от новичка до полной силы. Работает офлайн.
 Pass the board between you. Clocks, undo and PGN included. ||| Taxtani bir-biringizga uzating. Soat, yurishni qaytarish va PGN bor. ||| Передавайте доску друг другу. Часы, отмена хода и PGN включены.
 Arena events with prizes of glory: score points in a time window. ||| Shon-sharaf uchun arena tadbirlari: vaqt oralig'ida ochko to'plang. ||| Арена-события во славу: набирайте очки в течение отведённого времени.
@@ -1326,3 +1326,12 @@ signed out ||| kirilmagan ||| без входа
 Testing centre ||| Tajriba markazi ||| Тест-центр
 Test accounts can only interact with other test accounts. ||| Test hisoblar faqat boshqa test hisoblar bilan muloqot qila oladi. ||| Тестовые аккаунты могут взаимодействовать только с другими тестовыми аккаунтами.
 Test accounts cannot take part in real tournaments. ||| Test hisoblar haqiqiy turnirlarda qatnasha olmaydi. ||| Тестовые аккаунты не могут участвовать в настоящих турнирах.
+
+Have a code? ||| Kodingiz bormi? ||| Есть код?
+Enter the code your friend gave you to join their game. ||| Do'stingiz bergan kodni yozing va uning o'yiniga qo'shiling. ||| Введите код, который дал друг, чтобы присоединиться к его партии.
+Join ||| Qo'shilish ||| Войти в игру
+Enter the 6-character game code. ||| 6 belgili o'yin kodini kiriting. ||| Введите 6-значный код игры.
+No open game has this code. Check it, or ask your friend for a new one. ||| Bu kodli ochiq o'yin yo'q. Kodni tekshiring yoki do'stingizdan yangisini so'rang. ||| Нет открытой партии с этим кодом. Проверьте его или попросите у друга новый.
+Too many attempts. Wait a minute and try again. ||| Juda ko'p urinish. Bir daqiqa kutib, qayta urinib ko'ring. ||| Слишком много попыток. Подождите минуту и попробуйте снова.
+Could not create a game code. Try again. ||| O'yin kodini yaratib bo'lmadi. Qayta urinib ko'ring. ||| Не удалось создать код игры. Попробуйте ещё раз.
+Code copied ||| Kod nusxalandi ||| Код скопирован

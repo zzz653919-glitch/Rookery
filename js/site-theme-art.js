@@ -495,7 +495,7 @@ export const photoUrl = (design, file) => PHOTO_BASE + design + '/' + file;
 // every picture file a design uses (for tests and checks)
 export const photoFiles = (ph) => [ph.left?.[0], ph.right?.[0], ph.strip?.[0], ph.badge, ...(ph.flakes || [])].filter(Boolean);
 // A corner picture at most LOW_CORNER px tall (at 1440px) would sit wholly under the page's bottom row of cards on wide
-// screens: it is marked sd-low and drawn in front of the page there (js/site-theme.js).
+// screens: it is marked sd-low, and every page then ends with room for it so it can be seen whole (css/site-themes.css).
 const LOW_CORNER = 200;
 const cornerH = ([, w, h, shown]) => Math.round((shown * h) / w);
 const photoImg = (design, [file, w, h, shown, cut], side) =>

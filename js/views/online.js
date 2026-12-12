@@ -25,7 +25,7 @@ export async function mount(root, { params, navigate }) {
     const cat = catOf(...tc);
     root.innerHTML = `
       <div class="page-head"><div><div class="eyebrow">${friend ? t('Play a friend') : t('Play online')}</div><h1>${friend ? t('Create a private game') : t('Find an opponent')}</h1>
-        <p>${friend ? t('Pick the time control, then send the link to your friend.') : t('We pair you with a player of similar strength. Your rating changes only in rated games.')}</p></div>
+        <p>${friend ? t('Pick the time control, then tell your friend the game code.') : t('We pair you with a player of similar strength. Your rating changes only in rated games.')}</p></div>
         <div class="seg-links"><a class="chip ${friend ? '' : 'good'}" href="#/play/online">${t('Quick pairing')}</a><a class="chip ${friend ? 'good' : ''}" href="#/play/friend">${t('With a friend')}</a></div></div>
       <div class="online-layout">
         <section class="card">
@@ -34,10 +34,13 @@ export async function mount(root, { params, navigate }) {
           ${friend ? `<div class="tc-head" style="margin-top:14px"><b>${t('Your colour')}</b></div>
             <div class="segmented" id="colors">${[['w', t('White')], ['random', t('Random')], ['b', t('Black')]].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${color === v}">${l}</button>`).join('')}</div>`
             : `<div class="setting-row"><div><b>${t('Rated game')}</b><small>${t('Casual games never change your rating.')}</small></div><label class="switch"><input type="checkbox" id="rated" ${rated ? 'checked' : ''}><span></span></label></div>`}
-          <div style="margin-top:18px" id="go-box"><button class="btn primary lg block" id="go" type="button">${friend ? icon('link', 20) + ' ' + t('Create game link') : icon('bolt', 20) + ' ' + t('Play {tc}', { tc: label(tc) })}</button></div>
+          <div style="margin-top:18px" id="go-box"><button class="btn primary lg block" id="go" type="button">${friend ? icon('swords', 20) + ' ' + t('Create game code') : icon('bolt', 20) + ' ' + t('Play {tc}', { tc: label(tc) })}</button></div>
           ${net.user ? '' : `<p class="muted small" style="margin-top:10px">${t('You will be asked to sign in or create a free account.')}</p>`}
         </section>
         <aside class="stack">
+          ${friend ? `<form class="card join-by-code" id="join-form" novalidate><h3>${t('Have a code?')}</h3><p class="muted">${t('Enter the code your friend gave you to join their game.')}</p>
+            <div class="row"><input type="text" id="join-code" class="join-code-in" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABC123" aria-label="${t('Game code')}">
+            <button class="btn primary" type="submit">${icon('play', 18)} ${t('Join')}</button></div><p class="err" id="join-err" role="alert" hidden></p></form>` : ''}
           <div class="card"><h3>${t('How it works')}</h3>
             <ul class="plain-list">
               <li>${icon('check', 16)} ${t('The server keeps the clock and checks every move.')}</li>
@@ -51,6 +54,19 @@ export async function mount(root, { params, navigate }) {
     root.querySelectorAll('#colors button').forEach((b) => { b.onclick = () => { color = b.dataset.v; draw(); }; });
     const r = root.querySelector('#rated'); if (r) r.onchange = () => { rated = r.checked; };
     root.querySelector('#go').onclick = friend ? createRoom : startSearch;
+    const jf = root.querySelector('#join-form');
+    if (jf) {
+      const inp = jf.querySelector('#join-code'), err = jf.querySelector('#join-err');
+      inp.oninput = () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); err.hidden = true; };
+      jf.onsubmit = async (e) => {
+        e.preventDefault();
+        if (inp.value.length !== 6) { err.textContent = t('Enter the 6-character game code.'); err.hidden = false; inp.focus(); return; }
+        if (!(await ensureSignedIn('register'))) return;
+        const btn = jf.querySelector('button'); btn.disabled = true;
+        try { const g = await post('/api/games/join-code', { code: inp.value }); navigate('/game/' + g.id); }
+        catch (x) { err.textContent = t(x.message); err.hidden = false; btn.disabled = false; inp.focus(); }
+      };
+    }
   }
 
   async function createRoom() {

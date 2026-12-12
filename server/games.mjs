@@ -17,6 +17,11 @@ export const TIME_CONTROLS = [[60, 0], [60, 1], [120, 1], [180, 0], [180, 2], [3
 const WAIT_ROOM_MS = 30 * 60000, FIRST_MOVE_MS = 90000, QUEUE_STALE_MS = 25000;
 const ms = () => Date.now();
 const newId = () => randomBytes(6).toString('base64url').replace(/[-_]/g, 'x').slice(0, 8).toLowerCase();
+// Join codes for private games: 6 characters without look-alikes (no 0/O, 1/I/L), easy to read out and type.
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const CODE_LEN = 6;
+const newCode = () => Array.from(randomBytes(CODE_LEN), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
+export const normalizeCode = (v) => String(v ?? '').toUpperCase().replace(/[\s-]/g, '');
 
 export function checkTimeControl(base, inc) {
   const b = Math.round(+base), i = Math.round(+inc);
@@ -129,7 +134,7 @@ export async function viewOf(row) {
     fen: g.fen(), turn: g.turn(), moves: row.moves, sans, startFen: START_FEN,
     check: g.checkSquare(), clock: { w: c.w, b: c.b, running: row.status === 'active' && row.moves.length >= 2 }, serverTime: ms(),
     players,
-    drawOffer: row.draw_offer, rematchId: row.rematch_id,
+    drawOffer: row.draw_offer, rematchId: row.rematch_id, code: row.status === 'waiting' ? row.join_code || null : null,
     ratingChange: row.w_delta == null ? null : { w: row.w_delta, b: row.b_delta },
     createdAt: row.created_at, endedAt: row.ended_at, tournamentId: row.tournament_id,
     pgn: row.status === 'finished' || row.status === 'aborted' ? pgnOf(row, g, { w: players.w?.username, b: players.b?.username }) : null,
@@ -161,8 +166,27 @@ export async function createRoom(user, { base, inc, color = 'random' }) {
   const mine = color === 'w' || color === 'b' ? color : Math.random() < 0.5 ? 'w' : 'b';
   const open = await getDb().prepare("SELECT count(*) n FROM games WHERE creator_id = ? AND status = 'waiting'").get(user.id);
   if (open.n >= 5) throw new HttpError(429, 'You already have several open rooms. Wait for a friend to join or let them expire.');
-  const id = await tx((db) => createGame(db, { white: mine === 'w' ? user.id : null, black: mine === 'b' ? user.id : null, creator: user.id, kind: 'casual', tc, status: 'waiting' }));
+  const id = await tx(async (db) => {
+    const gid = await createGame(db, { white: mine === 'w' ? user.id : null, black: mine === 'b' ? user.id : null, creator: user.id, kind: 'casual', tc, status: 'waiting' });
+    // a code no other waiting game uses (the unique index is the final guard)
+    for (let i = 0; ; i++) {
+      const code = newCode();
+      if (await db.prepare("SELECT 1 FROM games WHERE join_code = ? AND status = 'waiting'").get(code)) { if (i < 8) continue; throw new HttpError(503, 'Could not create a game code. Try again.'); }
+      await db.prepare('UPDATE games SET join_code = ? WHERE id = ?').run(code, gid);
+      break;
+    }
+    return gid;
+  });
   return id;
+}
+
+// The friend types the code shown to the host: it opens the waiting game it belongs to and takes the free seat.
+export async function joinByCode(user, input) {
+  const code = normalizeCode(input);
+  if (!new RegExp(`^[${CODE_CHARS}]{${CODE_LEN}}$`).test(code)) throw bad('Enter the 6-character game code.', [{ path: 'code', message: 'Invalid code.' }]);
+  const row = await getDb().prepare("SELECT id FROM games WHERE join_code = ? AND status = 'waiting'").get(code);
+  if (!row) throw new HttpError(404, 'No open game has this code. Check it, or ask your friend for a new one.');
+  return joinRoom(user, row.id);
 }
 
 // A game between two players who agreed to it (an accepted invitation): it starts at once, casual, so it never changes

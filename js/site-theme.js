@@ -43,43 +43,8 @@ export function visibleTheme(s = state, settings = store.get('settings')) {
   return settings.siteTheme === 'standard' ? null : s.theme;
 }
 
-// A picture in front of the page steps aside (fades) while the pointer or keyboard focus is on what lies under it.
-let stopDodging = null;
-function dodge(front) {
-  const PAD = 24;
-  let frame = 0, x = -1, y = -1;
-  const hit = (r, px, py) => px >= r.left - PAD && px <= r.right + PAD && py >= r.top - PAD && py <= r.bottom + PAD;
-  const update = () => {
-    frame = 0;
-    // keyboard focus on a control (not the page itself, which the router focuses after each navigation)
-    const el = document.activeElement;
-    let f = el && el !== document.body && el.matches(':focus-visible') ? el.getBoundingClientRect() : null;
-    if (f && f.width * f.height > innerWidth * innerHeight / 3) f = null;
-    for (const img of front.children) {
-      const r = img.getBoundingClientRect();
-      const focused = f && f.right > r.left && f.left < r.right && f.bottom > r.top && f.top < r.bottom;
-      img.classList.toggle('sd-away', hit(r, x, y) || !!focused);
-    }
-  };
-  const later = () => { if (!frame) frame = requestAnimationFrame(update); };
-  const move = (e) => { x = e.clientX; y = e.clientY; later(); };
-  const out = () => { x = y = -1; later(); };
-  document.addEventListener('pointermove', move, { passive: true });
-  document.addEventListener('pointerleave', out);
-  document.addEventListener('focusin', later);
-  addEventListener('scroll', later, { passive: true });
-  stopDodging = () => {
-    document.removeEventListener('pointermove', move); document.removeEventListener('pointerleave', out);
-    document.removeEventListener('focusin', later); removeEventListener('scroll', later);
-    if (frame) cancelAnimationFrame(frame);
-    stopDodging = null;
-  };
-}
-
 function clear() {
-  stopDodging?.();
   document.getElementById('site-decor')?.remove();
-  document.getElementById('site-decor-front')?.remove();
   document.getElementById('site-decor-preview')?.remove();
   document.querySelectorAll('.st-badge').forEach((b) => b.remove());
   const root = document.documentElement;
@@ -176,18 +141,11 @@ async function render() {
     }
   }
   document.body.prepend(layer);
-  // low corner pictures: a copy in front of the page for wide screens (css/site-themes.css chooses which copy shows)
-  const low = deco && art.photo ? layer.querySelectorAll('.sd-low') : [];
-  if (low.length) {
-    const front = document.createElement('div');
-    front.id = 'site-decor-front';
-    front.className = 'site-decor-front sd-photo';
-    front.setAttribute('aria-hidden', 'true');
-    for (const img of low) front.appendChild(img.cloneNode(true));
+  // low corner pictures stay behind the page like everything else; every page ends with room for them, so they can be
+  // seen whole once the page is scrolled to the end (css/site-themes.css)
+  if (deco && art.photo && layer.querySelector('.sd-low')) {
     root.style.setProperty('--st-fh', String(art.frontH));
     root.classList.add('st-front');
-    layer.after(front);
-    dodge(front);
   }
 
   if (state.preview) {

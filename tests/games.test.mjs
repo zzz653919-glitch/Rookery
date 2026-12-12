@@ -157,3 +157,25 @@ test('WebSocket: live pushes to subscribers, moves over the socket, origin check
   await assert.rejects(open(black, { origin: 'https://evil.example' }));
   for (const ws of [wsB, wsSpec, wsC]) ws.close();
 });
+
+test('private games are joined with a 6-character code (no look-alike characters); a code works only while the game waits', async () => {
+  const host = await player('KodEga'), guest = await player('KodMehmon'), late = await player('KodKechikkan');
+  const r = await host.post('/api/games/room', { base: 300, inc: 0, color: 'w' }); assert.equal(r.status, 201, r.text);
+  const view = (await host.get('/api/games/' + r.json.id)).json;
+  assert.match(view.code, /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/, 'a readable code is shown to the host');
+  assert.equal((await guest.post('/api/games/join-code', { code: '12' })).status, 400, 'too short');
+  const wrong = view.code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA';
+  assert.equal((await guest.post('/api/games/join-code', { code: wrong })).status, 404, 'unknown code');
+  assert.equal((await client(srv.base).post('/api/games/join-code', { code: view.code })).status, 401, 'joining needs an account');
+  // typed in lower case with a space or dash: still accepted
+  const typed = view.code.toLowerCase().slice(0, 3) + '-' + view.code.toLowerCase().slice(3);
+  const j = await guest.post('/api/games/join-code', { code: typed });
+  assert.equal(j.status, 200, j.text);
+  assert.equal(j.json.id, r.json.id); assert.equal(j.json.status, 'active'); assert.equal(j.json.you, 'b');
+  assert.equal(j.json.code, null, 'the code is not shown once the game runs');
+  assert.equal((await late.post('/api/games/join-code', { code: view.code })).status, 404, 'a started game cannot be joined with its code');
+  // every new room gets its own code
+  const codes = new Set();
+  for (let i = 0; i < 3; i++) { const x = await late.post('/api/games/room', { base: 180, inc: 2 }); codes.add((await late.get('/api/games/' + x.json.id)).json.code); }
+  assert.equal(codes.size, 3);
+});

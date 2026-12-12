@@ -30,6 +30,11 @@ export function register(router) {
     if (!v) throw new HttpError(404, 'Game not found.');
     return withYou(v, ctx.user);
   }, { userOptional: true });
+  router.add('POST', '/api/games/join-code', async (ctx) => {
+    if (!rateLimit('jc:' + ctx.user.id, 20, 60000)) throw new HttpError(429, 'Too many attempts. Wait a minute and try again.');
+    const b = await ctx.json();
+    return withYou(await G.joinByCode(ctx.user, b.code), ctx.user);
+  }, { user: true });
   router.add('POST', '/api/games/:id/join', async (ctx) => { if (!idOk(ctx.params.id)) throw new HttpError(404, 'Game not found.'); return withYou(await G.joinRoom(ctx.user, ctx.params.id), ctx.user); }, { user: true });
   router.add('POST', '/api/games/:id/move', async (ctx) => { moveLimit(ctx); const { move } = await ctx.json(); return withYou(await G.playMove(ctx.user, ctx.params.id, move), ctx.user); }, { user: true });
   router.add('POST', '/api/games/:id/resign', async (ctx) => withYou(await G.resign(ctx.user, ctx.params.id), ctx.user), { user: true });

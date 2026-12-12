@@ -207,13 +207,13 @@ export async function mount(root, { params, navigate }) {
     if (state.status !== 'waiting') { el.hidden = true; return; }
     el.hidden = false;
     const mine = myColor();
-    const link = location.href.split('#')[0] + '#/game/' + id;
     if (mine) {
-      el.innerHTML = `<h3>${t('Invite a friend')}</h3><p class="muted">${t('Share this link. The game starts as soon as your friend opens it and signs in.')}</p>
-        <div class="row"><input type="text" readonly id="lobby-link" value="${esc(link)}" aria-label="${t('Game link')}" style="flex:1"><button class="btn primary" id="copy-link" type="button">${icon('copy', 18)} ${t('Copy')}</button></div>
+      const code = state.code || '';
+      el.innerHTML = `<h3>${t('Invite a friend')}</h3><p class="muted">${t('Tell your friend this code. They enter it under Play → With a friend, and the game starts at once.')}</p>
+        <div class="join-code-box"><span class="join-code" id="lobby-code" aria-label="${t('Game code')}">${esc(code.split('').join(' '))}</span>
+          <button class="btn primary" id="copy-code" type="button">${icon('copy', 18)} ${t('Copy')}</button></div>
         <div class="row" style="margin-top:12px"><span class="spinner"></span><span class="muted">${t('Waiting for your opponent…')}</span></div>`;
-      el.querySelector('#copy-link').onclick = async () => { try { await navigator.clipboard.writeText(link); toast(t('Link copied'), 'good'); } catch { el.querySelector('#lobby-link').select(); } };
-      el.querySelector('#lobby-link').onfocus = (e) => e.target.select();
+      el.querySelector('#copy-code').onclick = async () => { try { await navigator.clipboard.writeText(code); toast(t('Code copied'), 'good'); } catch { const r = document.createRange(); r.selectNodeContents(el.querySelector('#lobby-code')); getSelection().removeAllRanges(); getSelection().addRange(r); } };
     } else {
       const host = state.players.w || state.players.b;
       el.innerHTML = `<h3>${t('You are invited')}</h3><p class="muted">${host ? t('{name} invited you to a {tc} game.', { name: host.username, tc: tcLabel(state) }) : ''}</p>

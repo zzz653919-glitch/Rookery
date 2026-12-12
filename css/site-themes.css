@@ -36,7 +36,7 @@
 @media (max-width: 900px) {
   .site-decor .sd-scene { width: min(72vw, 400px); opacity: .26; bottom: calc(64px + env(safe-area-inset-bottom)); }
   .site-decor .sd-pattern { opacity: .38; }
-  .site-decor .sd-garland { display: none; } /* phones and tablets: the strip hangs from the top bar instead (below) */
+  .site-decor .sd-garland { top: 69px; height: min(var(--st-gh), 34px); opacity: .92; } /* phones and tablets: just under the top bar, behind the page */
   .site-decor .sdp { width: 18px; height: 18px; }
 }
 
@@ -73,8 +73,11 @@
 .site-decor .sdp img, .st-badge img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .site-decor .sdp:has(> img) { width: 24px; height: 24px; }
 :root[data-theme='light'] .site-decor .sd-scene.sd-photo { opacity: .9; }
-/* a picture behind a see-through card never competes with its text: those cards turn to frosted glass meanwhile */
+/* a picture behind a see-through card never shows through its text: those cards get a nearly solid page-coloured fill
+   meanwhile (the glass blur alone does not reach the pictures), and headings outside cards get a soft halo */
 :root.st-photo :is(.card, .fx-mode) { -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); }
+:root.st-on .view :is(.card, .fx-mode) { background-color: color-mix(in srgb, var(--bg) 90%, transparent); }
+:root.st-photo .view :is(h1, h2, h3):not(.card *, .fx-mode *) { text-shadow: 0 0 2px var(--bg), 0 1px 12px var(--bg), 0 0 24px var(--bg); }
 @media (max-width: 900px) {
   .site-decor .sd-scene.sd-photo { bottom: 0; width: auto; opacity: .5; }
   .sd-photo .sd-ph { bottom: calc(64px + env(safe-area-inset-bottom)); width: min(calc(var(--w) * .5px + 30px), 46vw); }
@@ -83,24 +86,11 @@
   .site-decor .sdp:has(> img) { width: 20px; height: 20px; }
 }
 
-/* ---- low corner pictures on wide screens: the page's bottom row of cards would cover them, so a copy is drawn in front
-   of the page (it never catches a click; dialogs, menus and toasts stay above it) and every page ends with room for it */
-.site-decor-front { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; contain: strict; }
-.site-decor-front .sd-ph { filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .45)); transition: opacity .25s ease; }
-.site-decor-front .sd-ph.sd-away { opacity: .12; }
-.site-decor .sd-low { display: none; }
+/* ---- every decoration lies behind the page: the page content is lifted above the decoration layer (z-index 0), so
+   cards, headings and buttons are always drawn over the pictures; every page ends with room for the low corner pictures */
+:root.st-on .main { position: relative; z-index: 1; }
 :root.st-front .view::after { content: ''; display: block; height: min(calc(var(--st-fh) * 1px), calc(var(--st-fh) * 100vw / 1440)); }
-@media (max-width: 900px) {
-  .site-decor-front { display: none; }
-  .site-decor .sd-low { display: block; }
-  :root.st-front .view::after { content: none; }
-}
-
-/* ---- the top strip on phones and tablets: hangs from the bottom edge of the top bar ---- */
-@media (max-width: 900px) {
-  :root.st-deco .topbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: min(var(--st-gh), 34px); pointer-events: none;
-    background: var(--st-garland) repeat-x 0 0 / var(--st-gsize); opacity: .92; }
-}
+@media (max-width: 900px) { :root.st-front .view::after { content: none; } }
 
 /* ---- logo ornament ---- */
 :root.st-deco .brand { position: relative; }
@@ -144,7 +134,7 @@
 @keyframes st-spin { to { transform: rotate(360deg); } }
 
 /* ---- while a game, lesson or puzzle is on screen: only colour, pattern and the top strip on wide screens ---- */
-body:is([data-route="computer"], [data-route="local"], [data-route="online"], [data-route="game"], [data-route="watch"], [data-route="analysis"], [data-route="lesson"], [data-route="puzzles"], [data-route="openings"], [data-route="endgames"], [data-route="test"]) :is(.site-decor .sd-scene, .site-decor .sd-parts, .site-decor-front) { display: none; }
+body:is([data-route="computer"], [data-route="local"], [data-route="online"], [data-route="game"], [data-route="watch"], [data-route="analysis"], [data-route="lesson"], [data-route="puzzles"], [data-route="openings"], [data-route="endgames"], [data-route="test"]) :is(.site-decor .sd-scene, .site-decor .sd-parts) { display: none; }
 :root.st-front body:is([data-route="computer"], [data-route="local"], [data-route="online"], [data-route="game"], [data-route="watch"], [data-route="analysis"], [data-route="lesson"], [data-route="puzzles"], [data-route="openings"], [data-route="endgames"], [data-route="test"]) .view::after { content: none; }
 @media (max-width: 900px) {
   body:is([data-route="computer"], [data-route="local"], [data-route="online"], [data-route="game"], [data-route="watch"], [data-route="analysis"], [data-route="lesson"], [data-route="puzzles"], [data-route="openings"], [data-route="endgames"], [data-route="test"]) .topbar::after { display: none; }
