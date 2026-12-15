@@ -1,6 +1,7 @@
 // Settings: appearance, board options, level / placement test, engine and offline status, local data.
 import { Chess } from '../chess/rules.js';
 import { BoardView, piecesFromGame } from '../ui/board.js';
+import { activeSkin, setFor, onSkinChange } from '../ui/chess-sets.js';
 import { BOARD_THEMES, PIECE_THEMES, pieceSvg, resolveBoardTheme, resolvePieceTheme } from '../ui/pieces.js';
 import { remote } from '../content.js';
 import { t, th, tn, LANGS, getLang } from '../i18n/core.js';
@@ -27,8 +28,18 @@ function seasonBlock() {
   if (st.standard) return `<p class="small">${t('You see the standard board. The {name} design stays on for other players.', { name })}</p>
     <button class="btn" type="button" data-show-season>${icon('star', 16)} ${t('Show the {name} design', { name })}</button>`;
   return `<p class="small">${t('The {name} design is on for every player.', { name })}</p>
+    ${setPreview()}
     <button class="btn" type="button" data-restore-board>${icon('refresh', 16)} ${t('Restore standard board')}</button>
     <p class="muted small">${t('Only for you. When the next season or holiday begins, its design is shown again and you can restore the standard board again.')}</p>`;
+}
+
+// live preview of the season's chess set: its name, what it is made of and all twelve pieces (the board preview
+// above shows the same set on a real position)
+function setPreview() {
+  const id = activeSkin(), set = setFor(id);
+  if (!set) return '';
+  const row = (c) => `<div class="set-row">${['k', 'q', 'r', 'b', 'n', 'p'].map((p) => `<span>${pieceSvg(p, c, undefined, id)}</span>`).join('')}</div>`;
+  return `<div class="set-preview"><b>${esc(t(set.name))}</b><small class="muted">${esc(t(set.about))}</small>${row('w')}${row('b')}</div>`;
 }
 
 const PREVIEW_FEN = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 5';
@@ -55,7 +66,7 @@ export function mount(root, { navigate }) {
             <div class="opt-group"><label class="lbl">${t('Board')}</label>
               <div class="theme-swatches" id="sw-board">${BOARD_THEMES.map((bt) => `<button class="swatch" type="button" data-v="${bt.id}" aria-pressed="${resolveBoardTheme(s.boardTheme) === bt.id}" title="${esc(t(bt.name))}"><div class="sw"><i style="background:${bt.light}"></i><i style="background:${bt.dark}"></i></div>${esc(t(bt.name))}</button>`).join('')}</div></div>
             <div class="opt-group"><label class="lbl">${t('Pieces')}</label>
-              <div class="theme-swatches" id="sw-pieces">${PIECE_THEMES.map((pt) => `<button class="swatch" type="button" data-v="${pt.id}" aria-pressed="${resolvePieceTheme(s.pieceTheme) === pt.id}" title="${esc(t(pt.name))}"><div class="sw-piece board" data-pieces="${pt.id}" style="position:relative"><span class="piece-prev" style="width:32px;height:32px;display:block">${pieceSvg('n', 'w', pt.id)}</span></div>${esc(t(pt.name))}</button>`).join('')}</div></div>
+              <div class="theme-swatches" id="sw-pieces">${PIECE_THEMES.map((pt) => `<button class="swatch" type="button" data-v="${pt.id}" aria-pressed="${resolvePieceTheme(s.pieceTheme) === pt.id}" title="${esc(t(pt.name))}"><div class="sw-piece board" data-pieces="${pt.id}" data-skin-off style="position:relative"><span class="piece-prev" style="width:32px;height:32px;display:block">${pieceSvg('n', 'w', pt.id, null)}</span></div>${esc(t(pt.name))}</button>`).join('')}</div></div>
             ${remote.available ? `<div class="opt-group" id="board-season"><label class="lbl">${t('Chessboard theme')}</label><div id="board-season-body" class="stack" style="gap:8px">${seasonBlock()}</div>
               <label class="row spread" style="gap:16px;margin-top:10px"><span><b>${t('Decorative animations')}</b><br><small class="muted">${t('Moving snow, petals and other holiday decorations.')}</small></span><span class="switch"><input type="checkbox" data-opt="decorAnimations" ${s.decorAnimations !== false ? 'checked' : ''}><span></span></span></label></div>` : ''}
           </section>
@@ -171,5 +182,6 @@ export function mount(root, { navigate }) {
     box.innerHTML = seasonBlock(); bindSeason();
   };
   window.addEventListener('mateo:site-theme', onTheme);
-  return () => { disposed = true; window.removeEventListener('mateo:site-theme', onTheme); board?.destroy(); };
+  const offSkin = onSkinChange(onTheme);
+  return () => { disposed = true; window.removeEventListener('mateo:site-theme', onTheme); offSkin(); board?.destroy(); };
 }

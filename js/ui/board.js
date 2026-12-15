@@ -6,6 +6,7 @@
 // rules engine through the callbacks (legalTargets / onMove).
 
 import { pieceSvg, resolveBoardTheme, resolvePieceTheme } from './pieces.js';
+import { activeSkin, onSkinChange } from './chess-sets.js';
 import { store } from '../store.js';
 import { t } from '../i18n/core.js';
 
@@ -39,10 +40,16 @@ export class BoardView {
     this.build();
     this.applySettings();
     this._unsub = store.onChange((k) => { if (k === 'settings') this.applySettings(); });
+    // a season / holiday set switches board and pieces together; a board coloured by hand (data-skin-off) keeps the
+    // player's own pieces
+    this._unskin = onSkinChange(() => this.applySettings());
+    if (typeof MutationObserver !== 'undefined') { this._mo = new MutationObserver(() => this.applySettings()); this._mo.observe(this.el, { attributes: true, attributeFilter: ['data-skin-off'] }); }
   }
 
   destroy() {
     this._unsub?.();
+    this._unskin?.();
+    this._mo?.disconnect();
     this.root.innerHTML = '';
   }
 
@@ -121,10 +128,12 @@ export class BoardView {
     this.el.dataset.board = resolveBoardTheme(s.boardTheme);
     const pieces = resolvePieceTheme(s.pieceTheme);
     this.el.dataset.pieces = pieces;
-    if (this._pieces !== pieces) {
-      // uploaded image sets render <img>, built-in sets render vectors: redraw the pieces when the set changes
+    const skin = this.el.hasAttribute('data-skin-off') ? null : activeSkin();
+    if (this._pieces !== pieces || this._skin !== skin) {
+      // uploaded image sets render <img>, built-in sets and season sets render vectors: redraw the pieces when the set changes
       this._pieces = pieces;
-      for (const el of this.els.values()) el.innerHTML = pieceSvg(el.dataset.type, el.classList.contains('w') ? 'w' : 'b', pieces);
+      this._skin = skin;
+      for (const el of this.els.values()) el.innerHTML = pieceSvg(el.dataset.type, el.classList.contains('w') ? 'w' : 'b', pieces, skin);
     }
     this.el.classList.toggle('no-coords', !s.coords);
     this.el.classList.toggle('no-anim', !s.animations);
@@ -208,7 +217,7 @@ export class BoardView {
     el.className = `piece ${p.color}`;
     el.dataset.sig = sigOf(p);
     el.dataset.type = p.type;
-    el.innerHTML = pieceSvg(p.type, p.color, this._pieces);
+    el.innerHTML = pieceSvg(p.type, p.color, this._pieces, this._skin);
     this.pcLayer.appendChild(el);
     this.place(el, sq);
     return el;
@@ -418,7 +427,7 @@ export class BoardView {
         b.type = 'button';
         b.className = 'promo-btn';
         b.setAttribute('aria-label', t({ q: 'Promote to queen', n: 'Promote to knight', r: 'Promote to rook', b: 'Promote to bishop' }[pt]));
-        b.innerHTML = pieceSvg(pt, color, this._pieces);
+        b.innerHTML = pieceSvg(pt, color, this._pieces, this._skin);
         b.onclick = (ev) => { ev.stopPropagation(); if (ghost && performance.now() < openedAt) return; this.closePromotion(); resolve(pt); };
         wrap.appendChild(b);
       });

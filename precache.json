@@ -1,5 +1,5 @@
 {
- "version": "411d4c3ea2",
+ "version": "5f6655be7f",
  "files": [
   "./",
   "ADMIN.md",
@@ -86,11 +86,13 @@
   "js/ui/board.js",
   "js/ui/broadcast-board.js",
   "js/ui/broadcast-merge.js",
+  "js/ui/chess-sets.js",
   "js/ui/dom.js",
   "js/ui/icons.js",
   "js/ui/mini.js",
   "js/ui/pieces.js",
   "js/ui/predictions.js",
+  "js/ui/set-pieces.js",
   "js/ui/task.js",
   "js/ui/user.js",
   "js/ui/world.js",
@@ -124,6 +126,8 @@
   "js/views/world-players.js",
   "js/views/world.js",
   "manifest.webmanifest",
+  "settings.js",
+  "site-theme.js",
   "vercel.json"
  ]
 }

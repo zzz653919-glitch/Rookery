@@ -18,7 +18,7 @@ export function avatarHtml(user, size = 40) {
   }
   const n = Math.min(PRESETS.length, Math.max(1, parseInt(String(u.avatar || 'preset:1').split(':')[1], 10) || 1));
   const [type, color, hue] = PRESETS[n - 1];
-  return `<span class="avatar-img preset" style="--s:${size}px;--h:${hue}">${pieceSvg(type, color)}</span>`;
+  return `<span class="avatar-img preset" style="--s:${size}px;--h:${hue}">${pieceSvg(type, color, undefined, null)}</span>`;
 }
 export function presetAvatar(n, size = 44) { return avatarHtml({ avatar: 'preset:' + n }, size); }
 

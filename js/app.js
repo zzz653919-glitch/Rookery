@@ -284,7 +284,13 @@ async function registerSW() {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
   if (window.top !== window) return; // inside the admin's testing-centre preview: the real tab installs the offline copy
   try {
-    await navigator.serviceWorker.register('sw.js');
+    // The browser only reinstalls a worker whose script changed, and sw.js stays the same between releases: the
+    // release version in its address makes every new precache.json install a fresh offline copy (old one deleted).
+    // Offline, the installed worker keeps serving the last copy.
+    const res = await fetch('precache.json', { cache: 'no-store' }).catch(() => null);
+    const version = res?.ok ? (await res.json().catch(() => ({}))).version : null;
+    if (!version && navigator.serviceWorker.controller) return;
+    await navigator.serviceWorker.register(version ? `sw.js?v=${encodeURIComponent(version)}` : 'sw.js');
   } catch (e) {
     console.warn('Service worker registration failed (offline install unavailable):', e);
   }

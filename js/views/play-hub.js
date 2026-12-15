@@ -18,8 +18,6 @@ export async function mount(root) {
       ${card(online ? '#/play/friend' : '#/play/computer', 'link', t('Play a friend'), t('Create a private game and tell your friend its code — they type it in and the game starts.'), online ? '' : 'disabled')}
       ${card('#/play/computer', 'cpu', t('Play the computer'), t('Stockfish 19 with eight levels from beginner to full strength. Works offline.'))}
       ${card('#/play/local', 'users', t('Two players, one device'), t('Pass the board between you. Clocks, undo and PGN included.'))}
-      ${card('#/tournaments', 'trophy', t('Tournaments'), t('Arena events with prizes of glory: score points in a time window.'))}
-      ${card('#/analysis', 'target', t('Analysis board'), t('Import a PGN, step through the moves and ask Stockfish what it thinks.'))}
     </div>
     ${!online ? `<div class="notice" style="margin-top:16px">${t('This copy of Mateo is running without the server: online games, accounts, friends, tournaments and leaderboards are unavailable. Everything else works offline.')}</div>` : ''}`;
 }
