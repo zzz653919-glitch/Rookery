@@ -45,11 +45,22 @@ export const serverSeen = () => { try { return localStorage.getItem('rk_server_s
 // Offline: the browser says so, or the server this site normally has cannot be reached.
 export const isOffline = () => !net.sandbox && ((typeof navigator !== 'undefined' && navigator.onLine === false) || (serverSeen() && !net.available));
 
+// A returning visitor of a server-backed site: ask who is signed in while the rest of start-up loads (app.js), instead of
+// after the content bundle has arrived. First visits and static hosting wait for loadRemoteContent as before.
+let sessionEarly = null;
+export function prefetchSession(serverKnown = false) {
+  if (sessionEarly || !(serverKnown || serverSeen()) || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+  sessionEarly = get('/api/me').then((s) => ({ s }), (e) => ({ e }));
+}
 export async function loadSession() {
   net.available = !!remote.available;
+  const early = sessionEarly; sessionEarly = null;
   if (!net.available) { emit(); return net; }
-  try { const s = await get('/api/me'); setSession(s.authenticated ? s : null); }
-  catch { setSession(null); }
+  try {
+    const r = early ? await early : { s: await get('/api/me') };
+    if (r.e) throw r.e;
+    setSession(r.s.authenticated ? r.s : null);
+  } catch { setSession(null); }
   return net;
 }
 export async function register(username, password) { const s = await post('/api/register', { username, password }); setSession(s); return s; }

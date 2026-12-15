@@ -149,9 +149,10 @@ let seeded = false;
 export async function ensureBuiltinThemes(force = false) {
   if (seeded && !force) return;
   const d = getDb(), ts = now();
-  const ins = d.prepare(`INSERT INTO site_themes(id, name, type, builtin, enabled, priority, starts_on, ends_on, recurring, accent, accent2, decoration, auto_dates, created_at, updated_at)
-    VALUES (?,?,?,1,1,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`);
-  for (const t of BUILTIN_THEMES) await ins.run(t.id, t.name, t.type, t.priority, t.starts_on, t.ends_on, t.recurring, t.accent, t.accent2, t.decoration, MOVABLE_RULES.includes(t.id) ? t.id : null, ts, ts);
+  // One statement for every built-in theme: a fresh serverless instance pays one database round trip here, not one per theme.
+  await d.prepare(`INSERT INTO site_themes(id, name, type, builtin, enabled, priority, starts_on, ends_on, recurring, accent, accent2, decoration, auto_dates, created_at, updated_at)
+    VALUES ${BUILTIN_THEMES.map(() => '(?,?,?,1,1,?,?,?,?,?,?,?,?,?,?)').join(', ')} ON CONFLICT(id) DO NOTHING`)
+    .run(...BUILTIN_THEMES.flatMap((t) => [t.id, t.name, t.type, t.priority, t.starts_on, t.ends_on, t.recurring, t.accent, t.accent2, t.decoration, MOVABLE_RULES.includes(t.id) ? t.id : null, ts, ts]));
   seeded = true;
 }
 export async function listThemes() {

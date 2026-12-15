@@ -127,7 +127,8 @@ export function registerPublic(router) {
       const t = c.themes.find((x) => x.id === ctx.query.preview);
       if (t) { theme = t; preview = true; }
     }
-    return { status: 200, headers: { 'cache-control': 'no-store' }, body: {
+    // public and the same for everybody: the CDN answers the every-minute checks of open tabs (no session is read here)
+    return { status: 200, headers: { 'cache-control': 'no-store', 'vercel-cdn-cache-control': 'max-age=30, stale-while-revalidate=300' }, body: {
       mode: c.settings.mode, today: c.today, reason: preview ? 'preview' : c.reason, preview,
       theme: publicTheme(theme), key: preview ? null : c.key, decorations: !!c.settings.holidayDecorations, animations: !!c.settings.animations,
     } };

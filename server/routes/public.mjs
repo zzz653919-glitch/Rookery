@@ -11,14 +11,20 @@ import { PIECE_CODES } from '../validate.mjs';
 const EVENT_TYPES = new Set(['lesson_started', 'lesson_completed', 'puzzle_attempt', 'game_completed', 'placement_completed', 'client_error', 'visit']);
 const MIME = { '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
 
+// CDN cache for public, visitor-independent answers only (never for anything read from a session cookie).
+export const PUBLIC_CDN_CACHE = 'max-age=60, stale-while-revalidate=600';
+
 export function register(router) {
   router.add('GET', '/api/health', () => ({ ok: true }));
 
   router.add('GET', '/api/public/content', async (ctx) => {
     const c = await buildContentFor(ctx.query.lang);
-    if (ctx.req.headers['if-none-match'] === c.etag) return { raw: true, status: 304, headers: { etag: c.etag, 'cache-control': 'no-cache' } };
+    // The bundle is public and the same for every visitor: the hosting CDN (Vercel) may keep it for a minute, so most
+    // visits never wait for the function. Browsers still revalidate every time (no-cache + ETag).
+    const cdn = { 'vercel-cdn-cache-control': PUBLIC_CDN_CACHE };
+    if (ctx.req.headers['if-none-match'] === c.etag) return { raw: true, status: 304, headers: { etag: c.etag, 'cache-control': 'no-cache', ...cdn } };
     const gz = /\bgzip\b/.test(ctx.req.headers['accept-encoding'] || '');
-    return { raw: true, status: 200, body: gz ? c.gz : c.body, headers: { 'content-type': 'application/json; charset=utf-8', etag: c.etag, 'cache-control': 'no-cache', vary: 'accept-encoding', ...(gz ? { 'content-encoding': 'gzip' } : {}) } };
+    return { raw: true, status: 200, body: gz ? c.gz : c.body, headers: { 'content-type': 'application/json; charset=utf-8', etag: c.etag, 'cache-control': 'no-cache', vary: 'accept-encoding', ...cdn, ...(gz ? { 'content-encoding': 'gzip' } : {}) } };
   });
 
   // Anonymous usage events. Strictly validated, size-limited and rate-limited; no personal data is accepted.

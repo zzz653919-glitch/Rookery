@@ -4,17 +4,17 @@ import { icon, LOGO } from './ui/icons.js';
 import { $, $$, esc, toast, modal } from './ui/dom.js';
 import { engineClient } from './engine-client.js';
 import { loadRemoteContent } from './content.js';
-import { net, onAuth, loadSession, logout, get, isOffline, serverSeen } from './net.js';
+import { net, onAuth, loadSession, prefetchSession, logout, get, isOffline, serverSeen } from './net.js';
 import { connect, reconnect, onNotify } from './realtime.js';
 import { startSocial, onSocial } from './social.js';
 import { startSync, reconcileLevel } from './sync.js';
-import { startSiteTheme } from './site-theme.js';
+import { startSiteTheme, prefetchSiteTheme } from './site-theme.js';
 import { openAuth, showAuthPrompt } from './auth-ui.js';
 import { avatarHtml, flag } from './ui/user.js';
 import { installErrorReporting, track } from './telemetry.js';
 import { t, tn, LANGS, getLang } from './i18n/core.js';
-import { initLanguage, reconcileLanguage, changeLanguage } from './i18n/runtime.js';
-import { applyBundledTranslations } from './i18n/content-runtime.js';
+import { initLanguage, earlyLanguage, reconcileLanguage, changeLanguage } from './i18n/runtime.js';
+import { applyBundledTranslations, preloadBundledTranslations } from './i18n/content-runtime.js';
 import { go, appPath, startRouter } from './url.js';
 import { routeMeta } from './page-meta.js';
 
@@ -297,9 +297,19 @@ async function registerSW() {
 }
 
 async function boot() {
-  await initLanguage();        // dictionary for the remembered / browser language, before anything is rendered
-  await loadRemoteContent();   // optional: admin-managed lessons, puzzles, themes and settings (no-op without the server)
-  await store.init();
+  // Everything start-up needs that does not depend on each other is asked for at once (a returning visitor's session and
+  // today's theme too), so the first screen waits for the slowest request instead of the sum of all of them.
+  const lang = earlyLanguage();
+  prefetchSession();
+  if (serverSeen()) prefetchSiteTheme();
+  preloadBundledTranslations(lang);
+  await Promise.all([
+    initLanguage(lang),            // dictionary for the remembered / browser language, before anything is rendered
+    // optional: admin-managed lessons, puzzles, themes and settings (no-op without the server). On a first visit the
+    // session and theme requests start as soon as the server has answered the probe.
+    loadRemoteContent({ lang, onServer: () => { prefetchSession(true); prefetchSiteTheme(); } }),
+  ]);
+  await store.init();              // after the content: the admin's default appearance settings become this store's defaults
   await loadSession();
   if (net.available) {
     await reconcileLevel();

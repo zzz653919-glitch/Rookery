@@ -4,6 +4,7 @@
 const CACHE_PREFIX = 'rookery-';
 const UPLOADS_CACHE = 'rookeryuploads'; // not prefixed with 'rookery-' so version clean-up keeps it
 const ENGINE_CACHE = 'rookeryengine';   // Stockfish (about 2 MB): fetched when first needed, then available offline
+const ON_USE_CACHE = 'rookeryonuse';    // big files left out of the install (fallback font, install icons): kept once used
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -55,6 +56,16 @@ self.addEventListener('fetch', (event) => {
       if (hit) return hit;
       const res = await fetch(req);
       if (res.ok) cache.put(req, res.clone());
+      return res;
+    })());
+    return;
+  }
+  if (/^(fonts\/Inter-.*\.otf|icons\/icon(-maskable)?-512\.png)$/.test(path)) {
+    event.respondWith((async () => {
+      const hit = await caches.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) (await caches.open(ON_USE_CACHE)).put(req, res.clone());
       return res;
     })());
     return;

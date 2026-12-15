@@ -123,8 +123,11 @@ export async function tx(fn) {
 export const migrationFiles = () => readdirSync(MIGRATIONS_DIR).filter((f) => /^\d+_.*\.sql$/.test(f)).sort();
 
 export async function appliedVersions(d = getDb()) {
+  const read = async () => new Set((await d.prepare('SELECT version FROM schema_migrations').all()).map((r) => r.version));
+  // the table exists on every database but a brand-new one: read first (one round trip on each serverless cold start)
+  try { return await read(); } catch { /* not created yet */ }
   await d.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
-  return new Set((await d.prepare('SELECT version FROM schema_migrations').all()).map((r) => r.version));
+  return read();
 }
 
 // Local files get a consistent copy via VACUUM INTO. Turso keeps its own point-in-time backups (see Turso docs), so nothing is written here.

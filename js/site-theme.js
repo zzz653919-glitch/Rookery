@@ -30,12 +30,26 @@ function loadCss() {
   });
 }
 
+// The answer of the last visit, shown at once on the next start (no wait for the network before the decorations appear);
+// the fresh answer replaces it a moment later. Only this public, visitor-independent state is kept.
+const LAST_KEY = 'rk_site_theme_last';
+const readLast = () => { try { const s = JSON.parse(localStorage.getItem(LAST_KEY)); return s && typeof s === 'object' && !s.preview ? s : null; } catch { return null; } };
+const writeLast = (s) => { try { if (s && !s.preview) localStorage.setItem(LAST_KEY, JSON.stringify(s)); } catch { /* storage full or blocked */ } };
+let early = null;
+// Start-up asks for today's theme together with the other first requests (app.js); startSiteTheme uses that answer.
+export function prefetchSiteTheme() {
+  // a theme with a design: its drawing code and stylesheet download meanwhile too, so the decorations appear sooner
+  early ||= fetchState().then((s) => { if (s?.theme && !previewId()) { loadArt().catch(() => {}); loadCss(); } return s; });
+}
+
+let fetchedAt = 0;
 async function fetchState() {
+  fetchedAt = Date.now();
   const id = previewId();
   const q = id ? '?preview=' + encodeURIComponent(id) : '';
   try {
     const r = await fetch('api/public/site-theme' + q, { headers: { accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' });
-    if (r.ok) return await r.json();
+    if (r.ok) { const s = await r.json(); writeLast(s); return s; }
   } catch { /* offline: keep what we have */ }
   return state;
 }
@@ -195,7 +209,8 @@ async function render() {
 }
 
 export async function refreshSiteTheme() {
-  const next = await fetchState();
+  const pending = early; early = null;
+  const next = await (pending || fetchState());
   const changed = JSON.stringify(next) !== JSON.stringify(state);
   state = next;
   // the old "Standard design" switch was a permanent opt-out; it now means "standard for the theme shown now"
@@ -206,12 +221,15 @@ export async function refreshSiteTheme() {
 }
 
 export function startSiteTheme() {
-  if (!remote.available && !previewId()) { document.documentElement.dataset.siteTheme = 'standard'; return; } // static hosting: the Standard design
+  if (!remote.available && !previewId()) { early = null; document.documentElement.dataset.siteTheme = 'standard'; return; } // static hosting: the Standard design
+  const last = previewId() ? null : readLast();
+  if (last && !state) { state = last; render(); } // last visit's theme right away; refreshSiteTheme corrects it if today differs
   refreshSiteTheme();
   onAuth((n) => { if (!n.user) syncedFor = null; else syncPref(n.user); });
   if (net.user) syncPref(net.user);
   store.onChange((k) => { if (k === 'settings') render(); });
-  const tick = () => { if (document.visibilityState === 'visible') refreshSiteTheme(); };
+  // the tab coming back into view asks again, but not when the last answer is only seconds old (page load fires it too)
+  const tick = () => { if (document.visibilityState === 'visible' && Date.now() - fetchedAt > 15000) refreshSiteTheme(); };
   timer = setInterval(tick, POLL_MS);
   document.addEventListener('visibilitychange', tick);
   let w = innerWidth;

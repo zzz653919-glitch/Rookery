@@ -27,20 +27,26 @@ export async function buildContent() {
   const version = await getSetting('contentVersion', 0);
   if (cache && cache.version === version) return cache;
   const d = getDb();
-  const settings = await settingsNow();
+  // the five reads are independent: ask for them together (one round trip to a remote database instead of five)
+  const [settings, lessonRows, puzzleRows, boardThemes, pieceRows] = await Promise.all([
+    settingsNow(),
+    d.prepare("SELECT * FROM lessons WHERE status = 'published' ORDER BY position, rowid").all(),
+    d.prepare("SELECT * FROM puzzles WHERE status = 'published' ORDER BY rowid").all(),
+    d.prepare('SELECT id, name, light, dark FROM board_themes WHERE enabled = 1 ORDER BY builtin DESC, rowid').all(),
+    d.prepare('SELECT * FROM piece_sets WHERE enabled = 1 ORDER BY builtin DESC, rowid').all(),
+  ]);
   const enabledCats = new Set(settings.puzzleCategories.filter((c) => c.enabled).map((c) => c.id));
-  const lessons = (await d.prepare("SELECT * FROM lessons WHERE status = 'published' ORDER BY position, rowid").all()).map((r) => {
+  const lessons = lessonRows.map((r) => {
     const out = { id: r.id, level: r.level, skill: r.skill, title: r.title, summary: r.summary, minutes: r.minutes, difficulty: r.difficulty, steps: JSON.parse(r.steps) };
     const objectives = JSON.parse(r.objectives);
     if (r.description) out.description = r.description;
     if (objectives.length) out.objectives = objectives;
     return out;
   });
-  const puzzles = (await d.prepare("SELECT * FROM puzzles WHERE status = 'published' ORDER BY rowid").all())
+  const puzzles = puzzleRows
     .filter((r) => enabledCats.has(r.theme))
     .map((r) => ({ id: r.id, fen: r.fen, moves: JSON.parse(r.moves), theme: r.theme, themes: JSON.parse(r.themes), level: r.level, solverMoves: r.solver_moves, solution: r.solution, hint: r.hint, explain: r.explanation }));
-  const boardThemes = (await d.prepare('SELECT id, name, light, dark FROM board_themes WHERE enabled = 1 ORDER BY builtin DESC, rowid').all());
-  const pieceSets = (await d.prepare('SELECT * FROM piece_sets WHERE enabled = 1 ORDER BY builtin DESC, rowid').all()).map(pieceSetPublic);
+  const pieceSets = pieceRows.map(pieceSetPublic);
   const bundle = { version, lessons, puzzles, boardThemes, pieceSets, settings };
   const body = JSON.stringify(bundle);
   const etag = '"' + createHash('sha1').update(body).digest('hex').slice(0, 16) + '"';

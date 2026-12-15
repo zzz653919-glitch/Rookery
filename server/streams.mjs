@@ -33,22 +33,29 @@ export async function viewersOf(ids) {
   const rows = await getDb().prepare(`SELECT broadcast_id AS id, count(*) AS n FROM stream_viewers WHERE seen_at > ? AND broadcast_id IN (${ids.map(() => '?').join(',')}) GROUP BY broadcast_id`).all(ms() - VIEWER_WINDOW_MS, ...ids);
   return new Map(rows.map((r) => [r.id, r.n]));
 }
-export async function streamOut(b, { host = '', viewer = null, viewers = 0, event = undefined } = {}) {
+const eventOf = async (id) => { const e = await getDb().prepare('SELECT id, name, image, location, starts_on, ends_on, live, status_override, remote_state FROM world_events WHERE id = ?').get(id); return e ? { id: e.id, name: e.name, image: e.image, location: e.location, status: W.eventStatus(e) } : null; };
+// `memo`: lookups shared by one listing, so a streamer or event that appears on many cards is read once
+const once = (memo, key, fn) => { if (!memo) return fn(); if (!memo.has(key)) memo.set(key, fn()); return memo.get(key); };
+export async function streamOut(b, { host = '', viewer = null, viewers = 0, event = undefined, memo = null } = {}) {
   const status = W.broadcastStatus(b);
-  let ev = event;
-  if (ev === undefined && b.event_id) { const e = await getDb().prepare('SELECT id, name, image, location, starts_on, ends_on, live, status_override, remote_state FROM world_events WHERE id = ?').get(b.event_id); ev = e ? { id: e.id, name: e.name, image: e.image, location: e.location, status: W.eventStatus(e) } : null; }
+  // the event and the streamer are independent reads: ask for both at once
+  const [ev, streamer] = await Promise.all([
+    event !== undefined ? event : b.event_id ? once(memo, 'e:' + b.event_id, () => eventOf(b.event_id)) : null,
+    b.streamer ? once(memo, 's:' + String(b.streamer).toLowerCase(), () => streamerOf(b.streamer, viewer)) : null,
+  ]);
   return {
     id: b.id, title: b.title, description: b.description || '', provider: b.provider, channel: b.channel_name || null, officialUrl: b.official_url || null, language: b.language || null,
     category: CATEGORIES.includes(b.category) ? b.category : null, startsAt: b.starts_at || null, endsAt: b.ends_at || null, featured: !!b.featured, official: !!b.official, commentary: b.commentary || '',
     status, embed: W.embedOf(b, host), thumbnail: thumbnailOf(b) || ev?.image || null, event: ev || null,
-    streamer: await streamerOf(b.streamer, viewer), viewers: status === 'live' ? viewers : 0, peakViewers: b.peak_viewers || 0,
+    streamer, viewers: status === 'live' ? viewers : 0, peakViewers: b.peak_viewers || 0,
   };
 }
 export async function listStreams({ host = '', viewer = null } = {}) {
   const rows = await getDb().prepare('SELECT * FROM world_broadcasts ORDER BY coalesce(starts_at, created_at) DESC LIMIT 200').all();
   const counts = await viewersOf(rows.map((b) => b.id));
-  const all = [];
-  for (const b of rows) all.push(await streamOut(b, { host, viewer, viewers: counts.get(b.id) || 0 }));
+  // every card at once (not one after another), with each streamer and event read only once per listing
+  const memo = new Map();
+  const all = await Promise.all(rows.map((b) => streamOut(b, { host, viewer, viewers: counts.get(b.id) || 0, memo })));
   const by = (s) => all.filter((x) => x.status === s);
   // featured first, then the most watched, then the newest
   const live = by('live').sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.viewers - a.viewers || String(b.startsAt).localeCompare(String(a.startsAt)));

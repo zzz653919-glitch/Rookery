@@ -16,13 +16,19 @@ export const onNotify = (fn) => on('notify', fn);
 export const onChat = (fn) => on('chat', fn);
 export const isSocket = () => wsOk;
 
+// A host without WebSocket support (serverless hosting such as Vercel) is remembered for a day, so later page loads
+// go straight to polling instead of failing two socket handshakes first.
+const NO_WS = 'rk_no_ws';
+const noSocketHost = () => { try { return Date.now() - Number(localStorage.getItem(NO_WS) || 0) < 864e5; } catch { return false; } };
+const rememberNoSocket = (none) => { try { if (none) localStorage.setItem(NO_WS, String(Date.now())); else localStorage.removeItem(NO_WS); } catch { /* storage blocked */ } };
+
 function wsUrl() { const u = new URL('ws', document.baseURI); u.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'; return u.href; }
 
 export function connect() {
-  if (ws || typeof WebSocket === 'undefined' || !/^https?:$/.test(location.protocol)) { startPolling(); return; }
+  if (ws || typeof WebSocket === 'undefined' || !/^https?:$/.test(location.protocol) || noSocketHost()) { startPolling(); return; }
   closedByUs = false;
   try { ws = new WebSocket(wsUrl()); } catch { ws = null; wsFailures++; startPolling(); return; }
-  ws.onopen = () => { wsOk = true; wsFailures = 0; stopPolling(); for (const id of watching.keys()) ws.send(JSON.stringify({ t: 'sub', game: id })); };
+  ws.onopen = () => { wsOk = true; wsFailures = 0; rememberNoSocket(false); stopPolling(); for (const id of watching.keys()) ws.send(JSON.stringify({ t: 'sub', game: id })); };
   ws.onmessage = (e) => {
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.t === 'game') { const w = watching.get(m.game.id); if (w) w.version = m.game.version; fire('game', m.game); }
@@ -36,7 +42,7 @@ export function connect() {
     for (const p of pending.values()) p.reject(new Error('Connection lost.')); pending.clear();
     if (closedByUs) return;
     if (!was) wsFailures++;
-    if (wsFailures >= 2) { startPolling(); return; }           // this host has no WebSocket support: poll instead
+    if (wsFailures >= 2) { rememberNoSocket(true); startPolling(); return; } // this host has no WebSocket support: poll instead
     startPolling();                                              // bridge the gap while reconnecting
     clearTimeout(retry); retry = setTimeout(connect, Math.min(15000, 1000 * 2 ** Math.min(wsFailures, 4)));
   };

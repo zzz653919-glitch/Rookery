@@ -9,8 +9,9 @@ let ready = null;
 const boot = () => (ready ??= (async () => {
   if (!config.tursoUrl) throw new Error('TURSO_DATABASE_URL is not set');
   await openDb();
-  await migrate();                                   // cheap when already up to date; applies new migrations after a deploy
-  if (!(await getSetting('seeded'))) throw new Error('The database is empty: run "npm run db:migrate" once with the Turso variables set');
+  // both are cheap when the database is up to date; asked together so a cold start waits for one round trip, not two
+  const [, seeded] = await Promise.all([migrate(), getSetting('seeded').catch(() => null)]);
+  if (!seeded && !(await getSetting('seeded'))) throw new Error('The database is empty: run "npm run db:migrate" once with the Turso variables set');
   return dbKind();
 })().catch((e) => { ready = null; throw e; }));
 

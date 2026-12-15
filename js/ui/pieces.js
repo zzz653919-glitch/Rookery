@@ -3,7 +3,11 @@
 // rim light), engraved rings, contact shadows and a realistic carved knight. Colours come from CSS
 // variables so piece themes are pure CSS and need no extra files:
 //   --p1 highlight  --p2 mid-tone  --p3 shadow  --pe edge  --pd incised detail  --pg specular
-// Gradients are defined per <svg> (unique ids) so each piece resolves its own theme variables.
+// In the browser every piece is drawn once per page: a hidden sprite (#piece-sprite) holds one <symbol> per piece and
+// the gradients of each piece theme, and every square only holds <svg><use href="#pz-n"/></svg>. A full board is then
+// a few kilobytes of markup instead of 270 KB, so boards and game lists render and update fast. The theme colours still
+// come from CSS: each theme's gradients sit in a context element that the theme's CSS rules match, and pieces pick the
+// gradients of their own context through CSS variables (--pzb, --pzs, --pzr, --pzw).
 
 import { store } from '../store.js';
 import { activeSkin, setFor } from './chess-sets.js';
@@ -68,16 +72,19 @@ const PARTS = {
     ${P.collar(72.8, 23.4, 4)}${P.groove('M28 75.4 Q50 83 72 75.4', 0.8)}`,
 };
 
-function build(id) {
-  const body = (d) => `<path d="${d}" fill="url(#${id}b)" stroke="var(--pe)" stroke-width="1.35" stroke-linejoin="round"/><path d="${d}" fill="url(#${id}v)"/><path d="${d}" fill="url(#${id}s)"/>`;
-  const ball = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}r)" stroke="var(--pe)" stroke-width="1.35"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}w)"/>`;
+// `g(k)`: the paint of gradient k (b material, v volume, s specular, r ball, w ball reflection, g contact shadow).
+const inlinePaint = (id) => (k) => `url(#${id}${k})`;
+const spritePaint = (k) => (k === 'v' || k === 'g' ? `url(#pz-${k})` : `var(--pz${k})`);
+function build(g) {
+  const body = (d) => `<path d="${d}" fill="${g('b')}" stroke="var(--pe)" stroke-width="1.35" stroke-linejoin="round"/><path d="${d}" fill="${g('v')}"/><path d="${d}" fill="${g('s')}"/>`;
+  const ball = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${g('r')}" stroke="var(--pe)" stroke-width="1.35"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${g('w')}"/>`;
   // soft shadow a collar or head casts on the part under it
   const ao = (y, hw, h = 1.5) => `<ellipse cx="50" cy="${y}" rx="${hw}" ry="${h}" fill="#000" opacity=".26"/>`;
   // an engraved line: a dark cut with a lit lower lip
   const groove = (d, w = 1) => `<path d="${d}" stroke="var(--pd)" stroke-width="${w}" fill="none" stroke-linecap="round" opacity=".85"/><path d="${d}" transform="translate(0 .75)" stroke="var(--pg)" stroke-width="${w * 0.6}" fill="none" stroke-linecap="round" opacity=".4"/>`;
   const gloss = (d, w = 1, o = 0.6) => `<path d="${d}" stroke="var(--pg)" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${o}"/>`;
   const foot = () => `
-    <ellipse cx="50" cy="91.2" rx="32.5" ry="3.6" fill="url(#${id}g)"/>
+    <ellipse cx="50" cy="91.2" rx="32.5" ry="3.6" fill="${g('g')}"/>
     ${body(L([[83.2, 25.8], [84.4, 27.8], [87.2, 28.6], [89.6, 27.9], [90.8, 26.4]]))}${groove('M23 87.2 Q50 91 77 87.2', 0.8)}
     <ellipse cx="50" cy="83.6" rx="23.4" ry="1.3" fill="#000" opacity=".22"/>
     ${body(L([[78.6, 21.6], [79.8, 23.6], [81.6, 24.2], [83.6, 23.4]]))}
@@ -90,22 +97,80 @@ function build(id) {
 export const PIECE_SVG = {};
 for (const t of Object.keys(PARTS)) PIECE_SVG[t] = PARTS[t];
 
-function defs(id) {
-  const st = (o, v, op) => `<stop offset="${o}" style="stop-color:${v}"${op != null ? ` stop-opacity="${op}"` : ''}/>`;
-  return `<defs>
-    <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0">${st(0, 'var(--p3)')}${st(0.12, 'var(--p2)')}${st(0.3, 'var(--p1)')}${st(0.5, 'var(--p2)')}${st(0.8, 'var(--p3)')}${st(0.93, 'var(--p2)')}${st(1, 'var(--p3)')}</linearGradient>
-    <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1">${st(0, '#fff', 0.2)}${st(0.4, '#fff', 0)}${st(0.72, '#000', 0)}${st(1, '#000', 0.24)}</linearGradient>
+const st = (o, v, op) => `<stop offset="${o}" style="stop-color:${v}"${op != null ? ` stop-opacity="${op}"` : ''}/>`;
+const fixedGradients = (id) => `<linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1">${st(0, '#fff', 0.2)}${st(0.4, '#fff', 0)}${st(0.72, '#000', 0)}${st(1, '#000', 0.24)}</linearGradient>
+    <radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
+// the four gradients that take the theme colours (resolved where they are defined)
+const themeGradients = (id) => `<linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0">${st(0, 'var(--p3)')}${st(0.12, 'var(--p2)')}${st(0.3, 'var(--p1)')}${st(0.5, 'var(--p2)')}${st(0.8, 'var(--p3)')}${st(0.93, 'var(--p2)')}${st(1, 'var(--p3)')}</linearGradient>
     <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0">${st(0.16, 'var(--pg)', 0)}${st(0.26, 'var(--pg)', 0.72)}${st(0.34, 'var(--pg)', 0)}${st(0.86, 'var(--pg)', 0)}${st(0.94, 'var(--pg)', 0.3)}${st(1, 'var(--pg)', 0)}</linearGradient>
     <radialGradient id="${id}r" cx=".36" cy=".3" r=".78">${st(0, 'var(--pg)')}${st(0.16, 'var(--p1)')}${st(0.55, 'var(--p2)')}${st(0.92, 'var(--p3)')}</radialGradient>
-    <radialGradient id="${id}w" cx=".8" cy=".82" r=".5">${st(0, 'var(--pg)', 0.28)}${st(1, 'var(--pg)', 0)}</radialGradient>
-    <radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  </defs>`;
+    <radialGradient id="${id}w" cx=".8" cy=".82" r=".5">${st(0, 'var(--pg)', 0.28)}${st(1, 'var(--pg)', 0)}</radialGradient>`;
+const defs = (id) => `<defs>${themeGradients(id)}${fixedGradients(id)}</defs>`;
+
+// ---- the shared sprite (browser only) ----------------------------------------------------------------------------
+const NS = 'http://www.w3.org/2000/svg';
+let sprite = null, spriteDefs = null, spriteCss = null;
+const symbols = new Set(), contexts = new Set();
+const safeId = (s) => typeof s === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(s);
+const canShare = () => typeof document !== 'undefined' && typeof document.createElementNS === 'function' && !!(document.body || document.documentElement);
+function spriteRoot() {
+  if (sprite?.isConnected) return sprite;
+  symbols.clear(); contexts.clear();
+  sprite = document.createElementNS(NS, 'svg');
+  sprite.id = 'piece-sprite';
+  sprite.setAttribute('aria-hidden', 'true');
+  sprite.setAttribute('focusable', 'false');
+  sprite.setAttribute('width', '0'); sprite.setAttribute('height', '0');
+  sprite.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  sprite.innerHTML = `<defs>${fixedGradients('pz-')}</defs>`;
+  spriteDefs = sprite.firstChild;
+  (document.body || document.documentElement).appendChild(sprite);
+  spriteCss = document.getElementById('piece-sprite-css') || Object.assign(document.createElement('style'), { id: 'piece-sprite-css' });
+  spriteCss.textContent = '';
+  document.head.appendChild(spriteCss);
+  context(null);
+  for (const t of PIECE_THEMES) context(t.id);
+  for (const s of SETS.values()) if (s.kind === 'css') context(s.id);
+  return sprite;
 }
+// The gradients of one piece theme (null = outside any board: the default colours), for both colours.
+function context(theme) {
+  const key = theme == null ? '_' : theme;
+  if (contexts.has(key) || (theme != null && !safeId(theme))) return;
+  contexts.add(key);
+  let html = '', css = '';
+  for (const c of ['w', 'b']) {
+    const id = `pz-${key}-${c}-`;
+    const grads = `<g class="piece-svg ${c}">${themeGradients(id)}</g>`;
+    html += theme == null ? grads : `<g class="pz-ctx" data-pieces="${theme}">${grads}</g>`;
+    css += `${theme == null ? '' : `.board[data-pieces='${theme}'] `}.piece-svg.${c} { --pzb: url(#${id}b); --pzs: url(#${id}s); --pzr: url(#${id}r); --pzw: url(#${id}w); }\n`;
+  }
+  spriteDefs.insertAdjacentHTML('beforeend', html);
+  spriteCss.textContent += css;
+}
+function standardSymbol(type) {
+  const id = 'pz-' + type;
+  if (!symbols.has(id)) { symbols.add(id); sprite.insertAdjacentHTML('beforeend', `<symbol id="${id}" viewBox="0 0 100 100">${PARTS[type](build(spritePaint))}</symbol>`); }
+  return id;
+}
+function setSymbol(type, color, skin, set) {
+  const id = `ps-${skin}-${color}${type}`;
+  if (!symbols.has(id)) {
+    symbols.add(id);
+    const inner = setPieceSvg(type, color, set).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+    sprite.insertAdjacentHTML('beforeend', `<symbol id="${id}" viewBox="0 0 100 100">${inner}</symbol>`);
+  }
+  return id;
+}
+const useSvg = (cls, id) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
 
 // Piece sets delivered by the optional admin server: `assets` sets are uploaded images, `css` sets just recolour the
 // built-in vector pieces (done with CSS variables, see content.js). Built-in sets need no registration.
 const SETS = new Map();
-export function registerPieceSets(list) { SETS.clear(); for (const s of list) SETS.set(s.id, s); }
+export function registerPieceSets(list) {
+  SETS.clear(); for (const s of list) SETS.set(s.id, s);
+  if (sprite?.isConnected) for (const s of SETS.values()) if (s.kind === 'css') context(s.id);
+}
 export function pieceSetDef(id) { return SETS.get(id) || null; }
 const currentTheme = () => { try { return store.get('settings')?.pieceTheme; } catch { return null; } };
 
@@ -114,14 +179,22 @@ const currentTheme = () => { try { return store.get('settings')?.pieceTheme; } c
 // in Settings brings the player's own set back.
 export function pieceSvg(type, color, theme = currentTheme(), skin = activeSkin()) {
   const themed = setFor(skin);
-  if (themed) return setPieceSvg(type, color, themed);
+  if (themed) {
+    if (canShare() && PARTS[type] && /^[wb]$/.test(color)) { spriteRoot(); return useSvg(`piece-svg set-piece ${color}`, setSymbol(type, color, skin, themed)); }
+    return setPieceSvg(type, color, themed);
+  }
   const set = SETS.get(theme);
   if (set && set.kind === 'assets') {
     const src = set.assets?.[color + type.toUpperCase()];
     if (src) return `<img class="piece-svg piece-img ${color}" src="${src}" alt="" draggable="false" decoding="async">`;
   }
+  if (canShare() && PARTS[type] && /^[wb]$/.test(color)) {
+    spriteRoot();
+    context(theme ?? null);
+    return useSvg(`piece-svg ${color}`, standardSymbol(type));
+  }
   const id = 'pg' + (++uid) + '-';
-  return `<svg class="piece-svg ${color}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${defs(id)}${PARTS[type](build(id))}</svg>`;
+  return `<svg class="piece-svg ${color}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${defs(id)}${PARTS[type](build(inlinePaint(id)))}</svg>`;
 }
 
 export const PIECE_NAMES = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' };
