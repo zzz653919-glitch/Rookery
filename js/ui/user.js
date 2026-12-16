@@ -1,6 +1,7 @@
 // Player avatars, flags, rating badges.
 import { pieceSvg } from './pieces.js';
 import { esc } from './dom.js';
+import { frameWrap, hasFrame, avatarInFrame } from './frames.js';
 
 const PRESETS = [
   ['k', 'w', 152], ['q', 'w', 330], ['r', 'b', 28], ['b', 'w', 200], ['n', 'b', 262], ['p', 'w', 96],
@@ -8,8 +9,11 @@ const PRESETS = [
 ];
 export const PRESET_COUNT = PRESETS.length;
 
-export function avatarHtml(user, size = 40) {
+// With a profile frame (user.frame, set by the server) the picture shrinks into the frame's inner circle and the
+// whole thing keeps the requested size, so lists do not move.
+export function avatarHtml(user, size = 40, { frame = true } = {}) {
   const u = user || {};
+  if (frame && hasFrame(u.frame)) return frameWrap(avatarHtml(u, Math.round(size * avatarInFrame(u.frame)), { frame: false }), u.frame, size);
   if (u.avatar === 'upload' && u.username) {
     // the versioned address changes with every new picture, so a replaced picture shows at once everywhere;
     // lists and small sizes use the thumbnail

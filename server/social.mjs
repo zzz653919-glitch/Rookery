@@ -1,6 +1,7 @@
 // Presence (who is online), game invitations and notifications.
 // Everything is stored in the database, so it works the same on a long-running server (where the WebSocket pushes a
 // "something changed" signal at once) and on serverless hosts (where the page's heartbeat fetches the news).
+import { pushTo } from './push.mjs';
 import { randomBytes } from 'node:crypto';
 import { getDb, tx, now } from './db.mjs';
 import { HttpError, bad } from './http.mjs';
@@ -65,19 +66,31 @@ export async function onlinePlayers(me, limit = 100) {
 }
 
 // ---------------------------------------------------------------- notifications
-export const NOTIFICATION_KINDS = ['friend-request', 'friend-accepted', 'friend-declined', 'invite', 'invite-accepted', 'invite-declined', 'invite-expired', 'invite-cancelled'];
+export const NOTIFICATION_KINDS = ['friend-request', 'friend-accepted', 'friend-declined', 'invite', 'invite-accepted', 'invite-declined', 'invite-expired', 'invite-cancelled',
+  'rank-1', 'rank-top3', 'rank-top10', 'rank-top', 'rank-regained', 'rank-lost'];
 export async function notify(userId, kind, actorId, { ref = null, data = null } = {}) {
   const r = await getDb().prepare('INSERT INTO notifications(user_id, kind, actor_id, ref, data, created_at) VALUES (?,?,?,?,?,?)')
     .run(userId, kind, actorId, ref, data ? JSON.stringify(data) : null, now());
   G.events.emit('notify', userId, { kind, id: Number(r.lastInsertRowid) }); // open WebSockets fetch the news at once
+  const link = PUSH_LINKS[kind];
+  // leaderboard notices have no other player: their text names the place instead
+  if (link) await pushTo(userId, kind, { resolve: async () => { const name = actorId ? (await getDb().prepare('SELECT username FROM users WHERE id = ?').get(actorId))?.username || '' : String(data?.rank ?? '–'); return { name, url: link(name, data) }; } });
 }
+// the notifications that also go to the player's phone / computer (if they switched them on), and the page they open
+const PUSH_LINKS = {
+  'friend-request': () => '/friends',
+  'friend-accepted': (name) => `/profile/${encodeURIComponent(name)}`,
+  invite: () => '/play',
+  'invite-accepted': (_n, data) => (data?.gameId ? `/game/${data.gameId}` : '/play'),
+  ...Object.fromEntries(['rank-1', 'rank-top3', 'rank-top10', 'rank-top', 'rank-regained', 'rank-lost'].map((k) => [k, () => '/leaderboard'])),
+};
 
 const notificationView = (n) => {
   let data = null; try { data = n.data ? JSON.parse(n.data) : null; } catch { /* ignore a damaged value */ }
-  return { id: n.id, kind: n.kind, ref: n.ref, data, createdAt: n.created_at, read: !!n.read_at, actor: n.actor_username ? publicUser({ id: n.actor_id, username: n.actor_username, avatar: n.actor_avatar, avatar_version: n.actor_avatar_version, country: n.actor_country }) : null };
+  return { id: n.id, kind: n.kind, ref: n.ref, data, createdAt: n.created_at, read: !!n.read_at, actor: n.actor_username ? publicUser({ id: n.actor_id, username: n.actor_username, avatar: n.actor_avatar, avatar_version: n.actor_avatar_version, country: n.actor_country, frame_on: n.actor_frame }) : null };
 };
 export async function notificationsOf(userId, { after = 0, limit = 30 } = {}) {
-  const rows = await getDb().prepare(`SELECT n.*, u.username AS actor_username, u.avatar AS actor_avatar, u.avatar_version AS actor_avatar_version, u.country AS actor_country
+  const rows = await getDb().prepare(`SELECT n.*, u.username AS actor_username, u.avatar AS actor_avatar, u.avatar_version AS actor_avatar_version, u.country AS actor_country, u.frame_on AS actor_frame
     FROM notifications n LEFT JOIN users u ON u.id = n.actor_id WHERE n.user_id = ? AND n.id > ? ORDER BY n.id DESC LIMIT ?`).all(userId, after, limit);
   return rows.map(notificationView);
 }

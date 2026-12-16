@@ -3,6 +3,7 @@ import { Chess } from '../chess/rules.js';
 import { BoardView, piecesFromGame } from '../ui/board.js';
 import { activeSkin, setFor, onSkinChange } from '../ui/chess-sets.js';
 import { BOARD_THEMES, PIECE_THEMES, pieceSvg, resolveBoardTheme, resolvePieceTheme } from '../ui/pieces.js';
+import { swatchStyle } from '../ui/board-designs.js';
 import { remote } from '../content.js';
 import { t, th, tn, LANGS, getLang } from '../i18n/core.js';
 import { changeLanguage } from '../i18n/runtime.js';
@@ -13,9 +14,11 @@ import { levelById, LEVELS } from '../data/levels.js';
 import { engineClient } from '../engine-client.js';
 import { applyTheme } from '../app.js';
 import { play as sfx } from '../sound.js';
-import { net as account, logout, post } from '../net.js';
+import { net as account, logout, post, get, put, del } from '../net.js';
+import * as push from '../push.js';
 import { openAuth } from '../auth-ui.js';
 import { avatarHtml } from '../ui/user.js';
+import { mountFrameCollection, mountPrivacy } from '../ui/frame-collection.js';
 import { stockfish } from '../stockfish-client.js';
 import { themeState, restoreStandardBoard, showThemeAgain } from '../site-theme.js';
 
@@ -44,27 +47,37 @@ function setPreview() {
 
 const PREVIEW_FEN = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 5';
 
+// a board's swatch: two of its squares; a designer board shows its own materials on its frame
+const cssv = (v) => String(v).replace(/["<>]/g, '');
+function boardSwatch(bt) {
+  const d = swatchStyle(bt.id);
+  if (!d) return `<div class="sw"><i style="background:${cssv(bt.light)}"></i><i style="background:${cssv(bt.dark)}"></i></div>`;
+  return `<div class="sw sw-design" style="background:${cssv(d.frame)}"><span style="background:${cssv(d.bg || 'none')}"><i style="background:${cssv(d.light)}"></i><i style="background:${cssv(d.dark)}"></i></span></div>`;
+}
+
 export function mount(root, { navigate }) {
-  let board = null, disposed = false;
+  let board = null, disposed = false, scrolled = false;
 
   function render() {
     const s = store.get('settings'), p = store.get('profile');
     const lv = levelById(p.level);
     root.innerHTML = `
-      <header class="page-head"><div><div class="eyebrow">${t('Settings')}</div><h1>${t('Make it yours')}</h1><p>${t('Everything here is saved on this device.')}</p></div></header>
+      <header class="page-head"><div><div class="eyebrow">${t('Settings')}</div><h1>${t('Make it yours')}</h1><p>${account.user ? t('Saved on this device and synced with your account on all your devices.') : t('Everything here is saved on this device.')}</p></div></header>
       <div class="grid cols-2" style="align-items:start">
         <div class="stack">
           ${account.available ? `<section class="card stack" aria-labelledby="h-acc"><h3 id="h-acc">${t('Account')}</h3>
-            ${account.user ? `<div class="row">${avatarHtml(account.user, 44)}<div class="grow"><b>${esc(account.user.username)}</b><br><small class="muted">${t('Your progress is synced with your account.')}</small></div><a class="btn sm" href="#/profile">${t('Profile')}</a></div>
+            ${account.user ? `<div class="row">${avatarHtml(account.user, 44)}<div class="grow"><b>${esc(account.user.username)}</b><br><small class="muted">${t('Your progress and settings are synced on all your devices.')}</small></div><a class="btn sm" href="#/profile">${t('Profile')}</a></div>
               <div class="btn-row"><button class="btn" id="chg-pw" type="button">${icon('lock', 16)} ${t('Change password')}</button><button class="btn ghost" id="acc-out" type="button">${icon('x', 16)} ${t('Sign out')}</button></div>`
             : `<p class="muted" style="margin:0">${t('Sign in to play rated games, keep your rating and sync your progress between devices.')}</p><div class="btn-row"><button class="btn primary" id="acc-in" type="button">${t('Sign in')}</button><button class="btn" id="acc-up" type="button">${t('Create account')}</button></div>`}</section>` : ''}
+          ${account.user ? `<section class="card stack" aria-labelledby="h-notif"><h3 id="h-notif">${t('Notifications')}</h3><div id="notif-box" class="stack"><p class="muted small">${t('Loading…')}</p></div></section>
+          <section class="card stack" aria-labelledby="h-dev"><h3 id="h-dev">${t('Signed-in devices')}</h3><p class="muted small" style="margin:0">${t('Phones, computers and browsers where your account is signed in. Sign out any you do not recognise.')}</p><div id="dev-box" class="stack"><p class="muted small">${t('Loading…')}</p></div></section>` : ''}
           <section class="card stack" aria-labelledby="h-look"><h3 id="h-look">${t('Appearance')}</h3>
             <div class="opt-group"><label class="lbl">${t('Language')}</label>
               <div class="segmented" id="seg-lang" role="group" aria-label="${t('Language')}">${LANGS.map((l) => `<button type="button" data-v="${l.id}" aria-pressed="${getLang() === l.id}">${l.name}</button>`).join('')}</div></div>
             <div class="opt-group"><label class="lbl">${t('Theme')}</label>
               <div class="segmented" id="seg-theme" role="group" aria-label="${t('Theme')}"><button type="button" data-v="dark" aria-pressed="${s.theme === 'dark'}">${icon('moon', 16)} ${t('Dark')}</button><button type="button" data-v="light" aria-pressed="${s.theme === 'light'}">${icon('sun', 16)} ${t('Light')}</button></div></div>
             <div class="opt-group"><label class="lbl">${t('Board')}</label>
-              <div class="theme-swatches" id="sw-board">${BOARD_THEMES.map((bt) => `<button class="swatch" type="button" data-v="${bt.id}" aria-pressed="${resolveBoardTheme(s.boardTheme) === bt.id}" title="${esc(t(bt.name))}"><div class="sw"><i style="background:${bt.light}"></i><i style="background:${bt.dark}"></i></div>${esc(t(bt.name))}</button>`).join('')}</div></div>
+              <div class="theme-swatches" id="sw-board">${BOARD_THEMES.map((bt) => `<button class="swatch" type="button" data-v="${bt.id}" aria-pressed="${resolveBoardTheme(s.boardTheme) === bt.id}" title="${esc(t(bt.name))}">${boardSwatch(bt)}${esc(t(bt.name))}</button>`).join('')}</div></div>
             <div class="opt-group"><label class="lbl">${t('Pieces')}</label>
               <div class="theme-swatches" id="sw-pieces">${PIECE_THEMES.map((pt) => `<button class="swatch" type="button" data-v="${pt.id}" aria-pressed="${resolvePieceTheme(s.pieceTheme) === pt.id}" title="${esc(t(pt.name))}"><div class="sw-piece board" data-pieces="${pt.id}" data-skin-off style="position:relative"><span class="piece-prev" style="width:32px;height:32px;display:block">${pieceSvg('n', 'w', pt.id, null)}</span></div>${esc(t(pt.name))}</button>`).join('')}</div></div>
             ${remote.available ? `<div class="opt-group" id="board-season"><label class="lbl">${t('Chessboard theme')}</label><div id="board-season-body" class="stack" style="gap:8px">${seasonBlock()}</div>
@@ -88,16 +101,80 @@ export function mount(root, { navigate }) {
             <div id="eng-status" class="muted">${t('Checking the engine…')}</div><div id="net-status" class="muted"></div>
           </section>
           <section class="card stack" aria-labelledby="h-data"><h3 id="h-data">${t('Your data')}</h3>
-            <div class="notice info">${icon('info', 16)} ${account.user ? t('Your lessons, puzzles and achievements are saved with your account and follow you to other devices. Settings and the offline cache stay in this browser.') : t('Your level, progress and settings are stored <b>only on this device and in this browser</b> (IndexedDB). Clearing your browser data erases them. Sign in to sync your progress between devices.')}</div>
+            <div class="notice info">${icon('info', 16)} ${account.user ? t('Your lessons, puzzles, achievements, games against the computer and board settings are saved with your account and follow you to all your devices. The engine choice and the offline cache stay on this device.') : t('Your level, progress and settings are stored <b>only on this device and in this browser</b> (IndexedDB). Clearing your browser data erases them. Sign in to sync your progress between devices.')}</div>
             <div class="btn-row"><button class="btn" id="export" type="button">${icon('download', 16)} ${t('Export backup')}</button><label class="btn" style="cursor:pointer">${icon('upload', 16)} ${t('Import backup')}<input id="import" type="file" accept="application/json" hidden></label>
               <button class="btn" id="reset-progress" type="button">${icon('refresh', 16)} ${t('Reset progress')}</button><button class="btn danger" id="reset-all" type="button">${icon('trash', 16)} ${t('Erase everything')}</button></div>
             <small class="muted" id="store-mode"></small>
           </section>
         </div>
-      </div>`;
+      </div>
+      ${account.user ? `<section class="card stack" id="frames" aria-labelledby="h-frames" style="margin-top:16px"><h3 id="h-frames">${icon('star', 18)} ${t('Profile Frames')}</h3><div id="frames-box"><p class="muted small">${t('Loading…')}</p></div></section>
+      <section class="card stack" id="privacy" aria-labelledby="h-priv" style="margin-top:16px"><h3 id="h-priv">${icon('lock', 18)} ${t('Profile privacy')}</h3><div id="priv-box" class="stack"><p class="muted small">${t('Loading…')}</p></div></section>` : ''}`;
     bind();
     mountPreview();
     engineStatus();
+    if (account.user) {
+      notifications(); devices();
+      const fb = root.querySelector('#frames-box'), pb = root.querySelector('#priv-box');
+      const want = new URLSearchParams(location.search).get('section');
+      Promise.all([mountFrameCollection(fb), mountPrivacy(pb)]).then(() => { if (!disposed && want && !scrolled) { scrolled = true; root.querySelector('#' + want)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
+    }
+  }
+
+  // ---- notifications on this device, and which kinds the player wants (saved with the account)
+  const KINDS = [['friend', 'Friend requests'], ['invite', 'Game invitations'], ['challenge', 'Challenges from friends'], ['stream', 'Live stream announcements'], ['account', 'Sign-ins on a new device'], ['rank', 'Leaderboard places and frames']];
+  async function notifications() {
+    const box = root.querySelector('#notif-box'); if (!box) return;
+    let prefs = null, how = null;
+    try { [prefs, how] = await Promise.all([get('/api/me/notify-prefs').then((r) => r.prefs), push.support()]); } catch { if (!disposed) box.innerHTML = `<p class="muted small">${t('Notifications can be set when you are online.')}</p>`; return; }
+    if (disposed) return;
+    const on = push.enabledHere();
+    const blocked = push.permission() === 'denied';
+    const what = how === 'native' || how === 'webpush' ? t('Get notifications on this device, even when Mateo is closed.') : how === 'local' ? t('Get notifications on this device while Mateo is open in the background.') : t('This device cannot show notifications.');
+    box.innerHTML = `<p class="small" style="margin:0">${what}</p>
+      ${how ? `<div class="btn-row">${on ? `<b class="small row" style="gap:6px">${icon('check', 16)} ${t('On for this device')}</b><button class="btn sm ghost" id="push-off" type="button">${t('Turn off')}</button><button class="btn sm" id="push-test" type="button">${t('Send a test')}</button>`
+        : `<button class="btn primary" id="push-on" type="button" ${blocked ? 'disabled' : ''}>${t('Turn on notifications')}</button>`}</div>` : ''}
+      ${blocked ? `<p class="notice bad small">${t('Notifications are blocked for this site in the browser settings.')}</p>` : ''}
+      <div class="stack" style="gap:10px">${KINDS.map(([k, label]) => `<label class="row spread" style="gap:16px"><span>${t(label)}</span><span class="switch"><input type="checkbox" data-notify="${k}" ${prefs[k] ? 'checked' : ''}><span></span></span></label>`).join('')}</div>
+      <p class="muted small" style="margin:0">${t('These choices apply to all your devices.')}</p>`;
+    const $n = (x) => box.querySelector(x);
+    $n('#push-on') && ($n('#push-on').onclick = async (e) => {
+      e.currentTarget.disabled = true;
+      try { if (await push.enable()) toast(t('Notifications are on for this device.'), 'good'); } catch (err) { toast(t(err.message || 'Notifications were not allowed.'), 'bad'); }
+      notifications();
+    });
+    $n('#push-off') && ($n('#push-off').onclick = async () => { await push.disable(); notifications(); });
+    $n('#push-test') && ($n('#push-test').onclick = async () => {
+      try { const r = await post('/api/me/devices/test'); toast(r.sent ? t('Test notification sent.') : t('No device received it. Turn notifications off and on again.'), r.sent ? 'good' : 'bad'); } catch (err) { toast(t(err.message), 'bad'); }
+    });
+    box.querySelectorAll('[data-notify]').forEach((c) => c.onchange = async () => {
+      try { await put('/api/me/notify-prefs', { [c.dataset.notify]: c.checked }); } catch (err) { c.checked = !c.checked; toast(t(err.message), 'bad'); }
+    });
+  }
+
+  // ---- every session of this account: name, when it was last used, sign out
+  const CLIENT_ICON = { android: 'phone', ios: 'phone', desktop: 'monitor', web: 'globe' };
+  async function devices() {
+    const box = root.querySelector('#dev-box'); if (!box) return;
+    let list;
+    try { list = (await get('/api/me/sessions')).sessions; } catch { if (!disposed) box.innerHTML = `<p class="muted small">${t('The list of devices is shown when you are online.')}</p>`; return; }
+    if (disposed) return;
+    const when = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; };
+    const others = list.filter((s) => !s.current).length;
+    box.innerHTML = `<ul class="device-list" role="list">${list.map((s) => `<li class="row" style="gap:12px">
+        <span class="device-ic" aria-hidden="true">${icon(CLIENT_ICON[s.client] || 'globe', 20)}</span>
+        <span class="grow"><b>${esc(s.device.replace('Mateo app', t('Mateo app')).replace(/^Browser$/, t('Browser')))}</b><br><small class="muted">${s.current ? t('This device') : t('Last active {date}', { date: when(s.lastSeenAt) })}</small></span>
+        ${s.current ? '' : `<button class="btn sm ghost" type="button" data-signout="${esc(s.id)}">${t('Sign out')}</button>`}</li>`).join('')}</ul>
+      ${others ? `<button class="btn" id="dev-others" type="button">${icon('x', 16)} ${t('Sign out of all other devices')}</button>` : ''}`;
+    box.querySelectorAll('[data-signout]').forEach((b) => b.onclick = async () => {
+      try { await del('/api/me/sessions/' + b.dataset.signout); toast(t('Signed out of that device.'), 'good'); } catch (err) { toast(t(err.message), 'bad'); }
+      devices();
+    });
+    box.querySelector('#dev-others') && (box.querySelector('#dev-others').onclick = async () => {
+      if (!(await confirmDialog({ title: t('Sign out of all other devices?'), body: t('Every other phone, computer and browser will need your password again.'), ok: t('Sign out'), danger: true }))) return;
+      try { await post('/api/me/sessions/sign-out-others'); toast(t('Signed out of all other devices.'), 'good'); } catch (err) { toast(t(err.message), 'bad'); }
+      devices();
+    });
   }
 
   function mountPreview() {
@@ -183,5 +260,7 @@ export function mount(root, { navigate }) {
   };
   window.addEventListener('mateo:site-theme', onTheme);
   const offSkin = onSkinChange(onTheme);
-  return () => { disposed = true; window.removeEventListener('mateo:site-theme', onTheme); offSkin(); board?.destroy(); };
+  const onSynced = () => { if (!disposed) render(); }; // a setting changed on another device
+  window.addEventListener('mateo:settings-synced', onSynced);
+  return () => { disposed = true; window.removeEventListener('mateo:site-theme', onTheme); window.removeEventListener('mateo:settings-synced', onSynced); offSkin(); board?.destroy(); };
 }

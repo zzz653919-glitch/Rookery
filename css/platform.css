@@ -319,3 +319,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .ave-side { min-width: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .pc-dot, .invite-card { animation: none; } }
+
+/* Settings → Signed-in devices */
+.device-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.device-list li { padding: 10px 12px; border: 1px solid var(--line, rgba(255,255,255,.08)); border-radius: 12px; }
+.device-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,.06); color: var(--muted); flex: none; }
+
+/* inside the Mateo apps: keep clear of the notch and the home indicator (the page draws edge to edge on iOS) */
+[data-shell="ios"] body { padding-top: env(safe-area-inset-top); }
+
+/* ---- profile frames (js/ui/frames.js): the avatar sits in the frame's inner circle; the frame never changes the box */
+.avf { --s: 40px; position: relative; display: inline-grid; place-items: center; width: var(--s); height: var(--s); flex: none; vertical-align: middle; }
+.avf > .avatar-img { position: relative; z-index: 0; }
+.avf > .avf-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+/* picture frames: placed so their inner circle is on the avatar; they may reach a little past the box */
+.avf > .avf-pic { position: absolute; display: block; pointer-events: none; z-index: 1; }
+.avf > .avf-pic > img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }

@@ -86,15 +86,16 @@ export async function mount(root, { params, navigate }) {
     const uci = from + to + (probe.promotion || '');
     sending = true;
     showPosition(probe);
-    send('move', { move: uci }).catch((e) => { toast(t(e.message || 'Move failed'), 'bad'); resync(); }).finally(() => { sending = false; });
+    // the ply tells the server which position this move was made in (another device of yours may have moved already)
+    send('move', { move: uci, ply: state.moves.length }).catch((e) => { toast(t(e.message || 'Move failed'), 'bad'); resync(); }).finally(() => { sending = false; });
     return true;
   }
   async function send(kind, extra = {}) {
     // WebSocket first (lowest latency); plain HTTP when there is no socket
-    const ws = kind === 'move' ? { t: 'move', game: id, move: extra.move } : kind === 'resign' ? { t: 'resign', game: id } : kind === 'draw' ? { t: 'draw', game: id, action: extra.action } : null;
+    const ws = kind === 'move' ? { t: 'move', game: id, move: extra.move, ply: extra.ply } : kind === 'resign' ? { t: 'resign', game: id } : kind === 'draw' ? { t: 'draw', game: id, action: extra.action } : null;
     if (ws) { try { await sendSocket(ws); return; } catch (e) { if (!['no socket', 'timeout', 'Connection lost.', 'Sign in to continue.'].includes(e.message)) throw e; } }
     const path = { move: '/move', resign: '/resign', abort: '/abort', draw: '/draw' }[kind];
-    const ns = await post('/api/games/' + id + path, kind === 'move' ? { move: extra.move } : kind === 'draw' ? { action: extra.action } : {});
+    const ns = await post('/api/games/' + id + path, kind === 'move' ? { move: extra.move, ply: extra.ply } : kind === 'draw' ? { action: extra.action } : {});
     accept(ns);
   }
   function resync() { g = replay(state.moves); board.setPosition(piecesFromGame(g), lastMove(g)); board.setCheck(g.checkSquare()); refreshAll(); }
@@ -271,7 +272,7 @@ export async function mount(root, { params, navigate }) {
   // ---------------------------------------------------------------- chat
   function renderChat() {
     const log = $('#chat-log'); if (!log) return;
-    log.innerHTML = chat.length ? chat.map((m) => `<div class="msg ${m.username === net.user?.username ? 'mine' : ''}"><b>${esc(m.username)}</b> ${esc(m.text)}</div>`).join('') : `<div class="muted small">${t('No messages yet.')}</div>`;
+    log.innerHTML = chat.length ? chat.map((m) => `<div class="msg ${m.username === net.user?.username ? 'mine' : ''}">${m.user ? avatarHtml(m.user, 22) + ' ' : ''}<b>${esc(m.username)}</b> ${esc(m.text)}</div>`).join('') : `<div class="muted small">${t('No messages yet.')}</div>`;
     log.scrollTop = log.scrollHeight;
   }
   // a message is added once, whichever way it arrives (the send reply, the socket or polling)

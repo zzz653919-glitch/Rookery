@@ -45,7 +45,7 @@ export function register(router) {
     return withYou(await G.joinByCode(ctx.user, b.code), ctx.user);
   }, { user: true });
   router.add('POST', '/api/games/:id/join', async (ctx) => { if (!idOk(ctx.params.id)) throw new HttpError(404, 'Game not found.'); return withYou(await G.joinRoom(ctx.user, ctx.params.id), ctx.user); }, { user: true });
-  router.add('POST', '/api/games/:id/move', async (ctx) => { moveLimit(ctx); const { move } = await ctx.json(); return withYou(await G.playMove(ctx.user, ctx.params.id, move), ctx.user); }, { user: true });
+  router.add('POST', '/api/games/:id/move', async (ctx) => { moveLimit(ctx); const { move, ply } = await ctx.json(); return withYou(await G.playMove(ctx.user, ctx.params.id, move, ply), ctx.user); }, { user: true });
   router.add('POST', '/api/games/:id/resign', async (ctx) => withYou(await G.resign(ctx.user, ctx.params.id), ctx.user), { user: true });
   router.add('POST', '/api/games/:id/abort', async (ctx) => withYou(await G.abort(ctx.user, ctx.params.id), ctx.user), { user: true });
   router.add('POST', '/api/games/:id/draw', async (ctx) => { const { action } = await ctx.json(); return withYou(await G.drawAction(ctx.user, ctx.params.id, action), ctx.user); }, { user: true });
@@ -68,8 +68,8 @@ export function register(router) {
   }, { userOptional: true });
   router.add('GET', '/api/leaderboard', async (ctx) => {
     const category = CATEGORIES.concat(['puzzle']).includes(ctx.query.category) ? ctx.query.category : 'blitz';
-    const rows = await getDb().prepare(`SELECT u.username, u.avatar, u.country, r.rating, r.games, r.wins, r.losses, r.draws FROM ratings r JOIN users u ON u.id = r.user_id
+    const rows = await getDb().prepare(`SELECT u.id, u.username, u.avatar, u.avatar_version, u.country, u.frame_on, r.rating, r.games, r.wins, r.losses, r.draws FROM ratings r JOIN users u ON u.id = r.user_id
       WHERE r.category = ? AND r.games >= ? AND u.banned = 0 AND u.is_test = 0 ORDER BY r.rating DESC, r.games DESC LIMIT 50`).all(category, category === 'puzzle' ? 1 : 3);
-    return { category, players: rows.map((r, i) => ({ rank: i + 1, username: r.username, avatar: r.avatar === 'upload' ? 'upload' : r.avatar, country: r.country, rating: Math.round(r.rating), games: r.games, wins: r.wins, losses: r.losses, draws: r.draws })) };
+    return { category, players: rows.map((r, i) => ({ rank: i + 1, ...(({ avatar, avatarUrl, avatarThumb, frame }) => ({ avatar, avatarUrl, avatarThumb, frame }))(publicUser(r)), username: r.username, country: r.country, rating: Math.round(r.rating), games: r.games, wins: r.wins, losses: r.losses, draws: r.draws })) };
   });
 }

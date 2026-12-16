@@ -8,6 +8,8 @@ import { getDb, tx, now as isoNow } from './db.mjs';
 import { HttpError, bad } from './http.mjs';
 import { categoryOf, eloUpdate } from './rating.mjs';
 import { publicUser } from './accounts.mjs';
+import { syncPlayerFrames } from './frames.mjs';
+import { openingOf } from './profiles.mjs';
 
 export const events = new EventEmitter();   // 'game' (id) after every change, 'finished' (row) when a game ends
 events.setMaxListeners(0);
@@ -78,13 +80,19 @@ async function applyRatings(db, row, result) {
       .run(uid, row.category, rating, cur.games + 1, cur.wins + (s === 1 ? 1 : 0), cur.losses + (s === 0 ? 1 : 0), cur.draws + (s === 0.5 ? 1 : 0), Math.max(cur.peak, rating), isoNow());
   };
   await save(row.white_id, w, next.a, score); await save(row.black_id, b, next.b, 1 - score);
+  // rating history (profile charts, period leaderboards): one row per player and game
+  const hist = db.prepare('INSERT OR IGNORE INTO rating_history(user_id, category, game_id, rating_before, rating_after, created_at) VALUES (?,?,?,?,?,?)');
+  await hist.run(row.white_id, row.category, row.id, Math.round(w.rating), Math.round(next.a), isoNow());
+  await hist.run(row.black_id, row.category, row.id, Math.round(b.rating), Math.round(next.b), isoNow());
   return { w_delta: Math.round(next.a) - Math.round(w.rating), b_delta: Math.round(next.b) - Math.round(b.rating) };
 }
 
 async function finish(db, row, result, reason, status = 'finished') {
   const deltas = status === 'finished' ? await applyRatings(db, row, result) : {};
-  await db.prepare('UPDATE games SET status = ?, result = ?, reason = ?, ended_at = ?, draw_offer = NULL, version = version + 1, w_delta = ?, b_delta = ?, wtime = ?, btime = ?, turn_since = NULL WHERE id = ?')
-    .run(status, result, reason, isoNow(), deltas.w_delta ?? null, deltas.b_delta ?? null, clocks(row).w, clocks(row).b, row.id);
+  await db.prepare('UPDATE games SET status = ?, result = ?, reason = ?, ended_at = ?, draw_offer = NULL, version = version + 1, w_delta = ?, b_delta = ?, wtime = ?, btime = ?, turn_since = NULL, opening = ? WHERE id = ?')
+    .run(status, result, reason, isoNow(), deltas.w_delta ?? null, deltas.b_delta ?? null, clocks(row).w, clocks(row).b, status === 'finished' ? openingOf(row.moves) : null, row.id);
+  // frames earned with this result (rating and special frames; rank frames follow the leaderboard, server/frames.mjs)
+  if (deltas.w_delta != null) { await syncPlayerFrames(row.white_id, db); await syncPlayerFrames(row.black_id, db); }
   row.status = status; row.result = result; row.reason = reason;
   dropPlayers(row);
   return row;
@@ -141,7 +149,7 @@ async function playerInfoCached(db, userId, category) {
 }
 async function playerInfo(db, userId, category) {
   if (!userId) return null;
-  const u = await db.prepare('SELECT id, username, avatar, avatar_version, country, created_at, last_seen_at, banned, bio FROM users WHERE id = ?').get(userId);
+  const u = await db.prepare('SELECT id, username, avatar, avatar_version, country, created_at, last_seen_at, banned, bio, frame_on FROM users WHERE id = ?').get(userId);
   if (!u) return { id: userId, username: 'deleted' };
   const r = await db.prepare('SELECT rating, games FROM ratings WHERE user_id = ? AND category = ?').get(userId, category);
   return { ...publicUser(u), rating: Math.round(r?.rating ?? 1200), provisional: (r?.games ?? 0) < 30 };
@@ -269,11 +277,23 @@ async function mutate(user, id, fn) {
   return out.res;
 }
 
-export async function playMove(user, id, uci) {
+// Several devices of one player may have the same game open (phone, computer, a second tab). Every one of them may
+// play, and the rule that keeps them from clashing is the move number: a client says which ply its move is for
+// (`ply` = the number of moves it has seen). The server accepts a move only for the current ply, so a move made on a
+// device that has not yet seen the latest position is refused (409) and that device reloads the game. The same move
+// sent twice for the same ply (a retry after a dropped connection) is answered with the game, not played twice.
+// Clients that send no ply (older cached pages) keep the previous behaviour: the turn check alone.
+export const STALE_MOVE = 'The game has moved on: your board now shows the latest position.';
+const plyOf = (v) => (Number.isInteger(v) && v >= 0 && v < 2000 ? v : null);
+const isRepeat = (row, ply, uci, color) => ply != null && row.moves.length > ply && row.moves[ply] === uci && (ply % 2 === 0 ? 'w' : 'b') === color;
+
+export async function playMove(user, id, uci, plyIn = null) {
   if (typeof uci !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw bad('Send the move like e2e4 (promotion: e7e8q).');
-  const fast = await quickMove(user, id, uci);
+  const ply = plyOf(plyIn);
+  const fast = await quickMove(user, id, uci, ply);
   if (fast) return fast;
   await mutate(user, id, async (db, row, color) => {
+    if (ply != null && row.moves.length !== ply) throw new HttpError(409, STALE_MOVE);
     const turn = row.moves.length % 2 === 0 ? 'w' : 'b';
     if (turn !== color) throw new HttpError(409, 'It is not your turn.');
     const g = replay(row.moves);
@@ -304,9 +324,11 @@ export async function playMove(user, id, uci) {
 // in a running game. The write only lands if nobody changed the game meanwhile (same version); anything unusual (not
 // your turn, an illegal or game-ending move, a fallen flag, a concurrent change) returns null and takes the full path
 // above, which also produces the proper error message.
-async function quickMove(user, id, uci) {
+async function quickMove(user, id, uci, ply = null) {
   const row = await load(id);
-  if (!row || row.status !== 'active' || pendingAction(row)) return null;
+  if (!row) return null;
+  if (ply != null && row.moves.length !== ply) return isRepeat(row, ply, uci, colorOf(row, user.id)) ? viewOf(row) : null; // a retry of a move that already landed
+  if (row.status !== 'active' || pendingAction(row)) return null;
   const color = colorOf(row, user.id);
   const turn = row.moves.length % 2 === 0 ? 'w' : 'b';
   if (!color || turn !== color) return null;

@@ -22,10 +22,12 @@ import { register as streamRoutes } from './routes/streams.mjs';
 import { loadUserSession, USER_COOKIE } from './accounts.mjs';
 import { register as publicRoutes } from './routes/public.mjs';
 import { register as socialRoutes } from './routes/social.mjs';
+import { register as pushRoutes } from './routes/push.mjs';
+import { register as profileRoutes } from './routes/profiles.mjs';
 import { register as siteThemeRoutes, registerPublic as siteThemePublicRoutes } from './routes/site-themes-admin.mjs';
 
 export const router = new Router();
-for (const r of [publicRoutes, siteThemePublicRoutes, authRoutes, contentRoutes, themeRoutes, settingsRoutes, systemRoutes, translationRoutes, userRoutes, gameRoutes, communityRoutes, socialRoutes, communityAdminRoutes, worldRoutes, worldAdminRoutes, streamRoutes, siteThemeRoutes]) r(router);
+for (const r of [publicRoutes, siteThemePublicRoutes, authRoutes, contentRoutes, themeRoutes, settingsRoutes, systemRoutes, translationRoutes, userRoutes, gameRoutes, communityRoutes, socialRoutes, pushRoutes, profileRoutes, communityAdminRoutes, worldRoutes, worldAdminRoutes, streamRoutes, siteThemeRoutes]) r(router);
 
 const safeEqual = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -40,10 +42,13 @@ async function recordServerError(route, err) {
   try { await getDb().prepare('INSERT INTO server_errors(ts, route, message) VALUES (?,?,?)').run(now(), route, String(err?.message || err).slice(0, 300)); } catch { /* ignore */ }
 }
 
+// app-link files (Android App Links, iOS Universal Links), built from the server's configuration (routes/push.mjs)
+const WELL_KNOWN = new Set(['/.well-known/assetlinks.json', '/.well-known/apple-app-site-association']);
+
 export async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const path = url.pathname;
-  const isApi = path.startsWith('/api/') || path.startsWith('/uploads/');
+  const isApi = path.startsWith('/api/') || path.startsWith('/uploads/') || WELL_KNOWN.has(path);
   if (!isApi) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' }, { allow: 'GET, HEAD' });
     return serveStatic(req, res, path);

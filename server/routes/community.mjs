@@ -1,4 +1,5 @@
 // Friends, challenges, game chat, news, tournaments and reports (player side).
+import { pushTo } from '../push.mjs';
 import { getDb, tx, now } from '../db.mjs';
 import { HttpError, bad } from '../http.mjs';
 import { rateLimit } from '../security.mjs';
@@ -10,6 +11,7 @@ import * as S from '../social.mjs';
 
 const userByName = async (name) => { const u = await getDb().prepare('SELECT * FROM users WHERE username = ?').get(String(name || '')); if (!u || u.banned) throw new HttpError(404, 'Player not found.'); return u; };
 // A player card; `online` comes from the server's presence data (server/social.mjs), never from the browser.
+const chatUser = (u) => { const p = publicUser(u); return { username: p.username, avatar: p.avatar, avatarUrl: p.avatarUrl, avatarThumb: p.avatarThumb, frame: p.frame }; };
 const card = (u, online, rating) => ({ ...publicUser(u), online: online.has(u.id), rating: Math.round(rating ?? 1200) });
 const notMuted = (ctx) => { if (ctx.user.muted) throw new HttpError(403, 'Your account is muted by a moderator.'); };
 
@@ -129,6 +131,7 @@ export function register(router) {
     const id = await G.createRoom(ctx.user, { base: b.base, inc: b.inc, color: b.color });
     await getDb().prepare("INSERT INTO challenges(game_id, from_id, to_id, status, created_at) VALUES (?,?,?,'pending',?)").run(id, ctx.user.id, other.id, now());
     notify(other.id, { kind: 'challenge', gameId: id, from: ctx.user.username });
+    await pushTo(other.id, 'challenge', { name: ctx.user.username, url: `/game/${id}` });
     return { status: 201, body: { id } };
   }, { user: true });
   router.add('GET', '/api/challenges', async (ctx) => {
@@ -170,8 +173,8 @@ export function register(router) {
     await chatGame(ctx);
     // ?after=<id>: only newer messages (the page polls this where the host has no WebSocket, e.g. serverless hosting)
     const after = /^\d{1,15}$/.test(ctx.query.after || '') ? Number(ctx.query.after) : 0;
-    const rows = await getDb().prepare('SELECT c.id, c.text, c.ts, u.username FROM game_chat c JOIN users u ON u.id = c.user_id WHERE c.game_id = ? AND c.id > ? ORDER BY c.id DESC LIMIT 100').all(ctx.params.id, after);
-    return { messages: rows.reverse() };
+    const rows = await getDb().prepare('SELECT c.id, c.text, c.ts, c.user_id, u.username, u.avatar, u.avatar_version, u.frame_on FROM game_chat c JOIN users u ON u.id = c.user_id WHERE c.game_id = ? AND c.id > ? ORDER BY c.id DESC LIMIT 100').all(ctx.params.id, after);
+    return { messages: rows.reverse().map((m) => ({ id: m.id, text: m.text, ts: m.ts, username: m.username, user: chatUser({ id: m.user_id, ...m }) })) };
   }, { user: true });
   router.add('POST', '/api/games/:id/chat', async (ctx) => {
     notMuted(ctx);
@@ -181,7 +184,7 @@ export function register(router) {
     const t = typeof text === 'string' ? text.replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 200) : '';
     if (!t) throw bad('Write a message.');
     const r = await getDb().prepare('INSERT INTO game_chat(game_id, user_id, text, ts) VALUES (?,?,?,?)').run(ctx.params.id, ctx.user.id, t, now());
-    const msg = { id: r.lastInsertRowid, text: t, ts: now(), username: ctx.user.username };
+    const msg = { id: Number(r.lastInsertRowid), text: t, ts: now(), username: ctx.user.username, user: chatUser(ctx.user) };
     G.events.emit('chat', ctx.params.id, msg);
     return msg;
   }, { user: true });
@@ -203,12 +206,12 @@ export function register(router) {
   // ---------------------------------------------------------------- tournaments (arena)
   const tview = async (t, userId) => {
     const d = getDb();
-    const players = await d.prepare(`SELECT p.*, u.username, u.avatar, u.country FROM tournament_players p JOIN users u ON u.id = p.user_id WHERE p.tournament_id = ? ORDER BY p.score DESC, p.wins DESC, p.joined_at LIMIT 100`).all(t.id);
+    const players = await d.prepare(`SELECT p.*, u.username, u.avatar, u.avatar_version, u.country, u.frame_on FROM tournament_players p JOIN users u ON u.id = p.user_id WHERE p.tournament_id = ? ORDER BY p.score DESC, p.wins DESC, p.joined_at LIMIT 100`).all(t.id);
     const count = (await d.prepare('SELECT count(*) n FROM tournament_players WHERE tournament_id = ?').get(t.id)).n;
     return {
       id: t.id, name: t.name, description: t.description, base: t.base_ms / 1000, inc: t.inc_ms / 1000, category: t.category, startsAt: t.starts_at, endsAt: t.ends_at, state: await tournamentState(t), players: count,
       joined: userId ? players.some((p) => p.user_id === userId) || !!(await d.prepare('SELECT 1 FROM tournament_players WHERE tournament_id = ? AND user_id = ?').get(t.id, userId)) : false,
-      standings: players.map((p, i) => ({ rank: i + 1, username: p.username, avatar: p.avatar, country: p.country, score: p.score, games: p.games, wins: p.wins, draws: p.draws, losses: p.losses, streak: p.streak })),
+      standings: players.map((p, i) => ({ rank: i + 1, ...(({ avatar, avatarUrl, avatarThumb, frame }) => ({ avatar, avatarUrl, avatarThumb, frame }))(publicUser({ id: p.user_id, username: p.username, avatar: p.avatar, avatar_version: p.avatar_version, frame_on: p.frame_on })), username: p.username, country: p.country, score: p.score, games: p.games, wins: p.wins, draws: p.draws, losses: p.losses, streak: p.streak })),
     };
   };
   // Recurring arenas: make sure the next days have their events (idempotent, keyed by name + start time).

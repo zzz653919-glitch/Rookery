@@ -7,12 +7,12 @@ import { fileURLToPath } from 'node:url';
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 // server/, data/ and admin/ are never part of the player app: they must not be cached for offline use.
 const SKIP_DIRS = new Set(['node_modules', 'tests', 'scripts', '.git', 'docs']);
-const SKIP_TOP = new Set(['server', 'data', 'admin', 'api']); // top-level only (js/data/ is part of the app)
+const SKIP_TOP = new Set(['server', 'data', 'admin', 'api', 'apps']); // top-level only (js/data/ is part of the app)
 const STRAY_TOP = /^Mateo-/; // copies of upload packages that ended up in the repository: never part of the app
 const SKIP_FILES = new Set(['precache.json', 'package.json', 'package-lock.json', 'README.md', 'sw.js', 'robots.txt', 'sitemap.xml']);
 const SEARCH_ONLY = /^google[0-9a-f]+\.html$/; // Search Console ownership file: for Google only, never cached
 const RUNTIME = /^engine\/stockfish\/stockfish-.*\.(js|wasm)$/; // large: cached on first use instead of at install (see sw.js)
-const ON_DEMAND = /^img\/(themes|share)\//; // holiday-theme pictures (fetched only while shown) and the link-preview picture: never at install
+const ON_DEMAND = /^img\/(themes|share|frames)\//; // holiday-theme pictures and profile-frame pictures (fetched only while shown) and the link-preview picture: never at install
 // Fetched (and then kept, see sw.js) only when the browser really needs them: the 1.8 MB Inter fallback font, used only
 // for characters the Manrope/Cormorant files do not cover, and the large install icons, which the browser reads itself.
 const ON_USE = /^(fonts\/Inter-.*\.otf|icons\/icon(-maskable)?-512\.png)$/;

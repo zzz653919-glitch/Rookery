@@ -8,6 +8,7 @@ import { net, onAuth, loadSession, prefetchSession, logout, get, isOffline, serv
 import { connect, reconnect, onNotify } from './realtime.js';
 import { startSocial, onSocial } from './social.js';
 import { startSync, reconcileLevel } from './sync.js';
+import { startNative } from './push.js';
 import { startSiteTheme, prefetchSiteTheme } from './site-theme.js';
 import { openAuth, showAuthPrompt } from './auth-ui.js';
 import { avatarHtml, flag } from './ui/user.js';
@@ -28,6 +29,7 @@ const NAV = [
   { id: 'watch', label: 'Watch', icon: 'eye' },
   { id: 'tournaments', label: 'Tournaments', icon: 'trophy' },
   { id: 'leaderboard', label: 'Leaderboards', icon: 'crown' },
+  { id: 'library', label: 'Game Library', icon: 'book' },
   { id: 'friends', label: 'Friends', icon: 'users', badge: 'friends' },
   { id: 'profile', label: 'Profile', icon: 'user' },
   { id: 'settings', label: 'Settings', icon: 'gear' },
@@ -46,6 +48,7 @@ const VIEWS = {
   news: () => import('./views/news.js'),
   tournaments: () => import('./views/tournaments.js'),
   leaderboard: () => import('./views/leaderboard.js'),
+  library: () => import('./views/library.js'),
   friends: () => import('./views/friends.js'),
   profile: () => import('./views/profile.js'),
   openings: () => import('./views/openings.js'),
@@ -79,7 +82,7 @@ export function parseRoute() {
   if (name === 'play' && ['computer', 'local', 'online'].includes(sub)) return { name: sub, params: { mode: parts[2] }, nav: 'play' };
   if (name === 'play' && sub === 'friend') return { name: 'online', params: { mode: 'friend' }, nav: 'play' };
   if (name === 'world') return { name, params: { page: sub || 'hub', id: parts[2] }, nav: 'world' };
-  if (['game', 'news', 'tournaments', 'profile', 'endgames', 'openings'].includes(name)) return { name, params: { id: sub, name: sub, rest: parts.slice(2) }, nav: NAV_OF[name] || name };
+  if (['game', 'news', 'tournaments', 'profile', 'endgames', 'openings', 'library'].includes(name)) return { name, params: { id: sub, name: sub, rest: parts.slice(2) }, nav: NAV_OF[name] || name };
   if (!VIEWS[name]) return { name: 'home', params: {}, nav: 'home' };
   return { name, params: { id: sub }, nav: NAV_OF[name] || name };
 }
@@ -196,7 +199,7 @@ function buildShell() {
   onNotify((m) => { if (m.kind === 'challenge') toast(t('{name} challenged you to a game', { name: m.from }), 'good'); pollBadges(); });
   onSocial((s, news) => { if (news.length) pollBadges(); });
   setInterval(pollBadges, 45000);
-  store.onChange((k) => { if (k === 'activity') updateStreak(); });
+  store.onChange((k) => { if (k === 'activity') updateStreak(); if (k === 'settings') applyTheme(); }); // settings can also arrive from another device
 }
 
 export function applyTheme() {
@@ -320,6 +323,7 @@ async function boot() {
       if (!before && done && (FOCUS_ROUTES.has(parseRoute().name) || parseRoute().name === 'home')) navigate('/home', { replace: true }); // signed in to an account that already has a level
     });
   }
+  startNative(); // inside the Android / iOS / desktop app: deep links, back button, keeping notifications registered
   if (net.available) { connect(); startSync(); startSocial(); let uid = net.user?.id ?? null; onAuth(() => { const n = net.user?.id ?? null; if (n !== uid) { uid = n; reconnect(); } }); }
   if (reconcileLanguage()) { location.reload(); return; } // saved language differs from the early hint (e.g. restored backup)
   await applyBundledTranslations(getLang());

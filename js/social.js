@@ -3,12 +3,13 @@
 // when the tab stays hidden or untouched. The heartbeat answer carries new notifications and open game invitations, so
 // invitations and friend requests arrive within seconds even on hosts without WebSockets (a WebSocket push, when there
 // is one, only makes the next pull happen at once).
-import { net, get, post, onAuth } from './net.js';
+import { net, get, post, onAuth, refreshRatings } from './net.js';
 import { onNotify } from './realtime.js';
 import { esc } from './ui/dom.js';
 import { avatarHtml } from './ui/user.js';
 import { t } from './i18n/core.js';
-import { appPath, go, onRoute } from './url.js';
+import { appPath, go, onRoute, pageUrl } from './url.js';
+import { showLocal } from './push.js';
 
 const BEAT_MS = 25000, HIDDEN_STOP_MS = 3 * 60000, IDLE_STOP_MS = 15 * 60000;
 const listeners = new Set();
@@ -45,6 +46,7 @@ function absorb(r) {
   Object.assign(state, { friendRequests: r.friendRequests, invites: r.invites || [], outgoing: r.outgoing || [], unread: r.unread });
   state.items = [...fresh.slice().reverse(), ...state.items].slice(0, 40);
   if (primed) for (const n of fresh) announce(n);  // the first answer after loading only fills the list: no old toasts
+  if (primed && fresh.length) showLocal(fresh.map((n) => ({ id: n.id, title: 'Mateo', body: notificationText(n), url: n.data?.gameId ? pageUrl('/game/' + n.data.gameId) : null })));
   primed = true;
   for (const inv of state.invites) if (!shownInvites.has(inv.id)) { shownInvites.add(inv.id); inviteCard(inv); }
   for (const id of [...cards.keys()]) if (!state.invites.some((i) => i.id === id)) cards.get(id).gone();
@@ -103,15 +105,23 @@ const TEXT = {
   'friend-request': '{name} wants to be your friend',
   'friend-accepted': '{name} accepted your friend request',
   'friend-declined': '{name} declined your friend request',
+  'rank-1': 'You are the No. 1 player! The Top 1 frame is yours.',
+  'rank-top3': 'You reached place #{rank}: the Top 3 frame is yours.',
+  'rank-top10': 'You entered the Top 10 at place #{rank}: the Top 10 frame is yours.',
+  'rank-top': 'You reached place #{rank}: the Top {top} frame is yours.',
+  'rank-regained': 'You are back at place #{rank}: your Top {top} frame is active again.',
+  'rank-lost': 'You dropped to place #{rank}: the Top {top} frame is no longer active.',
 };
-export const notificationText = (n) => t(TEXT[n.kind] || '{name}', { name: n.actor?.username || '?' });
+export const notificationText = (n) => t(TEXT[n.kind] || '{name}', { name: n.actor?.username || '?', rank: n.data?.rank ?? '–', top: n.data?.top ?? '' });
 
 function announce(n) {
   if (n.kind === 'invite') return;                         // shown as an invitation card instead
   if (n.kind === 'invite-accepted' && waiting.has(n.ref)) return; // the open "waiting" dialog takes the player to the game
   const action = n.kind === 'invite-accepted' && n.data?.gameId ? { label: t('Open game'), href: '#/game/' + n.data.gameId }
-    : n.kind === 'friend-request' ? { label: t('View'), href: '#/friends?tab=requests' } : null;
-  richToast({ user: n.actor, text: notificationText(n), kind: /accepted/.test(n.kind) ? 'good' : /declined|expired|cancelled/.test(n.kind) ? '' : 'good', action });
+    : n.kind === 'friend-request' ? { label: t('View'), href: '#/friends?tab=requests' }
+    : n.kind.startsWith('rank-') ? { label: t('Leaderboard'), href: '#/leaderboard' } : null;
+  if (n.kind.startsWith('rank-')) refreshRatings(); // the player's own frame may have changed
+  richToast({ user: n.kind.startsWith('rank-') ? (n.kind === 'rank-lost' ? null : { ...net.user, frame: n.data?.frame }) : n.actor, text: notificationText(n), kind: /accepted|rank-(1|top|regained)/.test(n.kind) ? 'good' : /declined|expired|cancelled/.test(n.kind) ? '' : 'good', action });
   if (n.kind === 'invite-accepted' && n.data?.gameId && !/^\/game\//.test(appPath())) go('/game/' + n.data.gameId);
 }
 

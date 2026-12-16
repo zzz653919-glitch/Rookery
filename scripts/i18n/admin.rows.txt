@@ -1291,3 +1291,37 @@ Shift the computed days ||| Hisoblangan kunlarni surish ||| Сдвинуть р�
 From −3 to +3 days, e.g. +1 when the holiday is observed a day later in Uzbekistan. ||| −3 dan +3 kungacha, masalan, bayram O'zbekistonda bir kun keyin nishonlansa +1. ||| От −3 до +3 дней, например +1, если в Узбекистане праздник отмечают на день позже.
 Switched off, the activation and expiration dates below are used. ||| O'chirilsa, quyidagi boshlanish va tugash sanalari ishlatiladi. ||| Если выключено, используются даты начала и окончания ниже.
 The shift must be a whole number of days from −3 to 3. ||| Surish −3 dan 3 gacha butun kun bo'lishi kerak. ||| Сдвиг должен быть целым числом дней от −3 до 3.
+Profile frames ||| Profil ramkalari ||| Рамки профиля
+Rating reward ||| Reyting mukofoti ||| Награда за рейтинг
+Leaderboard reward ||| Reyting jadvali mukofoti ||| Награда за место в рейтинге
+Special achievement ||| Maxsus yutuq ||| Особое достижение
+place #{rank} ||| #{rank}-o'rin ||| место #{rank}
+rating {rating} ||| reyting {rating} ||| рейтинг {rating}
+streak {streak} ||| seriya {streak} ||| серия {streak}
+Unlocked ||| Ochildi ||| Открыта
+Lost ||| Yo'qotildi ||| Потеряна
+Regained ||| Qaytarildi ||| Возвращена
+{name}: saved ||| {name}: saqlandi ||| {name}: сохранено
+Frame name ||| Ramka nomi ||| Название рамки
+Minimum rating ||| Eng kam reyting ||| Минимальный рейтинг
+Top place ||| Eng quyi o'rin ||| Нижнее место
+Minimum rated games ||| Eng kam reytingli o'yinlar ||| Минимум рейтинговых партий
+Different opponents ||| Turli raqiblar ||| Разных соперников
+Goal ||| Maqsad ||| Цель
+Offer {name} ||| {name} ni taklif qilish ||| Предлагать {name}
+Frames and unlock conditions ||| Ramkalar va ochilish shartlari ||| Рамки и условия открытия
+Rating frames stay with a player once earned. Leaderboard frames are bands of the overall leaderboard: each covers the places after the next narrower frame up to its own top place (Top 1: place 1, Top 3: places 2–3, Top 10: places 4–10). They are given and taken away automatically as places change, and every change is logged below. Changes here apply at once. ||| Reyting ramkalari bir marta qo'lga kiritilgach o'yinchida qoladi. Reyting jadvali ramkalari umumiy jadvaldagi oraliqlar: har biri undan torroq ramkadan keyingi o'rinlardan o'z eng quyi o'rnigacha (TOP 1: 1-o'rin, TOP 3: 2–3-o'rinlar, TOP 10: 4–10-o'rinlar). O'rinlar o'zgarganda ular avtomatik beriladi va olinadi, har bir o'zgarish pastda yoziladi. Bu yerdagi o'zgarishlar darhol kuchga kiradi. ||| Рамки за рейтинг остаются у игрока навсегда. Рамки за место — это полосы общего рейтинга: каждая охватывает места после более узкой рамки до своего нижнего места (TOP 1: место 1, TOP 3: места 2–3, TOP 10: места 4–10). Они выдаются и снимаются автоматически при смене мест, каждое изменение записывается ниже. Изменения здесь вступают в силу сразу.
+Not offered ||| Taklif qilinmaydi ||| Не предлагается
+Same place as another frame: never given ||| Boshqa ramka bilan bir xil o'rin: hech qachon berilmaydi ||| То же место, что у другой рамки: не выдаётся
+Place {n} ||| {n}-o'rin ||| Место {n}
+Places {a}–{b} ||| {a}–{b}-o'rinlar ||| Места {a}–{b}
+Frame ||| Ramka ||| Рамка
+Opponents / goal ||| Raqiblar / maqsad ||| Соперники / цель
+Holding now / ever ||| Hozir / jami egalari ||| Сейчас / всего
+Offered ||| Taklif qilinadi ||| Предлагается
+Unlock history ||| Ochilishlar tarixi ||| История открытий
+Change ||| O'zgarish ||| Изменение
+No frame changes yet ||| Hali ramka o'zgarishlari yo'q ||| Изменений рамок пока нет
+Unlocks and losses of frames will be listed here. ||| Ramkalarning ochilishi va yo'qotilishi shu yerda ko'rinadi. ||| Здесь будут открытия и потери рамок.
+Seasonal frame ||| Mavsumiy ramka ||| Сезонная рамка
+Site theme dates: {name} ||| Sayt mavzusi sanalari: {name} ||| Даты темы сайта: {name}

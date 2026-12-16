@@ -1,4 +1,5 @@
 // Play against the computer (fully offline).
+import { saveCpuMoves } from '../cpu-history.js';
 import { Chess } from '../chess/rules.js';
 import { LEVELS as ENGINE_LEVELS, scoreText } from '../chess/engine.js';
 import { engineClient } from '../engine-client.js';
@@ -488,6 +489,7 @@ export async function mount(root) {
       plies: g.history().length, practice: setup.practice, time: setup.time,
     };
     if (g.history().length >= 2 || reason === 'resignation') {
+      saveCpuMoves(entry.id, g.history({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ''))); // for the Game Library replay
       await store.update('games', (list) => { list.push(entry); if (list.length > 100) list.splice(0, list.length - 100); });
       await markActivity();
       track('game_completed', outcome, setup.practice ? 'practice' : '', setup.level);

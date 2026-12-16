@@ -15,7 +15,8 @@ const TEXT = {
     world: ["Shaxmat olami — turnirlar, o'yinchilar, natijalar", "Jahon shaxmati: jonli turnirlar, FIDE o'yinchilari, partiyalar va natijalar."],
     news: ['Shaxmat yangiliklari', "Shaxmat olamidagi so'nggi yangiliklar."],
     tournaments: ['Onlayn shaxmat turnirlari', "Mateo turnirlarida qatnashing va boshqa o'yinchilar bilan bellashing."],
-    leaderboard: ["Shaxmat reytingi — eng kuchli o'yinchilar", "Mateo o'yinchilarining bullet, blits, rapid va klassik reytinglari."],
+    leaderboard: ["Shaxmat reytingi — eng kuchli o'yinchilar", "Mateo o'yinchilarining umumiy, bullet, blits, rapid va klassik reytinglari, eng faol va eng ko'p o'sgan o'yinchilar."],
+    library: ["O'yinlar kutubxonasi", "Barcha o'yinlaringiz: qayta ko'rish, izohlar, PGN."],
     openings: ['Shaxmat debyutlari', "Mashhur shaxmat debyutlarini o'rganing: asosiy yurishlar va g'oyalar."],
     endgames: ['Shaxmat endshpillari — mashq', 'Muhim endshpil pozitsiyalarini kompyuterga qarshi mashq qiling.'],
     analysis: ['Shaxmat tahlil taxtasi', "Pozitsiyalarni kompyuter bilan tahlil qiling va o'yinni PGN fayl qilib saqlang."],
@@ -33,7 +34,8 @@ const TEXT = {
     world: ['Мир шахмат — турниры, игроки, результаты', 'Мировые шахматы: турниры в прямом эфире, игроки FIDE, партии и результаты.'],
     news: ['Шахматные новости', 'Последние новости из мира шахмат.'],
     tournaments: ['Онлайн шахматные турниры', 'Участвуйте в турнирах Mateo и соревнуйтесь с другими игроками.'],
-    leaderboard: ['Рейтинг шахматистов — лучшие игроки', 'Рейтинги игроков Mateo в пуле, блице, рапиде и классике.'],
+    leaderboard: ['Рейтинг шахматистов — лучшие игроки', 'Общий рейтинг игроков Mateo, пуля, блиц, рапид и классика, самые активные и самые растущие игроки.'],
+    library: ['Библиотека партий', 'Все ваши партии: просмотр, заметки, PGN.'],
     openings: ['Шахматные дебюты', 'Изучайте популярные шахматные дебюты: основные ходы и идеи.'],
     endgames: ['Шахматные эндшпили — тренировка', 'Тренируйте важные эндшпильные позиции против компьютера.'],
     analysis: ['Доска для анализа шахматных партий', 'Анализируйте позиции с компьютером и сохраняйте партию в PGN.'],
@@ -51,7 +53,8 @@ const TEXT = {
     world: ['Chess world — tournaments, players, results', 'World chess: live tournaments, FIDE players, games and results.'],
     news: ['Chess news', 'The latest news from the chess world.'],
     tournaments: ['Online chess tournaments', 'Join Mateo tournaments and compete with other players.'],
-    leaderboard: ['Chess leaderboard — top players', 'Bullet, blitz, rapid and classical ratings of Mateo players.'],
+    leaderboard: ['Chess leaderboard — top players', 'Overall, bullet, blitz, rapid and classical ratings of Mateo players, plus the most active and most improved players.'],
+    library: ['Game Library', 'All your games: replay, notes, PGN.'],
     openings: ['Chess openings', 'Learn popular chess openings: main lines and ideas.'],
     endgames: ['Chess endgame training', 'Practise key endgame positions against the computer.'],
     analysis: ['Chess analysis board', 'Analyse positions with the computer and save the game as PGN.'],
@@ -61,7 +64,7 @@ const TEXT = {
   },
 };
 // Personal pages and single games are not shown in search results.
-const PRIVATE = new Set(['game', 'friends', 'profile', 'progress', 'settings', 'welcome', 'test']);
+const PRIVATE = new Set(['game', 'friends', 'profile', 'progress', 'settings', 'welcome', 'test', 'library']);
 const LOCALE = { uz: 'uz_UZ', ru: 'ru_RU', en: 'en_US' };
 
 const texts = () => TEXT[getLang()] || TEXT.en;

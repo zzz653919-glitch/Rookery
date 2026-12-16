@@ -1491,29 +1491,29 @@ The placement result is too large. ||| Darajani aniqlash natijasi juda katta. ||
 Unknown theme. ||| Noma'lum mavzu. ||| Неизвестная тема.
 Invalid code. ||| Noto'g'ri kod. ||| Неверный код.
 Frost Crystal ||| Ayozli billur ||| Морозный хрусталь
-Frosted ice-glass board with frozen crystal pieces. ||| Muzlagan oyna-muz doska va muz billuridan figuralar. ||| Доска из матового ледяного стекла и фигуры из замёрзшего хрусталя.
+Frosted ice-glass board; glazed ice-white and sapphire pieces painted with snowflakes. ||| Muzli shisha doska; qor parchalari chizilgan, sirlangan muz-oq va zangori figuralar. ||| Доска из морозного стекла; глазурованные ледяно-белые и сапфировые фигуры, расписанные снежинками.
 Botanical Garden ||| Nabototlar bog'i ||| Ботанический сад
-Linen and moss board; porcelain and cherry-wood pieces with leaves. ||| Zig'ir mato va mox rang doska; barglar bilan bezatilgan chinni va olcha yog'ochidan figuralar. ||| Доска цвета льна и мха; фигуры из фарфора и вишнёвого дерева с листьями.
+Linen and moss board; glazed blush-pink and raspberry pieces painted with flowers, with leaves. ||| Zig'ir va mox rangidagi doska; gullar chizilgan, barglari bor, sirlangan och pushti va malina rang figuralar. ||| Доска цвета льна и мха; глазурованные нежно-розовые и малиновые фигуры с цветочной росписью и листьями.
 Riviera Brass ||| Riviera jezi ||| Латунь Ривьеры
-Travertine and turquoise ceramic tiles with art-deco brass pieces. ||| Travertin va feruza rang sopol plitkalar, ar-deko uslubidagi jez figuralar. ||| Травертин и бирюзовая керамическая плитка, латунные фигуры в стиле ар-деко.
+Travertine and turquoise ceramic tiles; glossy gold and royal-blue art-deco pieces with gold trim. ||| Travertin va firuza sopol doska; oltin hoshiyali, yaltiroq oltin va to'q ko'k art-deko figuralar. ||| Керамическая доска из травертина и бирюзы; глянцевые золотые и королевско-синие фигуры ар-деко с золотой отделкой.
 Amber Woodcarver ||| Qahrabo naqqoshi ||| Янтарный резчик
-Hand-carved maple and walnut board with chunky wooden pieces and amber inlays. ||| Zarang va yong'oq yog'ochidan o'yib ishlangan doska, qahrabo ko'zli yirik yog'och figuralar. ||| Резная доска из клёна и ореха, массивные деревянные фигуры с янтарными вставками.
+Hand-carved maple and walnut board; glossy amber and black pieces painted with maple leaves. ||| Qo'lda o'yilgan zarang va yong'oq doska; zarang barglari chizilgan, yaltiroq qahrabo va qora figuralar. ||| Резная доска из клёна и ореха; глянцевые янтарные и чёрные фигуры, расписанные кленовыми листьями.
 Midnight Crystal ||| Tungi billur ||| Полночный хрусталь
-Polished silver and midnight-crystal board with silver and champagne-gold pieces. ||| Sayqallangan kumush va tungi billur doska, kumush hamda shampan-oltin figuralar. ||| Доска из полированного серебра и полуночного хрусталя, фигуры из серебра и золота шампань.
+Polished silver and midnight-crystal board; white porcelain and black lacquer pieces with gold trim and stars. ||| Sayqallangan kumush va tungi billur doska; oltin hoshiya va yulduzli oq chinni va qora lak figuralar. ||| Доска из полированного серебра и полуночного хрусталя; фигуры из белого фарфора и чёрного лака с золотой отделкой и звёздами.
 Velvet Ornament ||| Baxmal bezak ||| Бархатный орнамент
-Cream and evergreen velvet board in a red lacquer frame; pearl and ruby-glass ornament pieces. ||| Qizil lak ramkadagi qaymoqrang va yashil baxmal doska; marvarid va yoqut-oyna o'yinchoq-bezak figuralar. ||| Кремовая и зелёная бархатная доска в красной лаковой раме; фигуры-игрушки из жемчуга и рубинового стекла.
+Cream and evergreen velvet board in a red lacquer frame; white porcelain pieces with holly and red lacquer pieces with gold. ||| Qizil lak ramkali krem va yashil baxmal doska; shamshod chizilgan oq chinni va oltinli qizil lak figuralar. ||| Кремово-зелёная бархатная доска в красной лаковой раме; белые фарфоровые фигуры с остролистом и красные лаковые с золотом.
 Rose Quartz ||| Pushti kvars ||| Розовый кварц
-Rose-quartz and crimson lacquer board with rose-gold trim; porcelain and onyx pieces with hearts. ||| Pushti-oltin hoshiyali pushti kvars va to'q qizil lak doska; yurakchali chinni va oniks figuralar. ||| Доска из розового кварца и малинового лака с отделкой из розового золота; фигуры из фарфора и оникса с сердечками.
+Rose-quartz and crimson lacquer board with rose-gold trim; white porcelain and wine-red pieces painted with hearts. ||| Pushti kvars va qirmizi lak doska, pushti-oltin hoshiya; yuraklar chizilgan oq chinni va to'q qizil figuralar. ||| Доска из розового кварца и малинового лака с отделкой из розового золота; белые фарфоровые и винно-красные фигуры с сердечками.
 Pearl & Mimosa ||| Marvarid va mimoza ||| Жемчуг и мимоза
-Mother-of-pearl and lilac silk board; pearl and amethyst art-deco pieces. ||| Sadaf va nafarmon ipak doska; ar-deko uslubidagi marvarid va ametist figuralar. ||| Доска из перламутра и сиреневого шёлка; жемчужные и аметистовые фигуры в стиле ар-деко.
+Mother-of-pearl and lilac silk board; white porcelain and orchid-pink pieces painted with flowers. ||| Sadaf va och binafsha ipak doska; gullar chizilgan oq chinni va orxideya-pushti figuralar. ||| Доска из перламутра и сиреневого шёлка; белые фарфоровые и орхидейно-розовые фигуры с цветочной росписью.
 Samarkand Majolica ||| Samarqand koshinlari ||| Самаркандская майолика
-Turquoise and lapis ceramic board; white ceramic and pomegranate-glaze pieces with tulips. ||| Feruza va lojuvard sopol doska; lolali oq sopol va anor rang sirlangan figuralar. ||| Бирюзовая и лазуритовая керамическая доска; фигуры из белой керамики и гранатовой глазури с тюльпанами.
+Turquoise and lapis ceramic board; white and emerald glazed pieces painted with tulips, with gold trim. ||| Firuza va lojuvard sopol doska; lolalar chizilgan, oltin hoshiyali oq va zumrad sirlangan figuralar. ||| Керамическая доска из бирюзы и лазурита; белые и изумрудные глазурованные фигуры с тюльпанами и золотой отделкой.
 Pop-Art Jester ||| Pop-art masxaraboz ||| Поп-арт шут
-Bright pop-art board in a candy-colour frame; candy-gloss toy pieces in jester caps. ||| Konfet rangli ramkadagi yorqin pop-art doska; masxaraboz qalpoqli, konfetdek yaltiroq figuralar. ||| Яркая доска в стиле поп-арт в конфетной раме; глянцевые, как конфеты, фигуры в шутовских колпаках.
+Bright pop-art board in a candy-colour frame; candy-gloss jester pieces in harlequin diamonds. ||| Konfet rang ramkali yorqin pop-art doska; arlekin romblari bilan konfetdek yaltiroq masxaraboz figuralar. ||| Яркая поп-арт доска в конфетной раме; глянцевые фигуры-шуты в ромбах арлекина.
 River Stone ||| Daryo toshi ||| Речной камень
-Moss and recycled-paper board; smooth river-stone pieces with sprouts. ||| Mox va qayta ishlangan qog'oz rang doska; nihol o'sib chiqqan silliq daryo toshi figuralar. ||| Доска цвета мха и переработанной бумаги; гладкие фигуры из речного камня с ростками.
+Moss and recycled-paper board; glazed white and ocean-blue pebble pieces painted with continents. ||| Mox va qayta ishlangan qog'oz doska; qit'alar chizilgan, sirlangan oq va okean-ko'k tosh figuralar. ||| Доска из мха и переработанной бумаги; глазурованные белые и океанско-синие фигуры-камни с материками.
 Toy Box ||| O'yinchoq quti ||| Коробка с игрушками
-Rainbow toy-block board with a crayon frame; glossy plastic toy pieces with balloons. ||| Rangli qalam ramkali kamalak kubiklar doskasi; sharchali yaltiroq plastik o'yinchoq figuralar. ||| Радужная доска из кубиков в рамке цвета мелков; глянцевые пластиковые фигуры-игрушки с шариками.
+Rainbow toy-block board with a crayon frame; glossy white and blue toy pieces painted with stars. ||| Qalamchalar ramkali kamalak o'yinchoq doska; yulduzlar chizilgan, yaltiroq oq va ko'k o'yinchoq figuralar. ||| Радужная доска из кубиков в раме из мелков; глянцевые белые и синие игрушечные фигуры со звёздами.
 Grandmaster Marble ||| Grossmeyster marmari ||| Гроссмейстерский мрамор
 White and rosso stone board with gold inlay; tournament boxwood and ebony pieces with gold crowns. ||| Oltin hoshiyali oq va qizil tosh doska; oltin tojli shamshod va qora daraxtdan turnir figuralari. ||| Доска из белого и красного камня с золотой окантовкой; турнирные фигуры из самшита и эбена с золотыми коронами.
 Chalk & Pencil ||| Bo'r va qalam ||| Мел и карандаш
@@ -1523,8 +1523,290 @@ Aged parchment and plum board in an iron frame; bone and obsidian gothic pieces.
 Harvest Table ||| Hosil dasturxoni ||| Стол урожая
 Oat and sage board in a honey-wood frame; oat-cream and copper pottery pieces with acorns and wheat. ||| Asal rang yog'och ramkadagi suli va shalfey rang doska; yong'oqcha va bug'doyli qaymoqrang hamda mis rang sopol figuralar. ||| Доска цвета овса и шалфея в раме медового дерева; керамические фигуры цвета овса и меди с желудями и пшеницей.
 Lantern Night ||| Fonusli tun ||| Ночь фонарей
-Ivory and night-indigo board in a gold frame; ivory and onyx minaret pieces with lanterns and crescents. ||| Oltin ramkadagi fil suyagi rang va tungi lojuvard doska; fonus va hilolli, minoradek fil suyagi hamda oniks figuralar. ||| Доска цвета слоновой кости и ночного индиго в золотой раме; фигуры-минареты из слоновой кости и оникса с фонарями и полумесяцами.
+Ivory and night-indigo board in a gold frame; ivory and emerald minaret pieces with gold trim and crescents. ||| Oltin ramkali fil suyagi va tungi indigo doska; oltin hoshiya va hilollar bilan fil suyagi va zumrad minora figuralar. ||| Доска цвета слоновой кости и ночного индиго в золотой раме; фигуры-минареты из слоновой кости и изумруда с золотом и полумесяцами.
 Emerald Palace ||| Zumrad saroy ||| Изумрудный дворец
-Champagne satin and burgundy velvet board in a gold frame; white-marble and malachite pieces with pearls and a crescent. ||| Oltin ramkadagi shampan rang atlas va bordo baxmal doska; marvarid va hilolli oq marmar hamda malaxit figuralar. ||| Доска из атласа цвета шампань и бордового бархата в золотой раме; фигуры из белого мрамора и малахита с жемчугом и полумесяцем.
+Champagne satin and burgundy velvet board in a gold frame; white porcelain and deep-emerald pieces with gold diamonds. ||| Oltin ramkali shampan atlas va bordo baxmal doska; oltin romblar bilan oq chinni va to'q zumrad figuralar. ||| Доска из атласа цвета шампанского и бордового бархата в золотой раме; белые фарфоровые и тёмно-изумрудные фигуры с золотыми ромбами.
 Desert Sandstone ||| Sahro qumtoshi ||| Пустынный песчаник
-Sand and teal stone board in a bronze frame; alabaster and bronze carved pieces. ||| Bronza ramkadagi qum va feruza rang tosh doska; o'yma naqshli alebastr hamda bronza figuralar. ||| Доска из песочного и бирюзового камня в бронзовой раме; резные фигуры из алебастра и бронзы.
+Sand and teal stone board in a bronze frame; white porcelain and black lacquer pieces with gold eight-point stars. ||| Bronza ramkali qum va moviy tosh doska; sakkiz qirrali oltin yulduzlar bilan oq chinni va qora lak figuralar. ||| Доска из песчаника и бирюзового камня в бронзовой раме; фигуры из белого фарфора и чёрного лака с золотыми восьмиконечными звёздами.
+The game has moved on: your board now shows the latest position. ||| O'yin oldinga ketdi: doskangizda endi so'nggi pozitsiya ko'rsatilmoqda. ||| Партия уже продолжилась: на доске теперь последняя позиция.
+Your progress is being saved from another device. Try again. ||| Progressingiz boshqa qurilmadan saqlanmoqda. Qaytadan urinib ko'ring. ||| Ваш прогресс сохраняется с другого устройства. Попробуйте ещё раз.
+That device is not signed in. ||| Bu qurilmada akkauntga kirilmagan. ||| На этом устройстве вход не выполнен.
+Use "Sign out" to sign out of this device. ||| Bu qurilmadan chiqish uchun "Chiqish" tugmasini bosing. ||| Чтобы выйти на этом устройстве, нажмите «Выйти».
+Saved on this device and synced with your account on all your devices. ||| Shu qurilmada saqlanadi va akkauntingiz orqali barcha qurilmalaringizda sinxronlanadi. ||| Сохраняется на этом устройстве и синхронизируется через аккаунт на всех ваших устройствах.
+Your progress and settings are synced on all your devices. ||| Progressingiz va sozlamalaringiz barcha qurilmalaringizda sinxronlanadi. ||| Ваш прогресс и настройки синхронизируются на всех ваших устройствах.
+Notifications ||| Bildirishnomalar ||| Уведомления
+Signed-in devices ||| Kirilgan qurilmalar ||| Устройства со входом
+Phones, computers and browsers where your account is signed in. Sign out any you do not recognise. ||| Akkauntingizga kirilgan telefonlar, kompyuterlar va brauzerlar. Tanimaganingizdan chiqib qo'ying. ||| Телефоны, компьютеры и браузеры, где выполнен вход в ваш аккаунт. Выйдите из тех, которые вы не узнаёте.
+Challenges from friends ||| Do'stlardan chaqiruvlar ||| Вызовы от друзей
+Live stream announcements ||| Jonli efir e'lonlari ||| Анонсы прямых эфиров
+Sign-ins on a new device ||| Yangi qurilmadan kirishlar ||| Входы с нового устройства
+Notifications can be set when you are online. ||| Bildirishnomalarni internetga ulanganingizda sozlash mumkin. ||| Уведомления можно настроить, когда вы в сети.
+Get notifications on this device, even when Mateo is closed. ||| Mateo yopiq bo'lsa ham, shu qurilmada bildirishnomalar oling. ||| Получайте уведомления на этом устройстве, даже когда Mateo закрыт.
+Get notifications on this device while Mateo is open in the background. ||| Mateo orqa fonda ochiq turganda shu qurilmada bildirishnomalar oling. ||| Получайте уведомления на этом устройстве, пока Mateo открыт в фоне.
+This device cannot show notifications. ||| Bu qurilma bildirishnoma ko'rsata olmaydi. ||| Это устройство не может показывать уведомления.
+On for this device ||| Shu qurilmada yoqilgan ||| Включено на этом устройстве
+Turn off ||| O'chirish ||| Выключить
+Send a test ||| Sinov xabarini yuborish ||| Отправить тестовое
+Turn on notifications ||| Bildirishnomalarni yoqish ||| Включить уведомления
+Notifications are blocked for this site in the browser settings. ||| Brauzer sozlamalarida bu sayt uchun bildirishnomalar bloklangan. ||| Уведомления для этого сайта заблокированы в настройках браузера.
+These choices apply to all your devices. ||| Bu tanlovlar barcha qurilmalaringizga tegishli. ||| Эти настройки действуют на всех ваших устройствах.
+Notifications are on for this device. ||| Shu qurilmada bildirishnomalar yoqildi. ||| Уведомления на этом устройстве включены.
+Notifications were not allowed. ||| Bildirishnomalarga ruxsat berilmadi. ||| Уведомления не разрешены.
+Test notification sent. ||| Sinov bildirishnomasi yuborildi. ||| Тестовое уведомление отправлено.
+No device received it. Turn notifications off and on again. ||| Hech bir qurilma uni olmadi. Bildirishnomalarni o'chirib, qayta yoqing. ||| Ни одно устройство его не получило. Выключите и снова включите уведомления.
+The list of devices is shown when you are online. ||| Qurilmalar ro'yxati internetga ulanganingizda ko'rsatiladi. ||| Список устройств показывается, когда вы в сети.
+This device ||| Shu qurilma ||| Это устройство
+Last active {date} ||| Oxirgi faollik: {date} ||| Последняя активность: {date}
+Sign out of all other devices ||| Boshqa barcha qurilmalardan chiqish ||| Выйти на всех других устройствах
+Signed out of that device. ||| O'sha qurilmadan chiqildi. ||| Выход на том устройстве выполнен.
+Sign out of all other devices? ||| Boshqa barcha qurilmalardan chiqilsinmi? ||| Выйти на всех других устройствах?
+Every other phone, computer and browser will need your password again. ||| Boshqa har bir telefon, kompyuter va brauzerda parolingizni qayta kiritish kerak bo'ladi. ||| На всех других телефонах, компьютерах и в браузерах снова понадобится пароль.
+Signed out of all other devices. ||| Boshqa barcha qurilmalardan chiqildi. ||| Выход на всех других устройствах выполнен.
+Sign in to get notifications. ||| Bildirishnomalar olish uchun akkauntga kiring. ||| Войдите, чтобы получать уведомления.
+Notifications are blocked for Mateo in the system settings. ||| Tizim sozlamalarida Mateo uchun bildirishnomalar bloklangan. ||| Уведомления для Mateo заблокированы в настройках системы.
+This app version cannot receive notifications. ||| Ilovaning bu versiyasi bildirishnoma qabul qila olmaydi. ||| Эта версия приложения не может получать уведомления.
+The notification service is not available on this device. ||| Bu qurilmada bildirishnoma xizmati mavjud emas. ||| Служба уведомлений на этом устройстве недоступна.
+Mateo app ||| Mateo ilovasi ||| Приложение Mateo
+Browser ||| Brauzer ||| Браузер
+
+Your lessons, puzzles, achievements, games against the computer and board settings are saved with your account and follow you to all your devices. The engine choice and the offline cache stay on this device. ||| Darslar, boshqotirmalar, yutuqlar, kompyuterga qarshi o'yinlar va doska sozlamalari akkauntingiz bilan saqlanadi va barcha qurilmalaringizga o'tadi. Dvigatel tanlovi va oflayn kesh shu qurilmada qoladi. ||| Уроки, задачи, достижения, партии с компьютером и настройки доски сохраняются в аккаунте и доступны на всех ваших устройствах. Выбор движка и офлайн-кэш остаются на этом устройстве.
+Noir Marble ||| Qora marmar ||| Чёрный мрамор
+Lion's Gold ||| Sher oltini ||| Золото льва
+Royal Velvet ||| Shohona baxmal ||| Королевский бархат
+Shadow Stone ||| Soya toshi ||| Теневой камень
+Neon ||| Neon ||| Неон
+Cosmos ||| Koinot ||| Космос
+Gilded ||| Zarhal ||| Позолота
+Ivory Marble ||| Oq marmar ||| Белый мрамор
+Every player ||| Har bir o'yinchi ||| Каждый игрок
+Rating {n} in any time control ||| Istalgan vaqt nazoratida {n} reyting ||| Рейтинг {n} в любом контроле времени
+{n} rated game there|{n} rated games there ||| u yerda {n} ta reytingli o'yin ||| там {n} рейтинговая партия|там {n} рейтинговые партии|там {n} рейтинговых партий
+No. 1 on the overall leaderboard ||| Umumiy reytingda 1-o'rin ||| 1-е место в общем рейтинге
+Top {n} on the overall leaderboard ||| Umumiy reytingda eng yaxshi {n} talik ||| Топ-{n} общего рейтинга
+{n} rated game|{n} rated games ||| {n} ta reytingli o'yin ||| {n} рейтинговая партия|{n} рейтинговые партии|{n} рейтинговых партий
+{n} different opponent|{n} different opponents ||| {n} ta turli raqib ||| {n} разный соперник|{n} разных соперника|{n} разных соперников
+{n} rated win in a row|{n} rated wins in a row ||| ketma-ket {n} ta reytingli g'alaba ||| {n} рейтинговая победа подряд|{n} рейтинговые победы подряд|{n} рейтинговых побед подряд
+Your place: #{n} ||| Sizning o'rningiz: #{n} ||| Ваше место: #{n}
+Since {date} ||| {date} dan beri ||| С {date}
+{n} of {m} games ||| {m} ta o'yindan {n} tasi ||| {n} из {m} партий
+Not ranked yet: play 3 rated games ||| Hali reytingda yo'qsiz: 3 ta reytingli o'yin o'ynang ||| Пока нет места: сыграйте 3 рейтинговые партии
+Animated ||| Animatsiyali ||| Анимированная
+In use ||| Ishlatilmoqda ||| Используется
+Chosen · comes back when you regain the rank ||| Tanlangan · o'rinni qaytarsangiz yana chiqadi ||| Выбрана · вернётся, когда вы снова займёте место
+No frame ||| Ramkasiz ||| Без рамки
+Your picture without a frame. ||| Rasmingiz ramkasiz. ||| Ваше фото без рамки.
+Use this frame ||| Shu ramkani tanlash ||| Выбрать эту рамку
+Back to the default (no frame) ||| Odatiy holatga qaytish (ramkasiz) ||| Вернуть по умолчанию (без рамки)
+Your overall leaderboard place: #{n} ||| Umumiy reytingdagi o'rningiz: #{n} ||| Ваше место в общем рейтинге: #{n}
+Play rated games to get an overall leaderboard place. ||| Umumiy reytingda o'rin olish uchun reytingli o'yinlar o'ynang. ||| Сыграйте рейтинговые партии, чтобы получить место в общем рейтинге.
+Rating and special frames stay yours once earned. Leaderboard frames are yours while you hold the place; your choice is kept and returns when you win the place back. ||| Reyting va maxsus ramkalar bir marta qo'lga kiritilgach sizda qoladi. Reyting jadvali ramkalari o'rinni ushlab turganingizcha sizniki; tanlovingiz saqlanadi va o'rinni qaytarib olsangiz yana chiqadi. ||| Рамки за рейтинг и особые рамки остаются у вас навсегда. Рамки за место в таблице ваши, пока вы держите место; ваш выбор сохраняется и вернётся, когда вы снова займёте место.
+Frame saved ||| Ramka saqlandi ||| Рамка сохранена
+Frame removed ||| Ramka olib tashlandi ||| Рамка убрана
+Privacy can be set when you are online. ||| Maxfiylikni internetga ulanganingizda sozlash mumkin. ||| Приватность можно настроить, когда вы в сети.
+Choose what other players see on your profile. You always see everything. ||| Boshqa o'yinchilar profilingizda nimani ko'rishini tanlang. O'zingiz hammasini ko'rasiz. ||| Выберите, что другие игроки видят в вашем профиле. Вы сами видите всё.
+Rating gain ||| Reyting o'sishi ||| Прирост рейтинга
+New ||| Yangi ||| Новый
+Global leaderboard ||| Umumiy reyting jadvali ||| Общий рейтинг
+Find me ||| Meni top ||| Найти меня
+Nobody with that name is on this leaderboard. ||| Bu jadvalda bunday nomli o'yinchi yo'q. ||| В этой таблице нет игрока с таким именем.
+Change ||| O'zgarish ||| Изменение
+Previous ||| Oldingi ||| Назад
+Page {n} of {m} ||| {n}-sahifa / {m} ||| Страница {n} из {m}
+Next ||| Keyingi ||| Далее
+Changes since {date}. ||| {date} dan beri o'zgarishlar. ||| Изменения с {date}.
+Changes since the start of today. ||| Bugun boshidan beri o'zgarishlar. ||| Изменения с начала дня.
+Solve a puzzle to appear on this leaderboard. ||| Bu jadvalga chiqish uchun boshqotirma yeching. ||| Решите задачу, чтобы попасть в эту таблицу.
+You are not ranked here yet: play at least 3 rated games. ||| Bu yerda hali o'rningiz yo'q: kamida 3 ta reytingli o'yin o'ynang. ||| Здесь у вас пока нет места: сыграйте хотя бы 3 рейтинговые партии.
+No games in this period yet. ||| Bu davrda hali o'yinlar yo'q. ||| За этот период партий пока нет.
+Your position ||| Sizning o'rningiz ||| Ваша позиция
+{n} players ||| {n} ta o'yinchi ||| Игроков: {n}
+Show my position ||| O'rnimni ko'rsatish ||| Показать моё место
+The Game Library needs the Mateo server ||| O'yinlar kutubxonasi Mateo serverini talab qiladi ||| Библиотеке партий нужен сервер Mateo
+Your games are saved on the server as you play them. ||| O'yinlaringiz o'ynash davomida serverda saqlanadi. ||| Ваши партии сохраняются на сервере по ходу игры.
+Game Library ||| O'yinlar kutubxonasi ||| Библиотека партий
+Your games ||| O'yinlaringiz ||| Ваши партии
+Sign in to see your games ||| O'yinlaringizni ko'rish uchun kiring ||| Войдите, чтобы увидеть свои партии
+Every game you play online is saved here: replay it, take notes, download the PGN. ||| Onlayn o'ynagan har bir o'yiningiz shu yerda saqlanadi: qayta ko'ring, izoh yozing, PGN yuklab oling. ||| Каждая ваша онлайн-партия сохраняется здесь: просматривайте, пишите заметки, скачивайте PGN.
+Every game you finish is saved automatically. Replay it, add notes, mark favourites, download or share the PGN. ||| Tugatgan har bir o'yiningiz avtomatik saqlanadi. Qayta ko'ring, izoh qo'shing, sevimlilarga belgilang, PGN ni yuklab oling yoki ulashing. ||| Каждая завершённая партия сохраняется автоматически. Просматривайте, добавляйте заметки, отмечайте избранное, скачивайте PGN или делитесь им.
+Online games ||| Onlayn o'yinlar ||| Онлайн-партии
+Against the computer ||| Kompyuterga qarshi ||| Против компьютера
+Opponent ||| Raqib ||| Соперник
+Search by name ||| Nom bo'yicha qidirish ||| Поиск по имени
+Type ||| Turi ||| Тип
+Rated and unrated ||| Reytingli va reytingsiz ||| Рейтинговые и нерейтинговые
+Unrated ||| Reytingsiz ||| Нерейтинговые
+Opening ||| Debyut ||| Дебют
+e.g. Sicilian ||| masalan, Sitsiliya ||| например, сицилианская
+From ||| Dan ||| С
+To ||| Gacha ||| По
+Favourites ||| Sevimlilar ||| Избранное
+No games match these filters ||| Bu filtrlarga mos o'yin yo'q ||| Нет партий по этим фильтрам
+Change or clear the filters to see more games. ||| Ko'proq o'yin ko'rish uchun filtrlarni o'zgartiring yoki tozalang. ||| Измените или сбросьте фильтры, чтобы увидеть больше партий.
+No games yet ||| Hali o'yinlar yo'q ||| Партий пока нет
+Play online and your games will be saved here automatically. ||| Onlayn o'ynang, o'yinlaringiz shu yerda avtomatik saqlanadi. ||| Играйте онлайн, и ваши партии будут сохраняться здесь автоматически.
+Favourite ||| Sevimli ||| В избранном
+Has a note ||| Izohi bor ||| Есть заметка
+No games against the computer yet ||| Kompyuterga qarshi hali o'yinlar yo'q ||| Партий против компьютера пока нет
+Your games against the computer are kept on this device. ||| Kompyuterga qarshi o'yinlaringiz shu qurilmada saqlanadi. ||| Ваши партии против компьютера хранятся на этом устройстве.
+Games against the computer are kept on this device. Games played from now on can be replayed here. ||| Kompyuterga qarshi o'yinlar shu qurilmada saqlanadi. Bundan keyingi o'yinlarni shu yerda qayta ko'rish mumkin. ||| Партии против компьютера хранятся на этом устройстве. Партии, сыгранные с этого момента, можно будет просмотреть здесь.
+Computer · level {n} ||| Kompyuter · {n}-daraja ||| Компьютер · уровень {n}
+No moves saved ||| Yurishlar saqlanmagan ||| Ходы не сохранены
+This game is not saved on this device. ||| Bu o'yin shu qurilmada saqlanmagan. ||| Эта партия не сохранена на этом устройстве.
+This game is private ||| Bu o'yin yopiq ||| Эта партия скрыта
+Playback speed ||| Ko'rsatish tezligi ||| Скорость воспроизведения
+Final result ||| Yakuniy natija ||| Итоговый результат
+Add to favourites ||| Sevimlilarga qo'shish ||| В избранное
+Sharing is off for this game ||| Bu o'yinni ulashish o'chirilgan ||| Для этой партии отключена отправка ссылки
+Share link ||| Havolani ulashish ||| Поделиться ссылкой
+A player keeps their games private, so this game cannot be shared. ||| O'yinchilardan biri o'yinlarini yopiq saqlaydi, shuning uchun bu o'yinni ulashib bo'lmaydi. ||| Один из игроков скрывает свои партии, поэтому этой партией нельзя поделиться.
+Private note ||| Shaxsiy izoh ||| Личная заметка
+Only you can see this note. ||| Bu izohni faqat siz ko'rasiz. ||| Эту заметку видите только вы.
+Save note ||| Izohni saqlash ||| Сохранить заметку
+No moves were played. ||| Birorta ham yurish qilinmagan. ||| Ходов не было.
+Added to favourites ||| Sevimlilarga qo'shildi ||| Добавлено в избранное
+Removed from favourites ||| Sevimlilardan olib tashlandi ||| Удалено из избранного
+Saved ||| Saqlandi ||| Сохранено
+No. {n} in the world ||| Dunyoda {n}-o'rin ||| № {n} в мире
+#{n} on the leaderboard ||| Reyting jadvalida #{n} ||| #{n} в рейтинге
+{n} achievement|{n} achievements ||| {n} ta yutuq ||| {n} достижение|{n} достижения|{n} достижений
+{n} frame|{n} frames ||| {n} ta ramka ||| {n} рамка|{n} рамки|{n} рамок
+{name} keeps this private. ||| {name} buni yopiq saqlaydi. ||| {name} скрывает это.
+Chess statistics ||| Shaxmat statistikasi ||| Шахматная статистика
+score ||| natija ||| результат
+Chess performance ||| Shaxmatdagi natijalar ||| Шахматные результаты
+By time control ||| Vaqt nazorati bo'yicha ||| По контролю времени
+Most successful openings ||| Eng muvaffaqiyatli debyutlar ||| Самые успешные дебюты
+Shown from two games with the same opening. ||| Bir xil debyutli ikki o'yindan keyin ko'rsatiladi. ||| Показываются после двух партий с одним дебютом.
+Open in Game Library ||| O'yinlar kutubxonasida ochish ||| Открыть в библиотеке партий
+Rating history ||| Reyting tarixi ||| История рейтинга
+Daily rating changes (30 days) ||| Kunlik reyting o'zgarishlari (30 kun) ||| Изменения рейтинга по дням (30 дней)
+Overall rating ||| Umumiy reyting ||| Общий рейтинг
+Profile frames ||| Profil ramkalari ||| Рамки профиля
+Who sees what ||| Kim nimani ko'radi ||| Кто что видит
+Choose which parts of your profile other players can see. ||| Profilingizning qaysi qismlarini boshqa o'yinchilar ko'rishini tanlang. ||| Выберите, какие части профиля видят другие игроки.
+Profile privacy ||| Profil maxfiyligi ||| Приватность профиля
+Rated games will draw your rating curve here. ||| Reytingli o'yinlar bu yerda reyting chizig'ingizni chizadi. ||| Здесь появится график рейтинга после рейтинговых партий.
+No rated games in this period. ||| Bu davrda reytingli o'yinlar yo'q. ||| За этот период нет рейтинговых партий.
+no rated games ||| reytingli o'yin yo'q ||| нет рейтинговых партий
+Profile Frames ||| Profil ramkalari ||| Рамки профиля
+Overall ||| Umumiy ||| Общий
+Today ||| Bugun ||| Сегодня
+This week ||| Shu hafta ||| Эта неделя
+This month ||| Shu oy ||| Этот месяц
+Most improved ||| Eng ko'p o'sgan ||| Больше всех выросли
+Most active ||| Eng faol ||| Самые активные
+All time controls ||| Barcha vaqt nazoratlari ||| Все контроли времени
+Locked ||| Yopiq ||| Закрыта
+Unlocked ||| Ochilgan ||| Открыта
+Not held right now ||| Hozir sizda emas ||| Сейчас не ваша
+Frames can be chosen when you are online. ||| Ramkalarni internetga ulanganingizda tanlash mumkin. ||| Рамки можно выбрать, когда вы в сети.
+Rating Rewards ||| Reyting mukofotlari ||| Награды за рейтинг
+Leaderboard Rewards ||| Reyting jadvali mukofotlari ||| Награды за место в таблице
+Special Achievements ||| Maxsus yutuqlar ||| Особые достижения
+Bronze ||| Bronza ||| Бронза
+Silver ||| Kumush ||| Серебро
+Gold ||| Oltin ||| Золото
+Platinum ||| Platina ||| Платина
+Diamond ||| Olmos ||| Алмаз
+Master ||| Usta ||| Мастер
+Grandmaster ||| Grossmeyster ||| Гроссмейстер
+Legendary ||| Afsonaviy ||| Легендарная
+Veteran ||| Faxriy ||| Ветеран
+Top 100 ||| Top 100 ||| Топ-100
+Top 50 ||| Top 50 ||| Топ-50
+Top 25 ||| Top 25 ||| Топ-25
+Top 10 ||| Top 10 ||| Топ-10
+Top 3 ||| Top 3 ||| Топ-3
+No. 1 ||| 1-o'rin ||| № 1
+24h ||| 24 soat ||| 24 ч
+1W ||| 1 hafta ||| 1 нед
+1M ||| 1 oy ||| 1 мес
+Games played ||| O'ynalgan o'yinlar ||| Сыграно партий
+Win percentage ||| G'alaba foizi ||| Процент побед
+Current rating ||| Joriy reyting ||| Текущий рейтинг
+Highest rating ||| Eng yuqori reyting ||| Наивысший рейтинг
+Rating progress (30 days) ||| Reyting o'sishi (30 kun) ||| Рост рейтинга (30 дней)
+Best winning streak ||| Eng uzun g'alaba seriyasi ||| Лучшая серия побед
+Average game ||| O'rtacha o'yin ||| Средняя партия
+Favourite time control ||| Sevimli vaqt nazorati ||| Любимый контроль времени
+With white ||| Oq bilan ||| Белыми
+With black ||| Qora bilan ||| Чёрными
+Openings and performance ||| Debyutlar va natijalar ||| Дебюты и результаты
+Others can open my games by link ||| Boshqalar o'yinlarimni havola orqali ocha oladi ||| Другие могут открывать мои партии по ссылке
+Your overall rating is the average of your time-control ratings, weighted by games. Listed from 3 rated games. ||| Umumiy reyting — vaqt nazoratlaridagi reytinglaringizning o'yinlar soniga qarab olingan o'rtachasi. 3 ta reytingli o'yindan keyin ro'yxatga kirasiz. ||| Общий рейтинг — среднее ваших рейтингов по контролям времени с учётом числа партий. В таблице с 3 рейтинговых партий.
+Bullet rating. Listed from 3 rated games. ||| Bullet reytingi. 3 ta reytingli o'yindan keyin ro'yxatga kirasiz. ||| Рейтинг в пуле. В таблице с 3 рейтинговых партий.
+Blitz rating. Listed from 3 rated games. ||| Blits reytingi. 3 ta reytingli o'yindan keyin ro'yxatga kirasiz. ||| Рейтинг в блице. В таблице с 3 рейтинговых партий.
+Rapid rating. Listed from 3 rated games. ||| Rapid reytingi. 3 ta reytingli o'yindan keyin ro'yxatga kirasiz. ||| Рейтинг в рапиде. В таблице с 3 рейтинговых партий.
+Classical rating. Listed from 3 rated games. ||| Klassik reyting. 3 ta reytingli o'yindan keyin ro'yxatga kirasiz. ||| Рейтинг в классике. В таблице с 3 рейтинговых партий.
+Puzzle rating. Listed from the first solved puzzle. ||| Boshqotirma reytingi. Birinchi yechilgan boshqotirmadan keyin ro'yxatga kirasiz. ||| Рейтинг задач. В таблице с первой решённой задачи.
+Rating points won in rated games today (UTC). ||| Bugun reytingli o'yinlarda yutilgan reyting ochkolari (UTC). ||| Очки рейтинга, набранные сегодня в рейтинговых партиях (UTC).
+Rating points won in rated games in the last 7 days. ||| So'nggi 7 kunda reytingli o'yinlarda yutilgan reyting ochkolari. ||| Очки рейтинга, набранные за последние 7 дней.
+Rating points won in rated games in the last 30 days. ||| So'nggi 30 kunda reytingli o'yinlarda yutilgan reyting ochkolari. ||| Очки рейтинга, набранные за последние 30 дней.
+Rating points won in the last 90 days, from 5 rated games. ||| So'nggi 90 kunda yutilgan reyting ochkolari, kamida 5 ta reytingli o'yin. ||| Очки рейтинга за последние 90 дней, от 5 рейтинговых партий.
+Finished games (rated and casual) in the last 30 days. ||| So'nggi 30 kunda tugatilgan o'yinlar (reytingli va oddiy). ||| Завершённые партии (рейтинговые и обычные) за последние 30 дней.
+Place #{n} on the overall leaderboard ||| Umumiy reytingda #{n}-o'rin ||| Место #{n} в общем рейтинге
+Places #{a}–#{b} on the overall leaderboard ||| Umumiy reytingda #{a}–#{b}-o'rinlar ||| Места #{a}–#{b} в общем рейтинге
+Best place: #{n} ||| Eng yaxshi o'rin: #{n} ||| Лучшее место: #{n}
+Rating and special frames stay yours once earned. Leaderboard frames come automatically with your place: No. 1 gets Top 1, places 2–3 get Top 3, places 4–10 get Top 10. Leave the band and the frame switches off (your best other frame is shown); come back and it switches on again. ||| Reyting va maxsus ramkalar bir marta qo'lga kiritilgach sizda qoladi. Reyting jadvali ramkalari o'rningiz bilan avtomatik keladi: 1-o'rin — TOP 1, 2–3-o'rinlar — TOP 3, 4–10-o'rinlar — TOP 10. Oraliqdan chiqsangiz ramka o'chadi (eng yaxshi boshqa ramkangiz ko'rsatiladi); qaytsangiz yana yoqiladi. ||| Рамки за рейтинг и особые рамки остаются у вас навсегда. Рамки за место приходят автоматически: № 1 — TOP 1, места 2–3 — TOP 3, места 4–10 — TOP 10. Выйдете из полосы — рамка выключится (покажется ваша лучшая другая рамка); вернётесь — включится снова.
+Active ||| Faol ||| Активна
+needs {g} rated games and {o} different opponents ||| {g} ta reytingli o'yin va {o} ta turli raqib kerak ||| нужно {g} рейтинговых партий и {o} разных соперников
+No leaderboard frame right now ||| Hozir reyting jadvali ramkasi yo'q ||| Сейчас нет рамки за место
+{n} more rated game to get a place|{n} more rated games to get a place ||| O'rin olish uchun yana {n} ta reytingli o'yin ||| Ещё {n} рейтинговая партия до места|Ещё {n} рейтинговые партии до места|Ещё {n} рейтинговых партий до места
+Not on the leaderboard ||| Reyting jadvalida yo'q ||| Нет в рейтинге
+{n} places to {frame} ||| {frame} gacha {n} o'rin ||| До рамки «{frame}»: мест — {n}
+rating needed to reach that place ||| o'sha o'ringa chiqish uchun kerakli reyting ||| рейтинга нужно, чтобы занять это место
+You are at the very top. ||| Siz eng yuqoridasiz. ||| Вы на самой вершине.
+Leaderboard frame ||| Reyting jadvali ramkasi ||| Рамка за место
+Current place ||| Joriy o'rin ||| Текущее место
+Players ranked ||| Reytingdagi o'yinchilar ||| Игроков в рейтинге
+Progress to the next band ||| Keyingi oraliqqacha ||| До следующей полосы
+Leaderboard places and frames ||| Reyting jadvalidagi o'rin va ramkalar ||| Места в рейтинге и рамки
+You are the No. 1 player! The Top 1 frame is yours. ||| Siz 1-o'rindagi o'yinchisiz! TOP 1 ramkasi sizniki. ||| Вы — игрок № 1! Рамка TOP 1 ваша.
+You reached place #{rank}: the Top 3 frame is yours. ||| Siz #{rank}-o'ringa chiqdingiz: TOP 3 ramkasi sizniki. ||| Вы поднялись на место #{rank}: рамка TOP 3 ваша.
+You entered the Top 10 at place #{rank}: the Top 10 frame is yours. ||| Siz #{rank}-o'rin bilan TOP 10 ga kirdingiz: TOP 10 ramkasi sizniki. ||| Вы вошли в топ-10 на месте #{rank}: рамка TOP 10 ваша.
+You reached place #{rank}: the Top {top} frame is yours. ||| Siz #{rank}-o'ringa chiqdingiz: TOP {top} ramkasi sizniki. ||| Вы поднялись на место #{rank}: рамка TOP {top} ваша.
+You are back at place #{rank}: your Top {top} frame is active again. ||| Siz yana #{rank}-o'rindasiz: TOP {top} ramkangiz qayta faol. ||| Вы снова на месте #{rank}: рамка TOP {top} снова активна.
+You dropped to place #{rank}: the Top {top} frame is no longer active. ||| Siz #{rank}-o'ringa tushdingiz: TOP {top} ramkasi endi faol emas. ||| Вы опустились на место #{rank}: рамка TOP {top} больше не активна.
+Top 1 Grand Champion ||| TOP 1 Bosh chempion ||| TOP 1 Великий чемпион
+Top 3 Podium ||| TOP 3 Shohsupa ||| TOP 3 Пьедестал
+Top 10 Legend ||| TOP 10 Afsona ||| TOP 10 Легенда
+Sprout ||| Nihol ||| Росток
+First Rank ||| Birinchi qator ||| Первая горизонталь
+Bronze Rivet ||| Bronza parchin ||| Бронзовая заклёпка
+Silver Laurel ||| Kumush dafna ||| Серебряный лавр
+Golden Crown ||| Oltin toj ||| Золотая корона
+Platinum Seal ||| Platina muhr ||| Платиновая печать
+Diamond Facets ||| Olmos qirralari ||| Алмазные грани
+Master Orbit ||| Usta orbitasi ||| Орбита мастера
+Grandmaster Regalia ||| Grossmeyster regaliyasi ||| Регалии гроссмейстера
+Legendary Aurora ||| Afsonaviy shafaq ||| Легендарное сияние
+Elite Guard ||| Elita qo'riqchisi ||| Элитная стража
+Champion Wings ||| Chempion qanotlari ||| Крылья чемпиона
+Veteran Oak ||| Faxriy eman ||| Дуб ветерана
+Unstoppable Flame ||| To'xtatib bo'lmas olov ||| Неудержимое пламя
+Best place ||| Eng yaxshi o'rin ||| Лучшее место
+You are above this band ||| Siz bu oraliqdan yuqoridasiz ||| Вы выше этой полосы
+During {name} ||| {name} davomida ||| Во время праздника: {name}
+During its season or holiday ||| O'z fasli yoki bayrami davomida ||| В свой сезон или праздник
+Available until {date} ||| {date} gacha ochiq ||| Доступна до {date}
+Opens on {date} ||| {date} kuni ochiladi ||| Откроется {date}
+Not on the calendar right now ||| Hozircha taqvimda yo'q ||| Сейчас нет в календаре
+Chosen · comes back with its season ||| Tanlangan · fasli kelganda qaytadi ||| Выбрана · вернётся в свой сезон
+Available now ||| Hozir ochiq ||| Доступна сейчас
+Not in season ||| Hozir mavsumi emas ||| Сейчас не сезон
+Seasons & Holidays ||| Fasllar va bayramlar ||| Сезоны и праздники
+Seasonal ||| Mavsumiy ||| Сезонная
+Seasonal and holiday frames are open to everyone while their season or holiday is on; a chosen one comes back by itself next time. ||| Fasl va bayram ramkalari o'sha fasl yoki bayram davomida hamma uchun ochiq; tanlangan ramka keyingi safar o'zi qaytadi. ||| Сезонные и праздничные рамки открыты всем, пока идёт их сезон или праздник; выбранная рамка сама вернётся в следующий раз.
+This frame is only available during its season or holiday. ||| Bu ramka faqat o'z fasli yoki bayrami davomida ochiq. ||| Эта рамка доступна только в свой сезон или праздник.
+Winter Snowman ||| Qishki qorbobo ||| Зимний снеговик
+Winter Frost ||| Qishki ayoz ||| Зимний мороз
+New Year Candy ||| Yangi yil shirinligi ||| Новогодняя карамель
+Christmas Wreath ||| Rojdestvo gulchambari ||| Рождественский венок
+Valentine Roses ||| Valentin atirgullari ||| Розы Валентина
+8 March Blossom ||| 8-mart gullari ||| Цветы 8 Марта
+Ramadan Lanterns ||| Ramazon chiroqlari ||| Фонари Рамадана
+Ramadan Night ||| Ramazon kechasi ||| Ночь Рамадана
+Navruz Tulips ||| Navro'z lolalari ||| Тюльпаны Навруза
+Spring Blossom ||| Bahor gullari ||| Весеннее цветение
+Summer Beach ||| Yozgi sohil ||| Летний пляж
+Autumn Leaves ||| Kuz barglari ||| Осенние листья
