@@ -29,7 +29,9 @@ const sessionCookie = (ctx, token) => ({ 'set-cookie': cookie(USER_COOKIE, token
 
 // Everything the signed-in player may see about themself.
 export async function selfView(user, csrf) {
-  return { authenticated: true, csrf, user: { ...publicUser(user), lang: user.lang, muted: !!user.muted, test: !!user.is_test, ...levelOf(user) }, ratings: await ratingsOf(user.id), limits: { avatarMaxBytes: await avatarMaxBytes() } };
+  // the two reads go out together (every page load asks for /api/me)
+  const [ratings, maxBytes] = await Promise.all([ratingsOf(user.id), avatarMaxBytes()]);
+  return { authenticated: true, csrf, user: { ...publicUser(user), lang: user.lang, muted: !!user.muted, test: !!user.is_test, ...levelOf(user) }, ratings, limits: { avatarMaxBytes: maxBytes } };
 }
 
 export function register(router) {

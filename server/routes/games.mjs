@@ -55,10 +55,10 @@ export function register(router) {
   router.add('GET', '/api/users/:name', async (ctx) => {
     const u = await getDb().prepare('SELECT * FROM users WHERE username = ?').get(ctx.params.name);
     if (!u || (isTestUser(u) && !isTestUser(ctx.user))) throw new HttpError(404, 'Player not found.'); // test accounts are invisible to real players
-    const ratings = await ratingsOf(u.id);
+    // independent reads, sent together; online: server-side presence (server/social.mjs)
+    const [ratings, online, games] = await Promise.all([ratingsOf(u.id), isOnline(u.id), G.gamesOfUser(u.id, { limit: 10 })]);
     const totals = Object.values(ratings).reduce((a, r) => ({ games: a.games + r.games, wins: a.wins + r.wins, losses: a.losses + r.losses, draws: a.draws + r.draws }), { games: 0, wins: 0, losses: 0, draws: 0 });
-    const online = await isOnline(u.id); // server-side presence (server/social.mjs)
-    return { user: { ...publicUser(u), online }, ratings, totals, games: await G.gamesOfUser(u.id, { limit: 10 }) };
+    return { user: { ...publicUser(u), online }, ratings, totals, games };
   }, { userOptional: true });
   router.add('GET', '/api/users/:name/games', async (ctx) => {
     const u = await getDb().prepare('SELECT id, is_test FROM users WHERE username = ?').get(ctx.params.name);

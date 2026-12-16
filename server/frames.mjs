@@ -114,11 +114,11 @@ async function grant(d, userId, frameId, detail) {
 }
 
 // Seasonal frames: frame id → { open, theme, start, end } (the current window while open, else the next one).
-export async function seasonState(frames, date = new Date()) {
+export async function seasonState(frames, date = new Date(), themeList = null) {
   const list = frames.filter((f) => f.kind === 'season' && f.enabled);
   const out = new Map();
   if (!list.length) return out;
-  const themes = new Map((await listThemes()).map((t) => [t.id, t]));
+  const themes = new Map((themeList || await listThemes()).map((t) => [t.id, t]));
   const today = todayIn(date);
   for (const f of list) {
     const t = themes.get(f.special);
@@ -130,15 +130,18 @@ export async function seasonState(frames, date = new Date()) {
   return out;
 }
 async function openSeasons(d) {
-  const st = await seasonState(await d.prepare("SELECT id, kind, special, enabled FROM frames WHERE kind = 'season'").all());
+  // the frames and the calendar are read at the same time: one database round trip instead of two
+  const [frames, themes] = await Promise.all([d.prepare("SELECT id, kind, special, enabled FROM frames WHERE kind = 'season'").all(), listThemes()]);
+  const st = await seasonState(frames, new Date(), themes);
   return new Set([...st].filter(([, s]) => s.open).map(([id]) => id));
 }
 // When a season or holiday starts or ends, players who picked one of its frames switch to or from it.
 export async function syncSeasonFrames({ force = false } = {}) {
   await ensureCatalog();
   const d = getDb();
-  const key = [...(await openSeasons(d))].sort().join(',');
-  if (!force && (await d.prepare("SELECT value FROM frame_state WHERE key = 'season'").get())?.value === key) return false;
+  const [open, stored] = await Promise.all([openSeasons(d), force ? null : d.prepare("SELECT value FROM frame_state WHERE key = 'season'").get()]);
+  const key = [...open].sort().join(',');
+  if (!force && stored?.value === key) return false;
   const ids = (await d.prepare("SELECT u.id FROM users u JOIN frames f ON f.id = u.frame WHERE f.kind = 'season'").all()).map((r) => r.id);
   await refreshShown(d, ids);
   await d.prepare("INSERT INTO frame_state(key, value) VALUES ('season', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key);
@@ -182,8 +185,9 @@ export const bandOf = (bands, rank) => (rank ? bands.find((b) => rank >= b.lo &&
 export async function syncPlayerFrames(userId, d = getDb()) {
   if (!userId) return;
   await ensureCatalog();
-  const frames = (await d.prepare("SELECT * FROM frames WHERE enabled = 1 AND kind IN ('rating','special')").all());
-  const have = new Set((await d.prepare('SELECT frame_id FROM user_frames WHERE user_id = ?').all(userId)).map((r) => r.frame_id));
+  const [frames, owned] = await Promise.all([d.prepare("SELECT * FROM frames WHERE enabled = 1 AND kind IN ('rating','special')").all(),
+    d.prepare('SELECT frame_id FROM user_frames WHERE user_id = ?').all(userId)]);
+  const have = new Set(owned.map((r) => r.frame_id));
   const missing = frames.filter((f) => !have.has(f.id));
   if (!missing.length) return;
   const user = await d.prepare('SELECT id, is_test, banned FROM users WHERE id = ?').get(userId);
@@ -203,7 +207,7 @@ export async function syncPlayerFrames(userId, d = getDb()) {
     } else if (f.special === 'games') {
       ok = ratedGames >= (f.goal || 0); detail = { games: ratedGames };
     } else if (f.special === 'streak') {
-      if (streak === null) streak = bestStreak(await d.prepare("SELECT white_id, black_id, result FROM games WHERE kind = 'rated' AND status = 'finished' AND (white_id = ? OR black_id = ?) ORDER BY ended_at, id").all(userId, userId), userId);
+      if (streak === null) streak = bestStreak(await d.prepare("SELECT white_id, black_id, result FROM games WHERE kind = 'rated' AND +status = 'finished' AND (white_id = ? OR black_id = ?) ORDER BY ended_at, id").all(userId, userId), userId);
       ok = streak >= (f.goal || 1); detail = { streak };
     }
     if (ok && await grant(d, userId, f.id, detail)) changed = true;
@@ -218,13 +222,16 @@ export async function syncPlayerFrames(userId, d = getDb()) {
 // Players are told about what changed after the transaction is saved.
 export async function syncRankFrames({ force = false } = {}) {
   await ensureCatalog();
-  await syncSeasonFrames().catch(() => {});
   const d = getDb();
-  const stamp = (await d.prepare("SELECT max(updated_at) t FROM ratings WHERE category IN ('bullet','blitz','rapid','classical')").get())?.t || '';
-  const cfg = (await d.prepare("SELECT updated_at FROM frames WHERE kind = 'rank' ORDER BY updated_at DESC LIMIT 1").get())?.updated_at || '';
-  const banned = (await d.prepare('SELECT count(*) n FROM users WHERE banned = 1').get())?.n || 0;
-  const key = stamp + '|' + cfg + '|' + banned;
-  if (!force && (await d.prepare("SELECT value FROM frame_state WHERE key = 'rank'").get())?.value === key) return false;
+  // the seasonal check and the leaderboard check run side by side, and the leaderboard check is one statement:
+  // on a hosted database each statement is a network round trip, and this runs on every leaderboard and profile view
+  const [, st] = await Promise.all([syncSeasonFrames().catch(() => {}), d.prepare(`SELECT
+      (SELECT max(updated_at) FROM ratings WHERE category IN ('bullet','blitz','rapid','classical')) AS stamp,
+      (SELECT max(updated_at) FROM frames WHERE kind = 'rank') AS cfg,
+      (SELECT count(*) FROM users WHERE banned = 1) AS banned,
+      (SELECT value FROM frame_state WHERE key = 'rank') AS done`).get()]);
+  const key = (st?.stamp || '') + '|' + (st?.cfg || '') + '|' + (st?.banned || 0);
+  if (!force && st?.done === key) return false;
   const news = new Map(); // user id → { gained: [{ frame, rank, action }], lost: [{ frame, rank }] }
   const note = (uid) => { if (!news.has(uid)) news.set(uid, { gained: [], lost: [] }); return news.get(uid); };
   await tx(async (db) => {
@@ -239,7 +246,7 @@ export async function syncRankFrames({ force = false } = {}) {
       if (s.games < (b.frame.min_games || 0)) continue;
       if (b.frame.min_opponents) {
         const r = await db.prepare(`SELECT count(DISTINCT CASE WHEN white_id = ? THEN black_id ELSE white_id END) n FROM games
-          WHERE kind = 'rated' AND status = 'finished' AND (white_id = ? OR black_id = ?)`).get(s.user_id, s.user_id, s.user_id);
+          WHERE kind = 'rated' AND +status = 'finished' AND (white_id = ? OR black_id = ?)`).get(s.user_id, s.user_id, s.user_id);
         if ((r?.n || 0) < b.frame.min_opponents) continue;
       }
       should.get(b.id).set(s.user_id, i + 1);
@@ -320,16 +327,17 @@ export async function framesFor(userId) {
   await syncRankFrames();
   await syncPlayerFrames(userId);
   const d = getDb();
-  const frames = await catalog();
-  const mine = new Map((await d.prepare('SELECT frame_id, active, unlocked_at FROM user_frames WHERE user_id = ?').all(userId)).map((r) => [r.frame_id, r]));
-  const user = await d.prepare('SELECT frame, frame_on, best_rank FROM users WHERE id = ?').get(userId);
+  // independent reads, sent together (one round trip on a hosted database instead of six)
+  const [frames, owned, user, ratings, standings, themes] = await Promise.all([catalog(),
+    d.prepare('SELECT frame_id, active, unlocked_at FROM user_frames WHERE user_id = ?').all(userId),
+    d.prepare('SELECT frame, frame_on, best_rank FROM users WHERE id = ?').get(userId),
+    ratingsWithDefaults(d, userId), overallStandings(d), listThemes()]);
+  const mine = new Map(owned.map((r) => [r.frame_id, r]));
   const bands = rankBands(frames);
-  const ratings = await ratingsWithDefaults(d, userId);
-  const standings = await overallStandings(d);
   const idx = standings.findIndex((s) => s.user_id === userId);
   const me = idx >= 0 ? standings[idx] : null;
   const ratedGames = ratings.reduce((a, r) => a + r.games, 0);
-  const seasons = await seasonState(frames);
+  const seasons = await seasonState(frames, new Date(), themes);
   let streak = null;
   const out = [];
   for (const f of frames) {
@@ -348,7 +356,7 @@ export async function framesFor(userId) {
     } else if (f.kind === 'season') progress = season ? { theme: season.theme, open: season.open, start: season.start, end: season.end } : null;
     else if (f.special === 'games') progress = { value: ratedGames, need: f.goal };
     else if (f.special === 'streak') {
-      if (streak === null) streak = bestStreak(await d.prepare("SELECT white_id, black_id, result FROM games WHERE kind = 'rated' AND status = 'finished' AND (white_id = ? OR black_id = ?) ORDER BY ended_at, id").all(userId, userId), userId);
+      if (streak === null) streak = bestStreak(await d.prepare("SELECT white_id, black_id, result FROM games WHERE kind = 'rated' AND +status = 'finished' AND (white_id = ? OR black_id = ?) ORDER BY ended_at, id").all(userId, userId), userId);
       progress = { value: streak, need: f.goal };
     }
     out.push({ id: f.id, name: f.name, tier: f.tier, kind: f.kind, animated: !!f.animated, minRating: f.min_rating, maxRank: f.max_rank, minRank: bands.find((x) => x.id === f.id)?.lo ?? null, minGames: f.min_games, minOpponents: f.min_opponents, special: f.special, goal: f.goal,

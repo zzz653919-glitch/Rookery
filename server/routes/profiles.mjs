@@ -38,7 +38,8 @@ export function register(router) {
     const u = await userByName(ctx.params.name, ctx.user);
     if (u.banned && ctx.user?.id !== u.id) throw new HttpError(404, 'Player not found.');
     const fresh = await getDb().prepare('SELECT * FROM users WHERE id = ?').get(u.id); // frame_on may have just changed
-    return { user: { ...publicUser(fresh), online: await isOnline(u.id) }, ...(await profileOf(fresh, ctx.user)) };
+    const [online, profile] = await Promise.all([isOnline(u.id), profileOf(fresh, ctx.user)]);
+    return { user: { ...publicUser(fresh), online }, ...profile };
   }, { userOptional: true });
   router.add('GET', '/api/me/privacy', async (ctx) => ({ privacy: privacyOf(ctx.user) }), { user: true });
   router.add('PUT', '/api/me/privacy', async (ctx) => {

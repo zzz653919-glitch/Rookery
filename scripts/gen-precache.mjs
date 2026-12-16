@@ -3,6 +3,7 @@ import { readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { writePreload } from './gen-preload.mjs';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 // server/, data/ and admin/ are never part of the player app: they must not be cached for offline use.
@@ -16,6 +17,8 @@ const ON_DEMAND = /^img\/(themes|share|frames)\//; // holiday-theme pictures and
 // Fetched (and then kept, see sw.js) only when the browser really needs them: the 1.8 MB Inter fallback font, used only
 // for characters the Manrope/Cormorant files do not cover, and the large install icons, which the browser reads itself.
 const ON_USE = /^(fonts\/Inter-.*\.otf|icons\/icon(-maskable)?-512\.png)$/;
+// index.html lists the start-up modules for the browser to fetch at once: brought up to date first, as it is hashed below
+writePreload();
 const files = [];
 const hashed = [];
 

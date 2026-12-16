@@ -152,14 +152,18 @@ export function register(router) {
   }, { user: true });
 
   router.add('GET', '/api/me/notifications', async (ctx) => {
-    const d = getDb();
-    const fr = (await d.prepare("SELECT count(*) n FROM friendships WHERE addressee_id = ? AND status = 'pending'").get(ctx.user.id)).n;
-    const ch = (await d.prepare("SELECT count(*) n FROM challenges c JOIN games g ON g.id = c.game_id WHERE c.to_id = ? AND c.status = 'pending' AND g.status = 'waiting'").get(ctx.user.id)).n;
-    const act = await d.prepare("SELECT id FROM games WHERE status = 'active' AND (white_id = ? OR black_id = ?) ORDER BY created_at DESC LIMIT 5").all(ctx.user.id, ctx.user.id);
-    await S.expireInvites();
-    const inv = (await d.prepare("SELECT count(*) n FROM game_invites WHERE to_id = ? AND status = 'pending'").get(ctx.user.id)).n;
+    // The page polls this; the reads go out together (one round trip on a hosted database instead of eight).
+    // Invites past their time are counted out here and marked expired alongside.
+    const d = getDb(), uid = ctx.user.id;
     const after = Math.max(0, parseInt(ctx.query.after, 10) || 0);
-    return { friendRequests: fr, challenges: ch + inv, invites: inv, activeGames: act.map((g) => g.id), unread: await S.unreadCount(ctx.user.id), items: await S.notificationsOf(ctx.user.id, { after }) };
+    const [fr, ch, act, , inv, unread, items] = await Promise.all([
+      d.prepare("SELECT count(*) n FROM friendships WHERE addressee_id = ? AND status = 'pending'").get(uid),
+      d.prepare("SELECT count(*) n FROM challenges c JOIN games g ON g.id = c.game_id WHERE c.to_id = ? AND c.status = 'pending' AND g.status = 'waiting'").get(uid),
+      d.prepare("SELECT id FROM games WHERE status = 'active' AND (white_id = ? OR black_id = ?) ORDER BY created_at DESC LIMIT 5").all(uid, uid),
+      S.expireInvites(),
+      d.prepare("SELECT count(*) n FROM game_invites WHERE to_id = ? AND status = 'pending' AND expires_at > ?").get(uid, now()),
+      S.unreadCount(uid), S.notificationsOf(uid, { after })]);
+    return { friendRequests: fr.n, challenges: ch.n + inv.n, invites: inv.n, activeGames: act.map((g) => g.id), unread, items };
   }, { user: true });
 
   // ---------------------------------------------------------------- in-game chat (players)
@@ -204,13 +208,17 @@ export function register(router) {
   });
 
   // ---------------------------------------------------------------- tournaments (arena)
+  // The card of a tournament without its standings (the list shows many at once).
+  const tcard = async (t, count, joined) => ({
+    id: t.id, name: t.name, description: t.description, base: t.base_ms / 1000, inc: t.inc_ms / 1000, category: t.category, startsAt: t.starts_at, endsAt: t.ends_at, state: await tournamentState(t), players: count, joined: !!joined,
+  });
   const tview = async (t, userId) => {
     const d = getDb();
-    const players = await d.prepare(`SELECT p.*, u.username, u.avatar, u.avatar_version, u.country, u.frame_on FROM tournament_players p JOIN users u ON u.id = p.user_id WHERE p.tournament_id = ? ORDER BY p.score DESC, p.wins DESC, p.joined_at LIMIT 100`).all(t.id);
-    const count = (await d.prepare('SELECT count(*) n FROM tournament_players WHERE tournament_id = ?').get(t.id)).n;
+    const [players, cnt] = await Promise.all([
+      d.prepare(`SELECT p.*, u.username, u.avatar, u.avatar_version, u.country, u.frame_on FROM tournament_players p JOIN users u ON u.id = p.user_id WHERE p.tournament_id = ? ORDER BY p.score DESC, p.wins DESC, p.joined_at LIMIT 100`).all(t.id),
+      d.prepare('SELECT count(*) n FROM tournament_players WHERE tournament_id = ?').get(t.id)]);
     return {
-      id: t.id, name: t.name, description: t.description, base: t.base_ms / 1000, inc: t.inc_ms / 1000, category: t.category, startsAt: t.starts_at, endsAt: t.ends_at, state: await tournamentState(t), players: count,
-      joined: userId ? players.some((p) => p.user_id === userId) || !!(await d.prepare('SELECT 1 FROM tournament_players WHERE tournament_id = ? AND user_id = ?').get(t.id, userId)) : false,
+      ...(await tcard(t, cnt.n, userId ? players.some((p) => p.user_id === userId) || !!(await d.prepare('SELECT 1 FROM tournament_players WHERE tournament_id = ? AND user_id = ?').get(t.id, userId)) : false)),
       standings: players.map((p, i) => ({ rank: i + 1, ...(({ avatar, avatarUrl, avatarThumb, frame }) => ({ avatar, avatarUrl, avatarThumb, frame }))(publicUser({ id: p.user_id, username: p.username, avatar: p.avatar, avatar_version: p.avatar_version, frame_on: p.frame_on })), username: p.username, country: p.country, score: p.score, games: p.games, wins: p.wins, draws: p.draws, losses: p.losses, streak: p.streak })),
     };
   };
@@ -219,13 +227,16 @@ export function register(router) {
   async function ensureSchedule() {
     if (Date.now() - scheduledAt < 10 * 60000) return; scheduledAt = Date.now();
     const d = getDb(), day0 = new Date(); day0.setUTCHours(0, 0, 0, 0);
+    // what already exists in the window, read once (not one lookup per planned event: each is a round trip on Turso)
+    const have = new Set((await d.prepare('SELECT name, starts_at FROM tournaments WHERE starts_at >= ? AND starts_at < ?')
+      .all(day0.toISOString(), new Date(day0.getTime() + 9 * 86400000).toISOString())).map((r) => r.name + '|' + r.starts_at));
     for (let i = 0; i < 8; i++) {
       const day = new Date(day0.getTime() + i * 86400000);
       for (const sl of SCHEDULE) {
         if (!sl.days.includes(day.getUTCDay())) continue;
         const start = new Date(day.getTime() + sl.hour * 3600000); if (start.getTime() + sl.minutes * 60000 < Date.now()) continue;
         const startsAt = start.toISOString(), endsAt = new Date(start.getTime() + sl.minutes * 60000).toISOString();
-        if (await d.prepare('SELECT 1 FROM tournaments WHERE name = ? AND starts_at = ?').get(sl.name, startsAt)) continue;
+        if (have.has(sl.name + '|' + startsAt)) continue;
         await d.prepare('INSERT INTO tournaments(name, description, base_ms, inc_ms, category, starts_at, ends_at, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)')
           .run(sl.name, '', sl.base * 1000, sl.inc * 1000, categoryOf(sl.base * 1000, sl.inc * 1000), startsAt, endsAt, 'schedule', now());
       }
@@ -233,9 +244,11 @@ export function register(router) {
   }
   router.add('GET', '/api/tournaments', async (ctx) => {
     try { await ensureSchedule(); } catch { /* the list still works without the schedule */ }
-    const rows = await getDb().prepare("SELECT * FROM tournaments WHERE status != 'cancelled' AND ends_at > ? ORDER BY starts_at LIMIT 30").all(new Date(Date.now() - 3 * 86400000).toISOString());
-    const out = []; for (const t of rows) { const v = await tview(t, ctx.user?.id); delete v.standings; out.push(v); }
-    return { tournaments: out };
+    // one statement for the list with each player count and whether the viewer joined (was 1 + 2 per tournament)
+    const rows = await getDb().prepare(`SELECT t.*, (SELECT count(*) FROM tournament_players p WHERE p.tournament_id = t.id) AS n_players,
+        EXISTS(SELECT 1 FROM tournament_players p WHERE p.tournament_id = t.id AND p.user_id = ?) AS viewer_joined
+      FROM tournaments t WHERE t.status != 'cancelled' AND t.ends_at > ? ORDER BY +t.starts_at LIMIT 30`).all(ctx.user?.id ?? 0, new Date(Date.now() - 3 * 86400000).toISOString());
+    return { tournaments: await Promise.all(rows.map((t) => tcard(t, t.n_players, ctx.user && t.viewer_joined))) };
   }, { userOptional: true });
   router.add('GET', '/api/tournaments/:id', async (ctx) => {
     const t = await getDb().prepare('SELECT * FROM tournaments WHERE id = ?').get(+ctx.params.id || 0);

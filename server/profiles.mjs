@@ -35,7 +35,8 @@ export function openingOf(moves) {
 // Older games of a player get their opening on first look (a few hundred at a time).
 export async function fillOpenings(userId) {
   const d = getDb();
-  const rows = await d.prepare("SELECT id, moves FROM games WHERE (white_id = ? OR black_id = ?) AND status = 'finished' AND opening IS NULL LIMIT 400").all(userId, userId);
+  // "+status": look the player's games up by player (games_white / games_black), not by scanning every finished game
+  const rows = await d.prepare("SELECT id, moves FROM games WHERE (white_id = ? OR black_id = ?) AND +status = 'finished' AND opening IS NULL LIMIT 400").all(userId, userId);
   for (const r of rows) { let mv = []; try { mv = JSON.parse(r.moves); } catch { /* none */ } await d.prepare('UPDATE games SET opening = ? WHERE id = ? AND opening IS NULL').run(openingOf(mv), r.id); }
 }
 const splitOpening = (o) => { if (!o) return null; const [eco, ...name] = o.split('|'); return { eco, name: name.join('|') }; };
@@ -59,25 +60,34 @@ export async function profileOf(u, viewer) {
   const privacy = privacyOf(u);
   const see = Object.fromEntries(PRIVACY_KEYS.map((k) => [k, own || privacy[k]]));
   await syncRankFrames();
-  const standings = await overallStandings(d);
+  // the reads below do not depend on each other: sent together, they cost one round trip on a hosted database, not nine
+  const wantGames = see.stats || see.history || see.games || see.openings;
+  const [standings, ratings, frames, progress, rankFrames, best, , month, historyRows] = await Promise.all([
+    overallStandings(d),
+    d.prepare('SELECT category, rating, peak, games, wins, losses, draws FROM ratings WHERE user_id = ?').all(u.id),
+    d.prepare("SELECT uf.frame_id, f.tier, f.kind, f.sort FROM user_frames uf JOIN frames f ON f.id = uf.frame_id WHERE uf.user_id = ? AND uf.active = 1 AND f.enabled = 1 ORDER BY f.sort").all(u.id),
+    d.prepare('SELECT data FROM user_progress WHERE user_id = ?').get(u.id).catch(() => null),
+    d.prepare("SELECT * FROM frames WHERE kind = 'rank'").all(),
+    d.prepare('SELECT best_rank, best_rank_at FROM users WHERE id = ?').get(u.id),
+    wantGames ? fillOpenings(u.id) : null,
+    see.stats ? d.prepare('SELECT coalesce(sum(rating_after - rating_before), 0) n, count(*) g FROM rating_history WHERE user_id = ? AND created_at >= ?').get(u.id, iso(Date.now() - 30 * DAY)) : null,
+    see.history ? d.prepare('SELECT category, rating_before, rating_after, created_at, game_id FROM rating_history WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 3000').all(u.id) : null,
+  ]);
   const idx = standings.findIndex((s) => s.user_id === u.id);
-  const ratings = await d.prepare('SELECT category, rating, peak, games, wins, losses, draws FROM ratings WHERE user_id = ?').all(u.id);
   const tc = ratings.filter((r) => TIME_CATS.includes(r.category) && r.games > 0);
   const tcGames = tc.reduce((a, r) => a + r.games, 0);
   const overall = idx >= 0 ? standings[idx].rating : tcGames ? Math.round(tc.reduce((a, r) => a + r.rating * r.games, 0) / tcGames) : 1200;
   const peak = Math.round(ratings.filter((r) => TIME_CATS.includes(r.category)).reduce((a, r) => Math.max(a, r.peak), 1200));
 
-  const frames = await d.prepare("SELECT uf.frame_id, f.tier, f.kind, f.sort FROM user_frames uf JOIN frames f ON f.id = uf.frame_id WHERE uf.user_id = ? AND uf.active = 1 AND f.enabled = 1 ORDER BY f.sort").all(u.id);
   const badges = [];
   if (idx >= 0 && idx < 100) badges.push({ id: 'rank', rank: idx + 1 });
   const bestRating = frames.filter((f) => f.kind === 'rating' && f.tier !== 'beginner').pop();
   if (bestRating) badges.push({ id: 'tier', tier: bestRating.tier, frame: bestRating.frame_id });
   for (const f of frames.filter((x) => x.kind === 'special')) badges.push({ id: 'special', tier: f.tier, frame: f.frame_id });
   let achievements = 0;
-  try { const p = await d.prepare('SELECT data FROM user_progress WHERE user_id = ?').get(u.id); achievements = Object.keys(JSON.parse(p?.data || '{}').achievements || {}).length; } catch { /* none */ }
+  try { achievements = Object.keys(JSON.parse(progress?.data || '{}').achievements || {}).length; } catch { /* none */ }
 
   // the leaderboard card: place, best place, the leaderboard frame held now and what the next band takes
-  const rankFrames = await d.prepare("SELECT * FROM frames WHERE kind = 'rank'").all();
   const bands = rankBands(rankFrames);
   const rank = idx >= 0 ? idx + 1 : null;
   const band = bandOf(bands, rank);
@@ -86,7 +96,6 @@ export async function profileOf(u, viewer) {
   const nextBand = rank ? [...bands].reverse().find((b) => b.hi < rank) : bands.at(-1);
   const target = nextBand ? (rank ? nextBand.hi : null) : null;
   const ahead = target ? standings[target - 1] : null;
-  const best = await d.prepare('SELECT best_rank, best_rank_at FROM users WHERE id = ?').get(u.id);
   const ranking = {
     rank, total: standings.length, bestRank: best?.best_rank ?? null, bestRankAt: best?.best_rank_at ?? null,
     frame: heldBand ? { id: heldBand.id, name: heldBand.frame.name, top: heldBand.hi, from: heldBand.lo, status: 'active' }
@@ -100,11 +109,10 @@ export async function profileOf(u, viewer) {
     ranking,
     visible: see, privacy: own ? privacy : undefined,
   };
-  if (!see.stats && !see.history && !see.games && !see.openings) return out;
+  if (!wantGames) return out;
 
-  await fillOpenings(u.id);
   const games = (await d.prepare(`SELECT id, white_id, black_id, result, reason, kind, category, base_ms, inc_ms, w_rating, b_rating, w_delta, b_delta, created_at, started_at, ended_at, opening
-    FROM games WHERE (white_id = ? OR black_id = ?) AND status = 'finished' AND white_id IS NOT NULL AND black_id IS NOT NULL ORDER BY ended_at DESC, id DESC LIMIT 5000`).all(u.id, u.id)).reverse();
+    FROM games WHERE (white_id = ? OR black_id = ?) AND +status = 'finished' AND white_id IS NOT NULL AND black_id IS NOT NULL ORDER BY ended_at DESC, id DESC LIMIT 5000`).all(u.id, u.id)).reverse();
 
   if (see.stats) {
     const all = blank(); let dur = 0, durN = 0; const byCat = {}; const byTc = new Map();
@@ -116,7 +124,6 @@ export async function profileOf(u, viewer) {
     }
     const fav = Object.entries(byCat).sort((a, b) => b[1].games - a[1].games)[0];
     const favTc = [...byTc.entries()].sort((a, b) => b[1] - a[1])[0];
-    const month = await d.prepare('SELECT coalesce(sum(rating_after - rating_before), 0) n, count(*) g FROM rating_history WHERE user_id = ? AND created_at >= ?').get(u.id, iso(Date.now() - 30 * DAY));
     out.stats = {
       ...all, winPct: all.games ? Math.round(100 * all.wins / all.games) : null, rating: overall, peak, progress30: month?.g ? month.n : null,
       bestStreak: bestStreak(games, u.id), avgDurationSec: durN ? Math.round(dur / durN / 1000) : null,
@@ -126,8 +133,7 @@ export async function profileOf(u, viewer) {
     };
   }
   if (see.history) {
-    out.history = (await d.prepare('SELECT category, rating_before, rating_after, created_at, game_id FROM rating_history WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 3000').all(u.id))
-      .reverse().map((h) => ({ t: h.created_at, c: h.category, r: h.rating_after, d: h.rating_after - h.rating_before, g: h.game_id }));
+    out.history = historyRows.reverse().map((h) => ({ t: h.created_at, c: h.category, r: h.rating_after, d: h.rating_after - h.rating_before, g: h.game_id }));
   }
   if (see.openings) {
     const white = blank(), black = blank(), byCat = {}; const ops = new Map();
@@ -188,27 +194,35 @@ async function boardRows(board) {
 }
 
 // Places of a rating board once a day (the first look of the day), to compare with later.
+// This server remembers which boards it has already saved today, so a look costs one statement (the earlier places),
+// not five: on a hosted database every statement is a network round trip. An empty board saves nothing.
+const snapshotted = new Map(); // board → day saved
 async function snapshotAndPrevious(board, rows) {
   if (!RATING_BOARDS.has(board)) return null;
   const d = getDb(), day = today();
-  if (!(await d.prepare('SELECT 1 FROM leaderboard_snapshots WHERE board = ? AND day = ? LIMIT 1').get(board, day))) {
+  if (snapshotted.get(board) !== day && rows.length) {
     await tx(async (db) => {
       if (await db.prepare('SELECT 1 FROM leaderboard_snapshots WHERE board = ? AND day = ? LIMIT 1').get(board, day)) return;
-      for (const [i, r] of rows.slice(0, 1000).entries()) await db.prepare('INSERT OR IGNORE INTO leaderboard_snapshots(board, day, user_id, rank, rating) VALUES (?,?,?,?,?)').run(board, day, r.user_id, i + 1, r.rating);
+      const top = rows.slice(0, 1000);
+      for (let i = 0; i < top.length; i += 200) { // 200 rows per statement, not one statement per row
+        const part = top.slice(i, i + 200);
+        await db.prepare(`INSERT OR IGNORE INTO leaderboard_snapshots(board, day, user_id, rank, rating) VALUES ${part.map(() => '(?,?,?,?,?)').join(',')}`)
+          .run(...part.flatMap((r, j) => [board, day, r.user_id, i + j + 1, r.rating]));
+      }
       await db.prepare('DELETE FROM leaderboard_snapshots WHERE day < ?').run(iso(Date.now() - 60 * DAY).slice(0, 10));
     });
   }
-  const prev = (await d.prepare('SELECT day FROM leaderboard_snapshots WHERE board = ? AND day < ? ORDER BY day DESC LIMIT 1').get(board, day))?.day
-    || day;
-  const map = new Map((await d.prepare('SELECT user_id, rank, rating FROM leaderboard_snapshots WHERE board = ? AND day = ?').all(board, prev)).map((r) => [r.user_id, r]));
-  return { day: prev, map };
+  if (rows.length) snapshotted.set(board, day);
+  // the latest earlier day's places (today's when there is none yet), in one statement
+  const list = await d.prepare(`SELECT user_id, rank, rating, day FROM leaderboard_snapshots WHERE board = ?
+    AND day = coalesce((SELECT max(day) FROM leaderboard_snapshots WHERE board = ? AND day < ?), ?)`).all(board, board, day, day);
+  return { day: list[0]?.day || day, map: new Map(list.map((r) => [r.user_id, r])) };
 }
 
 export async function leaderboard(board, { page = 1, size = 25, q = '', viewer = null } = {}) {
   if (!BOARDS.includes(board)) board = 'overall';
-  if (RATING_BOARDS.has(board) && board !== 'puzzle') await syncRankFrames();
-  const rows = await boardRows(board);
-  const prev = await snapshotAndPrevious(board, rows);
+  // the frame check and the board itself do not depend on each other: both go out at once
+  const [, rows] = await Promise.all([RATING_BOARDS.has(board) && board !== 'puzzle' ? syncRankFrames() : null, boardRows(board)]);
   const ranked = rows.map((r, i) => ({ ...r, rank: i + 1 }));
   const search = String(q || '').trim().slice(0, 30).toLowerCase();
   let list = ranked;
@@ -222,7 +236,8 @@ export async function leaderboard(board, { page = 1, size = 25, q = '', viewer =
   page = Math.min(Math.max(1, page | 0), pages);
   const slice = list.slice((page - 1) * size, page * size);
   const meRow = viewer ? ranked.find((r) => r.user_id === viewer.id) : null;
-  people = await usersById([...slice.map((r) => r.user_id), meRow?.user_id]);
+  let prev;
+  [prev, people] = await Promise.all([snapshotAndPrevious(board, rows), usersById([...slice.map((r) => r.user_id), meRow?.user_id])]);
   const entry = (r) => {
     const p = prev?.map.get(r.user_id);
     return { rank: r.rank, ...card(people.get(r.user_id)), value: r.value, rating: r.rating, games: r.games, wins: r.wins, draws: r.draws, losses: r.losses,
@@ -244,7 +259,7 @@ const RESULT_SQL = {
 export async function libraryList(userId, f = {}) {
   await fillOpenings(userId);
   const d = getDb();
-  const where = ["(g.white_id = $me OR g.black_id = $me)", "g.status IN ('finished','active')", 'g.white_id IS NOT NULL', 'g.black_id IS NOT NULL'];
+  const where = ["(g.white_id = $me OR g.black_id = $me)", "+g.status IN ('finished','active')", 'g.white_id IS NOT NULL', 'g.black_id IS NOT NULL'];
   const args = [];
   const push = (sql, ...a) => { where.push(sql); args.push(...a); };
   if (RESULT_SQL[f.result]) where.push(RESULT_SQL[f.result] + " AND g.status = 'finished'");

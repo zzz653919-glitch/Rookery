@@ -490,7 +490,7 @@ export async function recentGames(limit = 12, testWorld = false) {
   const out = []; for (const r of rows) out.push(await viewOf(parse(r) ?? r)); return out;
 }
 export async function gamesOfUser(userId, { limit = 20, offset = 0 } = {}) {
-  const rows = await getDb().prepare("SELECT * FROM games WHERE (white_id = ? OR black_id = ?) AND status IN ('finished','active') ORDER BY created_at DESC LIMIT ? OFFSET ?").all(userId, userId, limit, offset);
+  const rows = await getDb().prepare("SELECT * FROM games WHERE (white_id = ? OR black_id = ?) AND +status IN ('finished','active') ORDER BY created_at DESC LIMIT ? OFFSET ?").all(userId, userId, limit, offset);
   const out = [];
   for (const r of rows) { const v = await viewOf(parse(r)); delete v.pgn; v.sans = v.sans.length; out.push(v); }
   return out;

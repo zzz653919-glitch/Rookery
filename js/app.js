@@ -299,6 +299,12 @@ async function registerSW() {
   }
 }
 
+// The page's own view starts downloading while start-up still waits for the server, instead of after it. On the home
+// address that is the level step (what a first visit shows; a returning visitor's files come from the offline cache).
+function warmView() {
+  try { const name = parseRoute().name; VIEWS[name === 'home' ? 'welcome' : name]?.().catch(() => {}); } catch { /* the router loads it later anyway */ }
+}
+
 async function boot() {
   // Everything start-up needs that does not depend on each other is asked for at once (a returning visitor's session and
   // today's theme too), so the first screen waits for the slowest request instead of the sum of all of them.
@@ -306,6 +312,7 @@ async function boot() {
   prefetchSession();
   if (serverSeen()) prefetchSiteTheme();
   preloadBundledTranslations(lang);
+  warmView();
   await Promise.all([
     initLanguage(lang),            // dictionary for the remembered / browser language, before anything is rendered
     // optional: admin-managed lessons, puzzles, themes and settings (no-op without the server). On a first visit the
