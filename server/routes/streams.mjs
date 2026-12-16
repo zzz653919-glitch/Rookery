@@ -1,5 +1,6 @@
 // Stream pages (player side, public reads) and moderation of the stream chat (administrators).
-import { getDb } from '../db.mjs';
+import { getDb, now } from '../db.mjs';
+import { pushToAll } from '../push.mjs';
 import { HttpError, bad } from '../http.mjs';
 import { rateLimit, audit } from '../security.mjs';
 import { isTestUser } from '../accounts.mjs';
@@ -90,6 +91,17 @@ export function register(router) {
 
   // ---------------------------------------------------------------- moderation (admin panel)
   const R = { auth: true, perm: 'content:read' }, Wr = { auth: true, perm: 'content:write' };
+  // one push about a live stream to the players who switched stream notifications on (at most once per stream)
+  router.add('POST', '/api/admin/streams/:id/announce', async (ctx) => {
+    const id = idOf(ctx);
+    const b = await getDb().prepare('SELECT id, title, announced_at FROM world_broadcasts WHERE id = ?').get(id);
+    if (!b) throw new HttpError(404, 'Stream not found.');
+    const claim = await getDb().prepare('UPDATE world_broadcasts SET announced_at = ? WHERE id = ? AND announced_at IS NULL').run(now(), id);
+    if (!claim.changes) throw new HttpError(409, 'This stream has already been announced.');
+    const players = await pushToAll('stream', { name: b.title, url: `/world/broadcasts/${id}` });
+    await audit(ctx, 'stream.announce', 'broadcast', id, { players });
+    return { ok: true, players };
+  }, Wr);
   router.add('GET', '/api/admin/streams/:id/chat', async (ctx) => {
     const id = idOf(ctx);
     const rows = await getDb().prepare('SELECT c.id, c.text, c.ts, c.hidden, u.username, u.is_test FROM stream_chat c JOIN users u ON u.id = c.user_id WHERE c.broadcast_id = ? ORDER BY c.id DESC LIMIT 200').all(id);

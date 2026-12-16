@@ -91,3 +91,26 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
+
+// ---------------------------------------------------------------- push notifications (Web Push, see server/push.mjs)
+// The message is encrypted for this browser only; it carries a title, a text and the page to open.
+self.addEventListener('push', (e) => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch { m = { title: 'Mateo', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(m.title || 'Mateo', {
+    body: m.body || '', tag: m.kind || 'mateo', renotify: true,
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+    data: { url: typeof m.url === 'string' && m.url.startsWith('/') && !m.url.startsWith('//') ? m.url : '/' },
+  }));
+});
+// a tap on the notification: an open Mateo tab goes to the page, otherwise a new one opens
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || '/', self.location.origin).href;
+  e.waitUntil((async () => {
+    const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const tab = tabs.find((c) => new URL(c.url).origin === self.location.origin);
+    if (tab) { await tab.focus(); return tab.navigate(url).catch(() => {}); }
+    return self.clients.openWindow(url);
+  })());
+});

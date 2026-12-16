@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Mateo</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: radial-gradient(1200px 800px at 20% 0%, #17302a, #0c1311 60%); color: #e9efe9; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { text-align: center; padding: 32px; max-width: 420px; }
+  .logo { width: 72px; height: 72px; border-radius: 18px; display: grid; place-items: center; margin: 0 auto 20px; background: linear-gradient(160deg, #6fae7f, #2f6b47); font-size: 40px; }
+  h1 { font: 600 1.7rem/1.2 Georgia, "Times New Roman", serif; letter-spacing: .02em; margin: 0 0 8px; }
+  p { color: #a9b6ae; margin: 0 0 24px; }
+  button { font: 700 .95rem system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 13px 26px; border: 0; border-radius: 12px; cursor: pointer; color: #1c1606; background: linear-gradient(180deg, #f1d68a, #c9a24c); }
+  button:focus-visible { outline: 3px solid #f1d68a; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">♜</div>
+  <h1 id="t">Internet yo'q</h1>
+  <p id="d">Mateo birinchi marta ochilishi uchun internet kerak. Keyin o'yinlar, darslar va boshqotirmalar internetsiz ham ishlaydi.</p>
+  <button id="r" type="button">Qayta urinish</button>
+</main>
+<script>
+  const T = {
+    ru: ['Нет интернета', 'Для первого запуска Mateo нужен интернет. Потом игры, уроки и задачи работают и без него.', 'Повторить'],
+    en: ['No internet', 'Mateo needs the internet the first time it opens. After that, games, lessons and puzzles also work offline.', 'Try again'],
+  };
+  const l = (navigator.language || 'uz').slice(0, 2);
+  if (T[l]) { document.documentElement.lang = l; [t.textContent, d.textContent, r.textContent] = T[l]; }
+  const to = new URLSearchParams(location.search).get('to') || 'https://www.mateo.uz/';
+  const retry = () => window.mateoApp?.retry(to);
+  r.onclick = retry;
+  addEventListener('online', retry);
+</script>
+</body>
+</html>

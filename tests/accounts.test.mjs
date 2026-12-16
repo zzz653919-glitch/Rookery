@@ -95,7 +95,7 @@ test('the chess level is saved with the account and is never asked again after s
 
 test('learning progress follows the account', async () => {
   const p = player(); await p.register('Carla', 'Bishop-5566');
-  assert.deepEqual((await p.get('/api/me/progress')).json, { data: null, updatedAt: null });
+  assert.deepEqual((await p.get('/api/me/progress')).json, { data: null, updatedAt: null, version: 0 });
   assert.equal((await p.put('/api/me/progress', { data: [1] })).status, 400);
   assert.equal((await p.put('/api/me/progress', { data: { lessons: { done: { 'b-board': true } } } })).status, 200);
   const q = player(); await q.signin('Carla', 'Bishop-5566');

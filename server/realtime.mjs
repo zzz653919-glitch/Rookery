@@ -75,7 +75,7 @@ class Conn {
       }
       if (m.t === 'unsub') { this.games.delete(m.game); subs.get(m.game)?.delete(this); return; }
       if (!this.user) return this.send({ t: 'error', ref, error: 'Sign in to continue.' });
-      if (m.t === 'move') { await G.playMove(this.user, m.game, m.move); return this.send({ t: 'ok', ref }); }
+      if (m.t === 'move') { await G.playMove(this.user, m.game, m.move, m.ply); return this.send({ t: 'ok', ref }); }
       if (m.t === 'resign') { await G.resign(this.user, m.game); return this.send({ t: 'ok', ref }); }
       if (m.t === 'draw') { await G.drawAction(this.user, m.game, m.action); return this.send({ t: 'ok', ref }); }
     } catch (e) { fail(e); }

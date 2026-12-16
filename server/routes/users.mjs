@@ -3,10 +3,12 @@ import { getDb, tx, now } from '../db.mjs';
 import { HttpError, bad, cookie, isHttps, readBody } from '../http.mjs';
 import { rateLimit, loginBlocked, recordLogin } from '../security.mjs';
 import { checkAvatarImage } from '../validate.mjs';
+import { mergeProgress, SYNC_KEYS } from '../../js/sync-merge.js';
+import { pushTo } from '../push.mjs';
 import { settingsNow } from '../content.mjs';
 import { leavePresence } from '../social.mjs';
 import { config } from '../config.mjs';
-import { USER_COOKIE, usernameProblem, playerPasswordProblems, createUserSession, destroyUserSession, destroyUserSessions, publicUser, ratingsOf, hashPassword, verifyPassword, PRESET_AVATARS } from '../accounts.mjs';
+import { USER_COOKIE, usernameProblem, playerPasswordProblems, createUserSession, destroyUserSession, destroyUserSessions, destroySessionHash, clientOf, deviceLabel, sessionPublicId, publicUser, ratingsOf, hashPassword, verifyPassword, PRESET_AVATARS } from '../accounts.mjs';
 
 // Largest profile picture (admin setting "uploads.avatarMaxMB"; the page checks the chosen file against it too).
 export const avatarMaxBytes = async () => Math.round(((await settingsNow()).uploads?.avatarMaxMB || 5) * 1024 * 1024);
@@ -46,7 +48,7 @@ export function register(router) {
     const avatar = 'preset:' + (1 + Math.floor(Math.random() * PRESET_AVATARS));
     const info = await d.prepare('INSERT INTO users(username, password_hash, avatar, created_at, last_seen_at) VALUES (?,?,?,?,?)').run(username, hashPassword(password), avatar, now(), now());
     const user = await d.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
-    const { token, csrf } = await createUserSession(user.id);
+    const { token, csrf } = await createUserSession(user.id, ctx.req.headers['user-agent']);
     return { status: 201, headers: sessionCookie(ctx, token), body: await selfView(user, csrf) };
   });
 
@@ -62,7 +64,9 @@ export function register(router) {
     if (!ok) { await recordLogin(ctx.ip, key, false); throw new HttpError(401, 'Incorrect username or password.'); }
     if (user.banned) throw new HttpError(403, user.ban_reason ? 'This account is banned: ' + user.ban_reason : 'This account is banned.');
     await recordLogin(ctx.ip, key, true);
-    const { token, csrf } = await createUserSession(user.id);
+    const { token, csrf } = await createUserSession(user.id, ctx.req.headers['user-agent']);
+    // security notice to the player's other devices (if they have notifications on): "signed in on Chrome · Windows"
+    await pushTo(user.id, 'new-sign-in', { name: deviceLabel(ctx.req.headers['user-agent'] || ''), url: '/settings' });
     return { headers: sessionCookie(ctx, token), body: await selfView(user, csrf) };
   });
 
@@ -154,6 +158,27 @@ export function register(router) {
     return { raw: true, status: 200, body: Buffer.from(small ? row.thumb : row.data), headers: { 'content-type': small ? row.thumb_mime : row.mime, 'cache-control': ctx.query.v ? 'public, max-age=31536000, immutable' : 'public, max-age=300', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox", 'content-disposition': 'inline' } };
   });
 
+  // ---- signed-in devices: every phone, computer and browser where this account is signed in ----------------------
+  router.add('GET', '/api/me/sessions', async (ctx) => {
+    const rows = await getDb().prepare('SELECT token_hash, client, user_agent, created_at, last_seen_at FROM user_sessions WHERE user_id = ? ORDER BY last_seen_at DESC LIMIT 100').all(ctx.user.id);
+    return { sessions: rows.map((r) => ({ id: sessionPublicId(r.token_hash), client: r.client || 'web', device: deviceLabel(r.user_agent || '', r.client || clientOf(r.user_agent || '')), createdAt: r.created_at, lastSeenAt: r.last_seen_at, current: r.token_hash === ctx.userSession.hash })) };
+  }, { user: true });
+  // sign one other device out (this device signs out with /api/logout)
+  router.add('DELETE', '/api/me/sessions/:id', async (ctx) => {
+    const id = String(ctx.params.id || '');
+    if (!/^[0-9a-f]{16}$/.test(id)) throw new HttpError(404, 'That device is not signed in.');
+    if (sessionPublicId(ctx.userSession.hash) === id) throw bad('Use "Sign out" to sign out of this device.');
+    const rows = await getDb().prepare('SELECT token_hash FROM user_sessions WHERE user_id = ? AND substr(token_hash, 1, 16) = ?').all(ctx.user.id, id);
+    if (!rows.length) throw new HttpError(404, 'That device is not signed in.');
+    for (const r of rows) { await leavePresence(r.token_hash); await destroySessionHash(r.token_hash); }
+    return { ok: true, signedOut: rows.length };
+  }, { user: true });
+  // sign out everywhere else (lost phone, shared computer)
+  router.add('POST', '/api/me/sessions/sign-out-others', async (ctx) => {
+    const r = await destroyUserSessions(ctx.user.id, ctx.userSession.hash);
+    return { ok: true, signedOut: r.changes };
+  }, { user: true });
+
   router.add('POST', '/api/me/password', async (ctx) => {
     const { current, next } = await ctx.json();
     const row = await getDb().prepare('SELECT password_hash FROM users WHERE id = ?').get(ctx.user.id);
@@ -185,16 +210,30 @@ export function register(router) {
 
   // Learning progress of the browser (lessons, puzzles, achievements …) is kept with the account so it follows the player to other devices.
   router.add('GET', '/api/me/progress', async (ctx) => {
-    const r = await getDb().prepare('SELECT data, updated_at FROM user_progress WHERE user_id = ?').get(ctx.user.id);
-    return r ? { data: JSON.parse(r.data), updatedAt: r.updated_at } : { data: null, updatedAt: null };
+    const r = await getDb().prepare('SELECT data, updated_at, version FROM user_progress WHERE user_id = ?').get(ctx.user.id);
+    return r ? { data: JSON.parse(r.data), updatedAt: r.updated_at, version: r.version } : { data: null, updatedAt: null, version: 0 };
   }, { user: true });
+  // An upload is merged into the stored copy (js/sync-merge.js), never written over it: two devices that save at the
+  // same moment both keep their changes. The write is guarded by the version, and retried with the newer copy if
+  // another device saved in between. The answer is the merged result, so the device can take what others added.
   router.add('PUT', '/api/me/progress', async (ctx) => {
     const body = await ctx.json(256 * 1024);
     if (!body.data || typeof body.data !== 'object' || Array.isArray(body.data)) throw bad('Send the progress object as "data".');
-    const text = JSON.stringify(body.data);
-    if (text.length > 200 * 1024) throw new HttpError(413, 'Progress data is too large.');
-    await getDb().prepare('INSERT INTO user_progress(user_id, data, updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at').run(ctx.user.id, text, now());
-    return { ok: true };
+    if (JSON.stringify(body.data).length > 200 * 1024) throw new HttpError(413, 'Progress data is too large.');
+    const incoming = Object.fromEntries(SYNC_KEYS.filter((k) => k in body.data).map((k) => [k, body.data[k]]));
+    const d = getDb();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const cur = await d.prepare('SELECT data, version FROM user_progress WHERE user_id = ?').get(ctx.user.id);
+      const merged = cur ? mergeProgress(JSON.parse(cur.data), incoming) : incoming;
+      const text = JSON.stringify(merged);
+      if (text.length > 200 * 1024) throw new HttpError(413, 'Progress data is too large.');
+      const ts = now();
+      const r = cur
+        ? await d.prepare('UPDATE user_progress SET data = ?, updated_at = ?, version = version + 1 WHERE user_id = ? AND version = ?').run(text, ts, ctx.user.id, cur.version)
+        : await d.prepare('INSERT INTO user_progress(user_id, data, updated_at, version) VALUES (?,?,?,1) ON CONFLICT(user_id) DO NOTHING').run(ctx.user.id, text, ts);
+      if (r.changes === 1) return { ok: true, data: merged, updatedAt: ts, version: cur ? cur.version + 1 : 1 };
+    }
+    throw new HttpError(409, 'Your progress is being saved from another device. Try again.');
   }, { user: true, maxBody: 256 * 1024 });
 
   // "Restore standard board": the theme occurrence this player switched off (see occurrenceKey in site-themes.mjs).

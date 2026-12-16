@@ -38,6 +38,8 @@ const PATHS = {
   swords: '<path d="m4 4 9 9M4 4v4l3 .5M4 4h4"/><path d="m20 4-9 9M20 4v4l-3 .5M20 4h-4"/><path d="m6 18 2.5-2.5M18 18l-2.5-2.5M5 20l2-2M19 20l-2-2"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   send: '<path d="M21 3 10 14"/><path d="m21 3-6.5 18-3.5-8-8-3.5z"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+  monitor: '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',

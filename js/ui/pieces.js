@@ -206,6 +206,14 @@ export const BOARD_THEMES = [
   { id: 'slate', name: 'Slate', light: '#d8dee6', dark: '#6b7f99' },
   { id: 'sand', name: 'Sand', light: '#f1e6cf', dark: '#c9a56b' },
   { id: 'midnight', name: 'Midnight', light: '#8d9bb0', dark: '#3f4b63' },
+  { id: 'noir-marble', name: 'Noir Marble', light: '#ebe9e3', dark: '#26262a' },
+  { id: 'lion-gold', name: "Lion's Gold", light: '#9a8d7a', dark: '#1f1a15' },
+  { id: 'royal-velvet', name: 'Royal Velvet', light: '#d8c7ee', dark: '#4a1f7a' },
+  { id: 'shadow-stone', name: 'Shadow Stone', light: '#8d8d93', dark: '#1b1b1f' },
+  { id: 'neon', name: 'Neon', light: '#7a5cf0', dark: '#0c0a1a' },
+  { id: 'cosmos', name: 'Cosmos', light: '#4f7fe0', dark: '#0a1030' },
+  { id: 'gilded', name: 'Gilded', light: '#e8c468', dark: '#16120a' },
+  { id: 'ivory-marble', name: 'Ivory Marble', light: '#f3f0e9', dark: '#c9c3b9' },
 ];
 
 export const PIECE_THEMES = [

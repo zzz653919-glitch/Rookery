@@ -7,6 +7,9 @@
 
 import { pieceSvg, resolveBoardTheme, resolvePieceTheme } from './pieces.js';
 import { activeSkin, onSkinChange } from './chess-sets.js';
+import { installBoardDesigns } from './board-designs.js';
+
+installBoardDesigns();
 import { store } from '../store.js';
 import { t } from '../i18n/core.js';
 

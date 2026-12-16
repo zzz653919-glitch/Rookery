@@ -1,0 +1,47 @@
+{
+  "appId": "uz.mateo.app",
+  "appName": "Mateo",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.mateo.uz/",
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "mateo.uz",
+      "www.mateo.uz"
+    ],
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "appendUserAgent": "MateoApp/1.0 (android)"
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": true,
+    "scrollEnabled": true,
+    "appendUserAgent": "MateoApp/1.0 (ios)"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "backgroundColor": "#0c1311",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0c1311",
+      "overlaysWebView": false
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  }
+}

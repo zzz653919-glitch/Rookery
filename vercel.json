@@ -12,7 +12,8 @@
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/(uz|ru|en)", "destination": "/index.html" },
     { "source": "/(uz|ru|en)/(.*)", "destination": "/index.html" },
-    { "source": "/uploads/(.*)", "destination": "/api" }
+    { "source": "/uploads/(.*)", "destination": "/api" },
+    { "source": "/.well-known/(assetlinks.json|apple-app-site-association)", "destination": "/api" }
   ],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "Service-Worker-Allowed", "value": "/" }] },

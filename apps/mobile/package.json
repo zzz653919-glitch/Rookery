@@ -1,0 +1,28 @@
+{
+  "name": "mateo-mobile",
+  "version": "1.0.0",
+  "description": "Mateo chess for Android and iOS (Capacitor shell around https://www.mateo.uz)",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "add:android": "cap add android && node scripts/native-config.mjs android",
+    "add:ios": "cap add ios && node scripts/native-config.mjs ios",
+    "sync": "cap sync && node scripts/native-config.mjs",
+    "open:android": "cap open android",
+    "open:ios": "cap open ios",
+    "apk:debug": "cd android && ./gradlew assembleDebug",
+    "aab:release": "cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/push-notifications": "9.0.2",
+    "@capacitor/splash-screen": "9.0.2",
+    "@capacitor/status-bar": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

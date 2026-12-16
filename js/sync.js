@@ -1,52 +1,72 @@
-// Keeps the learning progress of the browser (lessons, puzzles, achievements, activity) with the player's account,
-// so it follows them to other devices. Merge rule: nothing is ever lost — what either side has done is kept.
+// Keeps the player's saved data with their account, so it follows them to every device (browser, Android, iOS and
+// desktop apps all sign in to the same server): learning progress (lessons, puzzles, achievements, activity), finished
+// games against the computer, and the board/piece/appearance settings. The merge rules live in js/sync-merge.js and
+// are the same on the server, which merges every upload into its copy: nothing a device did is lost.
 import { store } from './store.js';
 import { net, onAuth, get, put, saveAccountLevel } from './net.js';
+import { mergeProgress, SYNC_KEYS, SYNCED_SETTINGS } from './sync-merge.js';
+import { getLang } from './i18n/core.js';
 
-const KEYS = ['lessons', 'puzzles', 'skills', 'achievements', 'activity', 'endgames', 'openingsDone'];
-let timer = null, running = false, lastUserId = null;
+export { mergeProgress };
+const KEYS = SYNC_KEYS.filter((k) => k !== 'prefs'); // store keys; 'prefs' is built from the settings below
+let timer = null, running = false, lastUserId = null, lastPull = 0;
 
-const num = (a, b) => Math.max(a || 0, b || 0);
-const union = (a = {}, b = {}) => ({ ...a, ...b });
+// When each synced setting was last changed on this device (per setting, so different settings changed on different
+// devices both survive). Kept outside the store: it describes this device, it is not itself synced.
+const AT_KEY = 'rk_prefs_at';
+let prefsAt = (() => { try { return JSON.parse(localStorage.getItem(AT_KEY) || '{}') || {}; } catch { return {}; } })();
+const saveAt = () => { try { localStorage.setItem(AT_KEY, JSON.stringify(prefsAt)); } catch { /* private mode */ } };
+const pickPrefs = (s = store.get('settings')) => Object.fromEntries(SYNCED_SETTINGS.filter((k) => k in s).map((k) => [k, s[k]]));
+let lastPrefs = null;
 
-export function mergeProgress(local, remote) {
-  if (!remote) return local;
-  const out = structuredClone(local);
-  const L = out.lessons || (out.lessons = { done: {}, scores: {}, attempts: {} }), R = remote.lessons || {};
-  L.done = union(L.done, R.done);
-  for (const [k, v] of Object.entries(R.scores || {})) L.scores[k] = num(L.scores[k], v);
-  for (const [k, v] of Object.entries(R.attempts || {})) L.attempts[k] = num(L.attempts[k], v);
-  const P = out.puzzles || (out.puzzles = {}), RP = remote.puzzles || {};
-  P.solved = union(P.solved, RP.solved); P.daily = union(P.daily, RP.daily);
-  P.attempts = num(P.attempts, RP.attempts); P.correct = num(P.correct, RP.correct); P.streak = num(P.streak, RP.streak); P.bestStreak = num(P.bestStreak, RP.bestStreak);
-  P.history = [...new Map([...(RP.history || []), ...(P.history || [])].map((h) => [JSON.stringify(h), h])).values()].slice(-200);
-  out.achievements = union(out.achievements, remote.achievements);
-  out.endgames = { done: union(out.endgames?.done, remote.endgames?.done) };
-  out.openingsDone = union(out.openingsDone, remote.openingsDone);
-  const sk = out.skills || (out.skills = {});
-  for (const [k, v] of Object.entries(remote.skills || {})) sk[k] = { right: num(sk[k]?.right, v.right), total: num(sk[k]?.total, v.total) };
-  out.activity = { days: [...new Set([...(out.activity?.days || []), ...(remote.activity?.days || [])])].sort() };
-  return out;
+const snapshot = () => ({ ...Object.fromEntries(KEYS.map((k) => [k, store.get(k)])), prefs: { values: pickPrefs(), at: { ...prefsAt } } });
+
+// take what other devices added (the server's merged copy)
+async function adopt(merged) {
+  if (!merged) return;
+  for (const k of KEYS) if (merged[k] !== undefined && JSON.stringify(merged[k]) !== JSON.stringify(store.get(k))) await store.set(k, merged[k]);
+  const p = merged.prefs;
+  if (p?.values) {
+    const changes = {};
+    for (const k of SYNCED_SETTINGS) if (k in p.values && (Number(p.at?.[k]) || 0) > (Number(prefsAt[k]) || 0)) { changes[k] = p.values[k]; prefsAt[k] = Number(p.at[k]); }
+    if (Object.keys(changes).length) {
+      saveAt();
+      lastPrefs = { ...pickPrefs(), ...changes }; // so the change listener does not take this as a change made here
+      await store.update('settings', (s) => { Object.assign(s, changes); });
+      dispatchEvent(new CustomEvent('mateo:settings-synced', { detail: changes }));
+    }
+  }
 }
-const snapshot = () => Object.fromEntries(KEYS.map((k) => [k, store.get(k)]));
 
 // A leftover test account (users.is_test) never syncs with this browser's data.
 const separated = () => !net.user?.test;
 async function pullAndMerge() {
   if (running || !net.user || !separated()) return;
-  running = true;
+  running = true; lastPull = Date.now();
   try {
     const { data } = await get('/api/me/progress');
-    const merged = mergeProgress(snapshot(), data);
-    for (const k of KEYS) if (JSON.stringify(merged[k]) !== JSON.stringify(store.get(k))) await store.set(k, merged[k]);
-    await put('/api/me/progress', { data: snapshot() });
+    await adopt(mergeProgress(snapshot(), data));
+    const saved = await put('/api/me/progress', { data: snapshot() });
+    await adopt(saved?.data);
   } catch { /* offline or signed out: retried on the next change */ }
   running = false;
 }
 function schedulePush() {
   if (!net.user || !separated()) return;
   clearTimeout(timer);
-  timer = setTimeout(() => { if (net.user && !running && separated()) put('/api/me/progress', { data: snapshot() }).catch(() => {}); }, 4000);
+  timer = setTimeout(async () => {
+    if (!net.user || running || !separated()) return;
+    try { const saved = await put('/api/me/progress', { data: snapshot() }); await adopt(saved?.data); } catch { /* offline: next change or next visit */ }
+  }, 4000);
+}
+// a synced setting changed here: remember when, then upload
+function settingsChanged() {
+  const now = pickPrefs();
+  if (!lastPrefs) { lastPrefs = now; return; }
+  let changed = false;
+  for (const k of SYNCED_SETTINGS) if (JSON.stringify(now[k]) !== JSON.stringify(lastPrefs[k])) { prefsAt[k] = Date.now(); changed = true; }
+  lastPrefs = now;
+  if (changed) { saveAt(); schedulePush(); }
 }
 
 // ---- chess level ---------------------------------------------------------------------------------------------------
@@ -84,6 +104,17 @@ export async function reconcileLevel() {
 }
 
 export function startSync() {
-  onAuth(() => { if (net.user && net.user.id !== lastUserId) { lastUserId = net.user.id; pullAndMerge(); } if (!net.user) lastUserId = null; });
-  store.onChange((k) => { if (KEYS.includes(k)) schedulePush(); });
+  lastPrefs = pickPrefs();
+  onAuth(() => {
+    if (net.user && net.user.id !== lastUserId) { lastUserId = net.user.id; pullAndMerge(); }
+    if (!net.user) lastUserId = null;
+    // the account remembers the language this player uses, so notifications sent to their phone speak it too
+    else if (net.user.lang !== getLang() && separated()) { net.user.lang = getLang(); put('/api/me', { lang: getLang() }).catch(() => {}); }
+  });
+  store.onChange((k) => { if (KEYS.includes(k)) schedulePush(); else if (k === 'settings') settingsChanged(); });
+  // switching devices: coming back to this one (or back online) picks up what was done on the others
+  const again = () => { if (net.user && document.visibilityState === 'visible' && Date.now() - lastPull > 30000) pullAndMerge(); };
+  document.addEventListener('visibilitychange', again);
+  addEventListener('online', again);
+  addEventListener('focus', again);
 }
