@@ -20,6 +20,7 @@ const FALLBACK_TIME_CONTROLS = [
 // Everything the rest of the app reads lives here. Defaults equal the previously hard-coded values.
 export const remote = {
   available: false,   // true when the admin server answered (used to enable anonymous usage statistics)
+  down: false,        // this browser knows the server, but it could not be reached at start-up (no internet / server down)
   version: 0,
   settings: null,
 };
@@ -105,7 +106,10 @@ async function fetchBundle(timeoutMs) {
     const res = await (early || ask());
     if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) return res.status < 500 ? { static: true } : { server };
     return { server, text: await res.text() };
-  } catch { return { server }; } finally { clearTimeout(timer); }
+  } catch (e) {
+    // A network failure (not our own time-out) means no connection to the server at all: the app starts offline.
+    return { server, down: !ctl.signal.aborted && e?.name !== 'AbortError' };
+  } finally { clearTimeout(timer); }
 }
 
 export async function loadRemoteContent({ timeoutMs = 2500, lang = null, onServer = null } = {}) {
@@ -117,7 +121,8 @@ export async function loadRemoteContent({ timeoutMs = 2500, lang = null, onServe
     try { if (got.server) localStorage.setItem('rk_server_seen', '1'); else if (got.static) localStorage.removeItem('rk_server_seen'); } catch { /* storage blocked */ }
     if (got.server) remote.available = true; // the server exists even when its first answer is slow (a cold start on serverless hosting)
     if (got.static) { clearCache(); return false; }
-    if (!got.server && readCache()) remote.available = true; // even the first request failed, but this browser has talked to the server before
+    remote.down = !!got.down && !got.server;
+    if (!got.server && !remote.down && readCache()) remote.available = true; // the first request was only slow, and this browser has talked to the server before
     if (got.text) {
       try { if (apply(JSON.parse(got.text))) { remote.available = true; writeCache(got.text); return true; } } catch { /* corrupt bundle: fall back */ }
     }

@@ -12,7 +12,7 @@ import { quizPassRatio } from '../content.js';
 import { track } from '../telemetry.js';
 import { t, th, tn } from '../i18n/core.js';
 import { levelName, skillName } from '../i18n/names.js';
-import { net, onAuth, isOffline, serverSeen } from '../net.js';
+import { net, onAuth, isOffline, serverSeen, checkConnection } from '../net.js';
 import { openAuth } from '../auth-ui.js';
 import { pageMeta } from '../page-meta.js';
 
@@ -36,9 +36,9 @@ export async function mount(root, ctx) {
   if (serverSeen() && isOffline()) {
     root.innerHTML = `<div class="empty lesson-lock"><div class="big">📡</div><h2>${t('Lessons need an internet connection')}</h2><p>${t('Connect to the internet and sign in to continue. Puzzles, games against the computer and the analysis board still work offline.')}</p>
       <div class="btn-row" style="justify-content:center"><button class="btn primary lg" id="ll-retry" type="button">${t('Try again')}</button><a class="btn lg" href="#/puzzles">${t('Puzzles')}</a><a class="btn ghost lg" href="#/play/computer">${t('Play the computer')}</a></div></div>`;
-    root.querySelector('#ll-retry').onclick = () => location.reload();
-    const back = () => location.reload(); window.addEventListener('online', back);
-    return () => window.removeEventListener('online', back);
+    // the app opens the lesson by itself when the connection is back (js/app.js), without reloading the page
+    root.querySelector('#ll-retry').onclick = async (e) => { e.currentTarget.disabled = true; if (!(await checkConnection())) { e.currentTarget.disabled = false; toast(t('Still no connection'), 'bad'); } };
+    return;
   }
   if (!net.available || net.user) return play(root, ctx);
   let inner = null, off = null;

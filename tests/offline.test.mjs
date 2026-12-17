@@ -1,0 +1,87 @@
+// Offline mode: the installed copy opens without a connection (service worker + precache), games on this device are
+// saved and continued (js/local-games.js), and syncing what was played offline never duplicates games, never
+// overwrites newer data and never touches ratings.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { startServer, newDataDir, removeDir, client } from './lib/server.mjs';
+import { mergeProgress } from '../js/sync-merge.js';
+
+const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
+
+// a small stand-in for the browser's localStorage
+const mem = new Map();
+globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: (k) => { mem.delete(k); } };
+const LG = await import('../js/local-games.js');
+
+let dir, srv;
+before(async () => { dir = newDataDir(); srv = await startServer(dir, { ROOKERY_LOGIN_MAX_PER_IP: '1000' }); });
+after(async () => { await srv?.stop(); removeDir(dir); });
+
+test('the offline copy: the app shell, the offline page and every start-up file are precached; private API answers never are', () => {
+  const pre = JSON.parse(readFileSync(join(ROOT, 'precache.json'), 'utf8'));
+  for (const f of ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'js/app.js', 'js/local-games.js', 'js/engine-worker.js', 'css/styles.css', 'icons/icon-192.png']) assert.ok(pre.files.includes(f), f);
+  assert.ok(!pre.files.some((f) => f.startsWith('api/') || f.startsWith('admin/') || f.startsWith('data/')));
+  const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
+  assert.match(sw, /if \(path\.startsWith\('api\/'\)\) return;/, 'the worker leaves /api alone (nothing private is cached)');
+  assert.match(sw, /caches\.match\('offline\.html'\)/, 'pages that cannot load offline show the offline page');
+  assert.match(sw, /key\.startsWith\(CACHE_PREFIX\) && key !== current/, 'old versions are deleted');
+  const man = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(man.display, 'standalone');
+  assert.ok(man.icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable'));
+});
+
+test('a game in progress is saved and continued; old or broken saves are ignored', () => {
+  assert.equal(LG.loadCurrent('computer'), null);
+  assert.equal(LG.saveCurrent('computer', { moves: ['e2e4', 'e7e5'], human: 'w', setup: { level: 3 } }), true);
+  const g = LG.loadCurrent('computer');
+  assert.deepEqual(g.moves, ['e2e4', 'e7e5']); assert.equal(g.setup.level, 3);
+  assert.equal(LG.loadCurrent('local'), null, 'each kind has its own slot');
+  assert.equal(LG.loadCurrent('computer', Date.now() + 31 * 864e5), null, 'a month-old game is not offered');
+  assert.equal(LG.saveCurrent('computer', { moves: ['e2e4', 'x'] }), false, 'moves are checked');
+  mem.set('mateo:current-game:local', '{not json'); assert.equal(LG.loadCurrent('local'), null);
+  LG.clearCurrent('computer'); assert.equal(LG.loadCurrent('computer'), null);
+});
+
+test('finished two-player games: one entry per game id, newest kept, bad entries dropped', () => {
+  const id = LG.newGameId();
+  LG.saveLocalGame({ id, names: ['Ali', 'Vali'], result: '0-1', reason: 'checkmate', moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'] });
+  LG.saveLocalGame({ id, names: ['Ali', 'Vali'], result: '1/2-1/2', reason: 'agreement', moves: ['f2f3', 'e7e5'] }); // taken back and finished again
+  assert.equal(LG.localGamesCount(), 1);
+  assert.equal(LG.findLocalGame(id).result, '1/2-1/2');
+  for (let i = 0; i < LG.KEEP_LOCAL + 5; i++) LG.saveLocalGame({ names: ['a', 'b'], result: '1-0', moves: ['e2e4'] });
+  assert.equal(LG.localGamesCount(), LG.KEEP_LOCAL);
+  assert.equal(LG.findLocalGame(id), null, 'the oldest go first');
+  assert.notEqual(new Set(LG.localGames().map((g) => g.id)).size, 0);
+  assert.equal(new Set(LG.localGames().map((g) => g.id)).size, LG.KEEP_LOCAL, 'ids are unique');
+  assert.equal(LG.saveLocalGame({ names: ['a', 'b'], moves: 'e2e4' }), null);
+});
+
+test('merging offline games: nothing duplicated, nothing lost, newer values win', () => {
+  const g1 = { id: 1, date: '2026-12-01T10:00:00Z', level: 2, color: 'w', result: 'win', reason: 'checkmate', plies: 30 };
+  const g2 = { id: 2, date: '2026-12-02T10:00:00Z', level: 3, color: 'b', result: 'loss', reason: 'resignation', plies: 41 };
+  const server = { games: [g1], lessons: { done: { a: '2026-12-01' } } };
+  const device = { games: [g1, g2], lessons: { done: { b: '2026-12-02' } } }; // g1 synced before, g2 played offline
+  const m = mergeProgress(device, server);
+  assert.deepEqual(m.games.map((g) => g.id).sort(), [1, 2]);
+  assert.deepEqual(Object.keys(m.lessons.done).sort(), ['a', 'b']);
+  assert.deepEqual(mergeProgress(m, m).games.length, 2, 'syncing again adds nothing');
+});
+
+test('syncing offline games to the account keeps one copy and never changes ratings', async () => {
+  const c = client(srv.base);
+  const r = await c.post('/api/register', { username: 'OfflineSync', password: 'Rook-7788-x' });
+  assert.equal(r.status, 201, r.text); c.cookie = r.setCookie.split(';')[0]; c.csrf = r.json.csrf;
+  const before = (await c.get('/api/me')).json.ratings;
+  const games = Array.from({ length: 5 }, (_, i) => ({ id: 1000 + i, date: `2026-12-1${i}T10:00:00Z`, level: 8, color: 'w', result: 'win', reason: 'checkmate', plies: 20 }));
+  for (let i = 0; i < 3; i++) assert.equal((await c.put('/api/me/progress', { data: { games } })).status, 200); // retried uploads
+  assert.equal((await c.put('/api/me/progress', { data: { games: games.slice(0, 2) } })).status, 200); // an older copy from another device
+  const saved = (await c.get('/api/me/progress')).json.data;
+  assert.deepEqual(saved.games.map((g) => g.id).sort(), games.map((g) => g.id), 'five games, each once; the older copy removed none');
+  const afterR = (await c.get('/api/me')).json.ratings;
+  assert.deepEqual(afterR, before, 'games against the computer are unrated');
+  const lb = (await c.get('/api/leaderboards/overall')).json;
+  assert.ok(!(lb.players || []).some((p) => p.username === 'OfflineSync'), 'and do not put anyone on the leaderboard');
+});

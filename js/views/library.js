@@ -1,17 +1,19 @@
 // Game Library: every online game the player finished (saved by the server as it was played), searchable and
 // filterable, with a replay board, favourites, private notes, PGN download/copy, sharing and analysis.
-// Games against the computer are listed from this device's own history (they are not played on the server).
+// Games against the computer and two-player games on one device are listed from this device's own history (they are
+// not played on the server), so they can be reviewed offline too.
 import { esc, icon, toast, emptyState, loader } from '../ui/dom.js';
 import { avatarHtml, flag } from '../ui/user.js';
 import { BoardView, piecesFromGame } from '../ui/board.js';
 import { Chess } from '../chess/rules.js';
 import { t, fmtLocalDate } from '../i18n/core.js';
-import { net, get, put, post, del } from '../net.js';
+import { net, get, put, post, del, isOffline } from '../net.js';
 import { ensureSignedIn } from '../auth-ui.js';
 import { store } from '../store.js';
 import { pageUrl } from '../url.js';
 import { resultText, tcLabel } from './game.js';
 import { cpuMoves } from '../cpu-history.js';
+import { localGames, findLocalGame } from '../local-games.js';
 
 const CATS = [['', 'All time controls'], ['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Rapid'], ['classical', 'Classical']];
 const fmtDur = (s) => (s == null ? '' : s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
@@ -19,19 +21,15 @@ const outcomeChip = (o) => `<span class="res ${o === 'w' ? 'w' : o === 'l' ? 'l'
 
 export async function mount(root, { params, navigate }) {
   if (params.id) return replay(root, params.id, navigate);
-  if (!net.available) { root.innerHTML = emptyState({ emoji: '📡', title: t('The Game Library needs the Mateo server'), body: t('Your games are saved on the server as you play them.') }); return; }
-  if (!net.user) {
-    root.innerHTML = `<div class="page-head"><div><div class="eyebrow">${t('Game Library')}</div><h1>${t('Your games')}</h1></div></div>
-      ${emptyState({ emoji: '📚', title: t('Sign in to see your games'), body: t('Every game you play online is saved here: replay it, take notes, download the PGN.'), actionHtml: `<button class="btn primary" id="si" type="button">${t('Sign in')}</button>` })}`;
-    root.querySelector('#si').onclick = async () => { if (await ensureSignedIn('login')) mount(root, { params, navigate }); };
-    return;
-  }
   const qs = new URLSearchParams(location.search);
   const f = { result: '', rated: '', cat: '', opp: '', opening: '', from: '', to: '', fav: '', page: 1 };
-  let source = qs.get('source') === 'computer' ? 'computer' : 'online', token = 0, tmr = null, disposed = false;
+  // online games come from the server (signed in, connected); the games of this device are always there
+  const onlineOk = () => net.available && !isOffline() && !!net.user;
+  const want = qs.get('source');
+  let source = want === 'computer' || want === 'local' ? want : onlineOk() ? 'online' : 'computer', token = 0, tmr = null, disposed = false;
 
   root.innerHTML = `<div class="page-head"><div><div class="eyebrow">${t('Game Library')}</div><h1>${t('Your games')}</h1><p>${t('Every game you finish is saved automatically. Replay it, add notes, mark favourites, download or share the PGN.')}</p></div></div>
-    <div class="segmented" id="gl-src" style="margin-bottom:14px"><button type="button" data-v="online">${icon('globe', 16)} ${t('Online games')}</button><button type="button" data-v="computer">${icon('cpu', 16)} ${t('Against the computer')}</button></div>
+    <div class="segmented" id="gl-src" style="margin-bottom:14px"><button type="button" data-v="online">${icon('globe', 16)} ${t('Online games')}</button><button type="button" data-v="computer">${icon('cpu', 16)} ${t('Against the computer')}</button><button type="button" data-v="local">${icon('users', 16)} ${t('Two players')}</button></div>
     <div id="gl-filters"></div><div id="gl-body">${loader()}</div>`;
   const $ = (s) => root.querySelector(s);
   root.querySelectorAll('#gl-src button').forEach((b) => { b.onclick = () => { source = b.dataset.v; draw(); }; });
@@ -51,6 +49,8 @@ export async function mount(root, { params, navigate }) {
   function draw() {
     root.querySelectorAll('#gl-src button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === source));
     if (source === 'computer') { $('#gl-filters').innerHTML = ''; computerList(); return; }
+    if (source === 'local') { $('#gl-filters').innerHTML = ''; localList(); return; }
+    if (!onlineOk()) { $('#gl-filters').innerHTML = ''; onlineUnavailable(); return; }
     $('#gl-filters').innerHTML = filtersHtml();
     root.querySelectorAll('[data-f]').forEach((el) => {
       const apply = () => { f[el.dataset.f] = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value.trim(); f.page = 1; load(); };
@@ -78,6 +78,23 @@ export async function mount(root, { params, navigate }) {
         <div class="sub"><span>${g.status === 'active' ? t('In progress') : esc(resultText(g))}</span><span>${tcLabel(g)} · ${t(g.category[0].toUpperCase() + g.category.slice(1))}</span><span>${g.kind === 'rated' ? t('Rated') : t('Casual')}</span>${g.opening ? `<span>${esc(g.opening.eco)} ${esc(g.opening.name)}</span>` : ''}</div></div>
       <span class="muted small hide-s">${fmtLocalDate(g.createdAt)}${g.durationSec != null ? '<br>' + fmtDur(g.durationSec) : ''}</span>
       ${g.delta != null ? `<b class="${g.delta >= 0 ? 'up' : 'down'}">${g.delta >= 0 ? '+' : ''}${g.delta}</b>` : '<span></span>'}</a>`;
+  }
+  // why online games cannot be listed right now (offline, no server, signed out)
+  function onlineUnavailable() {
+    if (isOffline()) { $('#gl-body').innerHTML = emptyState({ emoji: '📡', title: t('Online games need an internet connection'), body: t('Your games against the computer and two-player games are saved on this device and can be reviewed offline.') }); return; }
+    if (!net.available) { $('#gl-body').innerHTML = emptyState({ emoji: '📡', title: t('The Game Library needs the Mateo server'), body: t('Your games are saved on the server as you play them.') }); return; }
+    $('#gl-body').innerHTML = emptyState({ emoji: '📚', title: t('Sign in to see your games'), body: t('Every game you play online is saved here: replay it, take notes, download the PGN.'), actionHtml: `<button class="btn primary" id="si" type="button">${t('Sign in')}</button>` });
+    $('#si').onclick = async () => { if (await ensureSignedIn('login')) draw(); };
+  }
+  function localList() {
+    const games = localGames().reverse();
+    if (!games.length) { $('#gl-body').innerHTML = emptyState({ emoji: '♟', title: t('No two-player games yet'), body: t('Finished games of two players on one device are kept here, also without the internet.'), actionHtml: `<a class="btn primary" href="#/play/local">${t('Two players, one device')}</a>` }); return; }
+    $('#gl-body').innerHTML = `<p class="muted small" style="margin:0 0 8px">${t('Two-player games are kept on this device only. They are unrated.')}</p><div class="gl-list">${games.map((g) => {
+      const o = g.result === '1/2-1/2' ? 'd' : g.result === '1-0' ? 'w' : g.result === '0-1' ? 'l' : null;
+      return `<a href="#/library/loc-${esc(g.id)}" class="gl-item">${outcomeChip(o)}<div><div class="pl">${icon('users', 18)} <b>${esc(g.names[0] || t('White'))}</b> <span class="muted">${t('vs')}</span> <b>${esc(g.names[1] || t('Black'))}</b></div>
+        <div class="sub"><span>${esc(resultText({ status: 'finished', result: g.result, reason: g.reason }))}</span><span>${t('{n} moves', { n: Math.ceil(g.moves.length / 2) })}</span></div></div>
+        <span class="muted small hide-s">${fmtLocalDate(g.date)}</span>${icon('play', 16)}</a>`;
+    }).join('')}</div>`;
   }
   function computerList() {
     const games = store.get('games').slice().reverse();
@@ -108,7 +125,15 @@ async function replay(root, id, navigate) {
     const c = new Chess(); for (const m of mv.split(' ')) c.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
     g = { id, local: true, mine: true, status: 'finished', result: res, reason: e.reason, kind: 'casual', moves: mv.split(' '), white: e.color === 'w' ? me : cpu, black: e.color === 'w' ? cpu : me, color: e.color, createdAt: e.date,
       pgn: c.pgn({ Event: 'Mateo vs computer', Date: e.date.slice(0, 10).replace(/-/g, '.'), White: e.color === 'w' ? me.username : cpu.username, Black: e.color === 'w' ? cpu.username : me.username, Result: res }), shareable: false };
+  } else if (id.startsWith('loc-')) {
+    const e = findLocalGame(id.slice(4));
+    if (!e) { root.innerHTML = emptyState({ emoji: '🔎', title: t('Game not found'), body: t('This game is not saved on this device.') }); return; }
+    const w = { username: e.names[0] || t('White') }, b = { username: e.names[1] || t('Black') };
+    const c = new Chess(); for (const m of e.moves) c.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
+    g = { id, local: true, localSource: 'local', mine: false, status: 'finished', result: e.result, reason: e.reason, kind: 'casual', moves: e.moves, white: w, black: b, color: 'w', createdAt: e.date,
+      pgn: c.pgn({ Event: 'Mateo, two players', Date: e.date.slice(0, 10).replace(/-/g, '.'), White: w.username, Black: b.username, Result: e.result }), shareable: false };
   } else {
+    if (isOffline()) { root.innerHTML = emptyState({ emoji: '📡', title: t('Online games need an internet connection'), body: t('Your games against the computer and two-player games are saved on this device and can be reviewed offline.'), actionHtml: `<a class="btn" href="#/library?source=computer">${t('Saved games')}</a>` }); return; }
     try { g = await get('/api/library/' + encodeURIComponent(id)); } catch (e) { root.innerHTML = emptyState({ emoji: e.status === 403 ? '🔒' : '🔎', title: e.status === 403 ? t('This game is private') : t('Game not found'), body: esc(t(e.message)), actionHtml: `<a class="btn" href="#/library">${t('Game Library')}</a>` }); return; }
     if (g.status === 'active') { navigate('/game/' + id); return; }
   }
@@ -118,7 +143,7 @@ async function replay(root, id, navigate) {
   let ply = plies.length, board = null, timer = null, speed = 1, flipped = g.color === 'b', disposed = false;
   const bar = (side) => { const p = side === 'w' ? g.white : g.black; const d = g.ratingChange ? g.ratingChange[side] : null; return `<div class="gl-player">${avatarHtml(p, 40)}<div class="grow"><b>${esc(p.username)} ${flag(p.country)}</b><span class="muted small">${side === 'w' ? t('White') : t('Black')}${p.rating ? ' · ' + p.rating : ''}${d != null ? ` · <span class="${d >= 0 ? 'cp-up' : 'cp-down'}">${d >= 0 ? '+' : ''}${d}</span>` : ''}</span></div></div>`; };
   const title = `${esc(g.white.username)} – ${esc(g.black.username)}`;
-  root.innerHTML = `<div class="page-head"><div><div class="eyebrow"><a href="#/library${g.local ? '?source=computer' : ''}" id="gl-back">${icon('back', 14)} ${t('Game Library')}</a></div><h1>${title}</h1>
+  root.innerHTML = `<div class="page-head"><div><div class="eyebrow"><a href="#/library${g.local ? '?source=' + (g.localSource || 'computer') : ''}" id="gl-back">${icon('back', 14)} ${t('Game Library')}</a></div><h1>${title}</h1>
       <p class="cp-meta">${g.base != null ? `<span>${tcLabel(g)} · ${t(g.category[0].toUpperCase() + g.category.slice(1))}</span>` : ''}<span>${g.kind === 'rated' ? t('Rated') : t('Casual')}</span><span>${fmtLocalDate(g.createdAt, { year: 'numeric', month: 'long', day: 'numeric' })}</span>${g.durationSec != null ? `<span>${icon('clock', 14)} ${fmtDur(g.durationSec)}</span>` : ''}${g.opening ? `<span class="chip good">${esc(g.opening.eco)} · ${esc(g.opening.name)}</span>` : ''}</p></div></div>
     <div class="gl-replay">
       <section><div id="gl-top"></div><div class="board-wrap"><div id="gl-board"></div></div><div id="gl-bottom"></div>

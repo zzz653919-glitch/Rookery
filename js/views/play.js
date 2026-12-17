@@ -1,5 +1,6 @@
 // Play against the computer (fully offline).
 import { saveCpuMoves } from '../cpu-history.js';
+import { saveCurrent, loadCurrent, clearCurrent } from '../local-games.js';
 import { Chess } from '../chess/rules.js';
 import { LEVELS as ENGINE_LEVELS, scoreText } from '../chess/engine.js';
 import { engineClient } from '../engine-client.js';
@@ -42,14 +43,54 @@ export async function mount(root) {
   const levelList = computerLevels(ENGINE_LEVELS);
   const lvl = () => levelList.find((l) => l.id === setup.level) || ENGINE_LEVELS[setup.level - 1];
 
+  // The game in progress is saved on this device after every move (js/local-games.js): it can be continued after a
+  // reload, after closing the app or when the connection changes. Games against the computer are always unrated.
+  function persist() {
+    if (!g || over || !g.history().length) return;
+    if (clock?.running) { const now = performance.now(); clock[clock.running] -= now - clock.last; clock.last = now; }
+    saveCurrent('computer', { setup: { ...setup }, human, startedAt, drawOfferPly, moves: g.history({ verbose: true }).map((m) => m.from + m.to + (m.promotion || '')),
+      clock: clock ? { w: Math.max(0, Math.round(clock.w)), b: Math.max(0, Math.round(clock.b)), inc: clock.inc } : null });
+  }
+  function resumeHtml() {
+    const cur = loadCurrent('computer');
+    if (!cur) return '';
+    const L = levelList.find((l) => l.id === cur.setup?.level);
+    return `<div class="card resume-card"><div>${icon('clock', 20)}</div><div class="grow"><b>${t('Unfinished game')}</b><small>${L ? esc(t(L.name)) + ' · ' : ''}${t('Level {n}', { n: cur.setup?.level ?? '?' })} · ${t('{n} moves', { n: Math.ceil(cur.moves.length / 2) })}</small></div>
+      <div class="btn-row"><button class="btn primary" id="resume" type="button">${icon('play', 16)} ${t('Continue')}</button><button class="btn ghost" id="resume-drop" type="button">${t('Discard')}</button></div></div>`;
+  }
+  function resume() {
+    const cur = loadCurrent('computer'); if (!cur) { renderSetup(); return; }
+    cleanupGame();
+    token++;
+    const s0 = cur.setup || {};
+    if (levelList.some((l) => l.id === s0.level)) setup.level = s0.level;
+    setup.time = timeControls().some((x) => x.id === s0.time) ? s0.time : 'none';
+    setup.practice = !!s0.practice; if (s0.color) setup.color = s0.color;
+    human = cur.human === 'b' ? 'b' : 'w';
+    g = new Chess();
+    for (const m of cur.moves) { if (!g.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] })) break; }
+    over = false; thinking = false; reviewPly = null; drawOfferPly = Number(cur.drawOfferPly) || -99; startedAt = Number(cur.startedAt) || Date.now();
+    const tc = timeControls().find((x) => x.id === setup.time) || timeControls()[0];
+    clock = cur.clock && tc.base ? { w: cur.clock.w, b: cur.clock.b, running: g.turn(), last: performance.now(), inc: cur.clock.inc ?? tc.inc * 1000, tc } : null;
+    engineClient.newGame().catch(() => {});
+    renderGame();
+    const h = g.history({ verbose: true }); if (h.length) board.setPosition(piecesFromGame(g), { from: h.at(-1).from, to: h.at(-1).to });
+    board.setCheck(g.checkSquare());
+    if (clock) timer = setInterval(tick, 100);
+    if (afterMove()) return;
+    if (g.turn() !== human) requestComputer();
+  }
+
   // ------------------------------------------------------------------ setup
   function renderSetup() {
     cleanupGame();
+    g = null; // the setup screen: nothing in progress to save any more
     root.innerHTML = `
       <div class="page-head">
         <div><div class="eyebrow">${t('Play')}</div><h1>${t('Play the computer')}</h1>
         <p>${t('The engine runs entirely on this device, so you can play without an internet connection.')}</p></div>
       </div>
+      ${resumeHtml()}
       <div class="grid setup-grid" id="setup-grid">
         <div class="card stack">
           <div class="opt-group"><label class="lbl">${t('You play')}</label>
@@ -86,6 +127,8 @@ export async function mount(root) {
     bindSeg('levels', 'level', Number);
     root.querySelector('#practice').onchange = (e) => { setup.practice = e.target.checked; };
     root.querySelector('#start-btn').onclick = startGame;
+    root.querySelector('#resume')?.addEventListener('click', resume);
+    root.querySelector('#resume-drop')?.addEventListener('click', () => { clearCurrent('computer'); renderSetup(); });
     engineClient.ping().then(() => {
       const el = root.querySelector('#eng-status');
       if (el) el.textContent = engineClient.mode === 'stockfish' ? t('ready (Stockfish 19, runs locally)') : engineClient.mode === 'worker' ? t('ready (runs locally in a background worker)') : t('ready (runs locally)');
@@ -115,6 +158,7 @@ export async function mount(root) {
     token++;
     human = color;
     g = new Chess();
+    clearCurrent('computer');
     over = false; thinking = false; reviewPly = null; drawOfferPly = -99;
     startedAt = Date.now();
     const tc = timeControls().find((x) => x.id === setup.time) || timeControls()[0];
@@ -130,7 +174,7 @@ export async function mount(root) {
     const L = lvl();
     root.innerHTML = `
       <div class="page-head compact">
-        <div><div class="eyebrow">${t('Play')}${setup.practice ? ' · ' + t('Practice mode') : ''}</div><h1>${th('You vs {name}', { name: t(L.name) })}</h1></div>
+        <div><div class="eyebrow">${t('Play')}${setup.practice ? ' · ' + t('Practice mode') : ''} <span class="chip local-chip">${t('Unrated · played on this device')}</span></div><h1>${th('You vs {name}', { name: t(L.name) })}</h1></div>
         <div class="btn-row"><button class="btn" id="new-btn" type="button">${icon('refresh', 18)} ${t('New game')}</button></div>
       </div>
       <div class="play-layout">
@@ -168,6 +212,7 @@ export async function mount(root) {
     board.setPosition(piecesFromGame(g));
     root.querySelector('#new-btn').onclick = async () => {
       if (!over && g.history().length > 1 && !(await confirmDialog({ title: t('Leave this game?'), body: t('The game in progress will be abandoned and not counted.'), ok: t('Leave game'), cancel: t('Cancel') }))) return;
+      clearCurrent('computer');
       renderSetup();
     };
     root.querySelector('#resign-btn').onclick = onResign;
@@ -298,6 +343,7 @@ export async function mount(root) {
     board.setArrows([]);
     moveSound(mv, g);
     refreshAll();
+    persist();
   }
 
   async function onHumanMove({ from, to, promotion }) {
@@ -436,6 +482,7 @@ export async function mount(root) {
     if (clock) { clock.running = g.turn(); clock.last = performance.now(); }
     sfx('move');
     refreshAll();
+    persist();
     if (g.turn() !== human) requestComputer();
   }
 
@@ -470,6 +517,7 @@ export async function mount(root) {
   async function finish(result, reason) {
     if (over) return;
     over = true; thinking = false;
+    clearCurrent('computer');
     token++;
     clearInterval(timer); timer = null;
     if (clock) { clock.running = null; }
@@ -535,11 +583,14 @@ export async function mount(root) {
     e.preventDefault();
   };
   document.addEventListener('keydown', onKey);
+  addEventListener('pagehide', persist); // the clock keeps its time when the app is closed
 
   renderSetup();
   return () => {
+    persist();
     disposed = true;
     document.removeEventListener('keydown', onKey);
+    removeEventListener('pagehide', persist);
     cleanupGame();
   };
 }

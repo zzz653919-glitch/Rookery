@@ -77,7 +77,10 @@ function wake() {
   if (wentAway && net.user && !document.hidden) { wentAway = false; markTab(); beat().then(schedule); }
 }
 
+let socialStarted = false;
 export function startSocial() {
+  if (socialStarted) return; // also started later when the app opened offline and the connection came back
+  socialStarted = true;
   stopped = false;
   const start = () => { lastId = 0; primed = false; state.items = []; shownInvites.clear(); for (const c of cards.values()) c.gone(); if (net.user) { wentAway = false; markTab(); beat().then(schedule); } else { clearTimeout(timer); emit([]); } };
   let uid = net.user?.id ?? null;

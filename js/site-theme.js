@@ -47,6 +47,7 @@ async function fetchState() {
   fetchedAt = Date.now();
   const id = previewId();
   const q = id ? '?preview=' + encodeURIComponent(id) : '';
+  if (net.down || (typeof navigator !== 'undefined' && navigator.onLine === false)) return state; // offline: keep the last theme, no failed request
   try {
     const r = await fetch('api/public/site-theme' + q, { headers: { accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' });
     if (r.ok) { const s = await r.json(); writeLast(s); return s; }

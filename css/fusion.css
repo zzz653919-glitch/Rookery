@@ -240,12 +240,42 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .modal #auth-form .small, .modal #auth-form .muted.small, .modal #auth-form p { margin: 12px 0 18px; }
 .modal #auth-form .btn.primary { margin-top: 4px; }
 
-/* offline: everything dimmed (an overlay, not a filter, so fixed bars keep working) and a bar explains why */
-#offline-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 95; padding: 6px 14px; text-align: center; background: #20262a; color: #e8e3d0; font: 700 .78rem var(--cond); letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--glass-line); }
+/* offline: a slim bar at the top (tap it for what works offline); the page itself stays fully usable.
+   When the connection is back the bar turns green for a moment while the data syncs. */
+#offline-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 95; height: 30px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 0; border-bottom: 1px solid var(--glass-line);
+  background: #20262a; color: #e8e3d0; font: 600 .78rem var(--sans, inherit); letter-spacing: .01em; cursor: pointer; white-space: nowrap; overflow: hidden; }
 #offline-bar[hidden] { display: none; }
-html[data-offline] body::after { content: ''; position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .42); pointer-events: none; animation: fade .4s both; }
-html[data-offline] body { padding-top: 30px; }
-:root[data-theme='light'][data-offline] body::after { background: rgba(10, 20, 15, .3); }
+#offline-bar b { font-weight: 700; }
+#offline-bar span { opacity: .78; overflow: hidden; text-overflow: ellipsis; }
+#offline-bar span::before { content: '·'; margin-right: 8px; opacity: .6; }
+#offline-bar u { margin-left: 4px; color: var(--gold-hi, #e8c468); text-decoration: none; font-weight: 700; }
+#offline-bar svg { flex: none; color: #f0b45a; }
+#offline-bar[data-state='on'] { background: #12382a; color: #dff5e8; cursor: default; }
+#offline-bar[data-state='on'] svg { color: #6fe0a4; }
+#offline-bar[data-state='warn'] { background: #3a2f14; color: #f6e7c4; cursor: default; }
+html[data-netbar] body { padding-top: 30px; }
+html[data-netbar] .topbar { top: 30px; }
+@media (max-width: 520px) { #offline-bar span, #offline-bar u { display: none; } }
+.offline-sheet .os-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.offline-sheet .os-head svg { color: #f0b45a; flex: none; }
+.offline-sheet .os-head h2 { margin: 0; }
+.offline-sheet .os-head p { margin: 2px 0 0; color: var(--muted); }
+.offline-sheet h3 { margin: 16px 0 8px; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.offline-sheet .os-note { display: flex; gap: 8px; align-items: center; margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); }
+.offline-sheet .os-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.offline-sheet .os-list a { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); color: var(--text); }
+.offline-sheet .os-list a:hover { border-color: var(--accent); }
+.offline-sheet .os-off { margin: 0; padding-left: 18px; color: var(--muted); columns: 2; column-gap: 24px; }
+.offline-sheet .os-off li { margin: 3px 0; }
+.offline-sheet .btn-row { margin-top: 18px; }
+@media (max-width: 480px) { .offline-sheet .os-list { grid-template-columns: 1fr; } .offline-sheet .os-off { columns: 1; } }
+/* a game kept on this device: continue it */
+.resume-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.resume-card > div:first-child { color: var(--accent); }
+.resume-card .grow { min-width: 160px; }
+.resume-card small { display: block; color: var(--muted); }
+.local-chip { margin-left: 6px; vertical-align: middle; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.offline-page { margin-top: 24px; }
 
 /* ---- responsive pass (checked at 320–1920px in uz / ru / en) ---- */
 /* chips, icon buttons: never squeezed or broken over two lines */

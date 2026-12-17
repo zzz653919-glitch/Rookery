@@ -1,5 +1,5 @@
 {
- "version": "6a9e636139",
+ "version": "f2096ba1cd",
  "files": [
   "./",
   "ADMIN.md",
@@ -58,6 +58,7 @@
   "js/i18n/runtime.js",
   "js/i18n/ui.ru.js",
   "js/i18n/ui.uz.js",
+  "js/local-games.js",
   "js/net.js",
   "js/page-meta.js",
   "js/placement-score.js",
@@ -121,6 +122,7 @@
   "js/views/world-players.js",
   "js/views/world.js",
   "manifest.webmanifest",
+  "offline.html",
   "settings.js",
   "site-theme.js",
   "vercel.json"

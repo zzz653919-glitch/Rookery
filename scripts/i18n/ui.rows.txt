@@ -1810,3 +1810,32 @@ Moss and recycled-paper board; smooth river-stone pieces with sprouts. ||| Mox v
 Rose-quartz and crimson lacquer board with rose-gold trim; porcelain and onyx pieces with hearts. ||| Pushti-oltin hoshiyali pushti kvars va to'q qizil lak doska; yurakchali chinni va oniks figuralar. ||| Доска из розового кварца и малинового лака с отделкой из розового золота; фигуры из фарфора и оникса с сердечками.
 Frosted ice-glass board with frozen crystal pieces. ||| Muzlagan oyna-muz doska va muz billuridan figuralar. ||| Доска из матового ледяного стекла и фигуры из замёрзшего хрусталя.
 Sand and teal stone board in a bronze frame; alabaster and bronze carved pieces. ||| Bronza ramkadagi qum va feruza rang tosh doska; o'yma naqshli alebastr hamda bronza figuralar. ||| Доска из песочного и бирюзового камня в бронзовой раме; резные фигуры из алебастра и бронзы.
+Online features need the internet ||| Onlayn imkoniyatlar uchun internet kerak ||| Для онлайн-функций нужен интернет
+Will sync when the internet is back ||| Internet tiklanganda sinxronlanadi ||| Синхронизируется, когда появится интернет
+You are working offline ||| Offline rejimda ishlayapsiz ||| Вы работаете офлайн
+No internet connection ||| Internet aloqasi yo'q ||| Нет подключения к интернету
+Syncing… ||| Sinxronlanmoqda… ||| Синхронизация…
+Synced ||| Sinxronlandi ||| Синхронизировано
+Sync failed — will try again ||| Sinxronlab bo'lmadi — keyinroq yana urinamiz ||| Не удалось синхронизировать — попробуем ещё раз
+Back online ||| Internet tiklandi ||| Интернет восстановлен
+Saved games are available ||| Saqlangan partiyalar mavjud ||| Сохранённые партии доступны
+Needs the internet ||| Internet kerak ||| Нужен интернет
+Check the connection ||| Aloqani tekshirish ||| Проверить соединение
+Still no connection ||| Aloqa hali ham yo'q ||| Соединения всё ещё нет
+This page needs an internet connection ||| Bu sahifa uchun internet kerak ||| Для этой страницы нужен интернет
+It opens by itself as soon as the connection is back. Meanwhile you can play the computer, solve puzzles and review your saved games. ||| Aloqa tiklanishi bilan sahifa o'zi ochiladi. Hozircha kompyuter bilan o'ynashingiz, boshqotirmalar yechishingiz va saqlangan partiyalarni ko'rishingiz mumkin. ||| Страница откроется сама, как только появится связь. А пока можно играть с компьютером, решать задачи и смотреть сохранённые партии.
+Saved games ||| Saqlangan partiyalar ||| Сохранённые партии
+Online games need an internet connection ||| Onlayn o'yinlar uchun internet kerak ||| Для онлайн-партий нужен интернет
+Your games against the computer and two-player games are saved on this device and can be reviewed offline. ||| Kompyuterga qarshi va ikki kishilik partiyalaringiz shu qurilmada saqlanadi, ularni internetsiz ham ko'rish mumkin. ||| Партии с компьютером и партии вдвоём хранятся на этом устройстве, их можно смотреть и без интернета.
+No two-player games yet ||| Hali ikki kishilik partiyalar yo'q ||| Партий вдвоём пока нет
+Finished games of two players on one device are kept here, also without the internet. ||| Bitta qurilmada ikki kishi o'ynagan tugallangan partiyalar shu yerda saqlanadi, internetsiz ham. ||| Здесь хранятся завершённые партии двух игроков на одном устройстве, даже без интернета.
+Two-player games are kept on this device only. They are unrated. ||| Ikki kishilik partiyalar faqat shu qurilmada saqlanadi. Ular reytingga ta'sir qilmaydi. ||| Партии вдвоём хранятся только на этом устройстве. Они не влияют на рейтинг.
+Unfinished game ||| Tugallanmagan partiya ||| Незавершённая партия
+Discard ||| O'chirish ||| Удалить
+Unrated · played on this device ||| Reytingsiz · shu qurilmada ||| Без рейтинга · на этом устройстве
+Redo ||| Qayta yurish ||| Повторить ход
+Online play ||| Onlayn o'yin ||| Игра онлайн
+Friends and online players ||| Do'stlar va onlayn o'yinchilar ||| Друзья и игроки онлайн
+Leaderboards and ratings ||| Reyting jadvallari va reytinglar ||| Таблицы лидеров и рейтинги
+Live games and broadcasts ||| Jonli o'yinlar va translyatsiyalar ||| Живые партии и трансляции
+Sign in and registration ||| Kirish va ro'yxatdan o'tish ||| Вход и регистрация

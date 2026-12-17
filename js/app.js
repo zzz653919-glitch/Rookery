@@ -3,11 +3,12 @@ import { store, currentStreak } from './store.js';
 import { icon, LOGO } from './ui/icons.js';
 import { $, $$, esc, toast, modal } from './ui/dom.js';
 import { engineClient } from './engine-client.js';
-import { loadRemoteContent } from './content.js';
-import { net, onAuth, loadSession, prefetchSession, logout, get, isOffline, serverSeen } from './net.js';
+import { loadRemoteContent, remote } from './content.js';
+import { net, onAuth, loadSession, prefetchSession, logout, get, isOffline, serverSeen, onConnection, watchConnection, checkConnection } from './net.js';
 import { connect, reconnect, onNotify } from './realtime.js';
 import { startSocial, onSocial } from './social.js';
-import { startSync, reconcileLevel } from './sync.js';
+import { startSync, reconcileLevel, syncNow, syncPending, onSyncState } from './sync.js';
+import { localGamesCount } from './local-games.js';
 import { startNative } from './push.js';
 import { startSiteTheme, prefetchSiteTheme } from './site-theme.js';
 import { openAuth, showAuthPrompt } from './auth-ui.js';
@@ -63,6 +64,12 @@ const VIEWS = {
   test: () => import('./views/placement.js'),
 };
 const FOCUS_ROUTES = new Set(['welcome', 'test']);
+// Pages that work without a connection (they run on this device). Every other page needs the server: while offline it
+// shows a short "needs the internet" card instead of a broken page, and opens by itself when the connection is back.
+const OFFLINE_VIEWS = new Set(['home', 'welcome', 'test', 'play', 'computer', 'local', 'puzzles', 'learn', 'lesson', 'openings', 'endgames', 'analysis', 'library', 'progress', 'settings']);
+// Pages left alone when the connection comes back (a game or an exercise in progress); the others are drawn again
+// with the server's data.
+const KEEP_ON_RECONNECT = new Set(['computer', 'local', 'analysis', 'puzzles', 'openings', 'endgames', 'test', 'welcome', 'game', 'stream']);
 // view name → which sidebar item is highlighted
 const NAV_OF = { news: 'world', computer: 'play', local: 'play', online: 'play', game: 'play', lesson: 'learn', openings: 'learn', endgames: 'learn', progress: 'profile', analysis: 'learn' };
 
@@ -88,7 +95,7 @@ export function parseRoute() {
 }
 
 const userCard = () => {
-  if (!net.available) return `<div class="user-card offline">${icon('wifioff', 18)}<div><b>${t('Offline mode')}</b><small>${t('Online features need the Mateo server')}</small></div></div>`;
+  if (!net.available) return `<div class="user-card offline">${icon('wifioff', 18)}<div><b>${t('Offline mode')}</b><small>${isOffline() ? t('Online features need the internet') : t('Online features need the Mateo server')}</small></div></div>`;
   if (!net.user) return `<div class="user-card guest"><div class="row"><button class="btn primary sm grow" id="btn-signin" type="button">${t('Sign in')}</button><button class="btn sm grow" id="btn-signup" type="button">${t('Sign up')}</button></div></div>`;
   const r = net.ratings; const best = r ? Math.max(r.bullet.rating, r.blitz.rating, r.rapid.rating, r.classical.rating) : 1200;
   return `<a class="user-card me" href="#/profile" title="${t('Profile')}">${avatarHtml(net.user, 40)}<div><b>${esc(net.user.username)}</b><small>${flag(net.user.country)} ${t('Rating')} ${best}</small></div></a>`;
@@ -232,13 +239,112 @@ function updateStreak() {
   $('#streak-sub').textContent = n ? t('Keep it going!') : t('Learn something today');
 }
 
-// While offline the whole page is dimmed and a bar says why some things are closed.
+// ---- offline mode ----------------------------------------------------------------------------------------------
+// A slim bar at the top says the app is offline (and whether changes wait to be synced); tapping it lists what works
+// without the internet. When the connection is back the bar turns green while the data syncs, then disappears.
+let netBarTimer = null;
+function netBar() {
+  let bar = document.getElementById('offline-bar');
+  if (!bar) {
+    bar = document.createElement('button'); bar.id = 'offline-bar'; bar.type = 'button'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-live', 'polite'); bar.hidden = true;
+    bar.onclick = () => { if (isOffline()) offlineSheet(); };
+    document.body.appendChild(bar);
+  }
+  return bar;
+}
+const showBar = (bar, on) => { bar.hidden = !on; document.documentElement.toggleAttribute('data-netbar', on); };
 function syncOffline() {
   const off = isOffline();
   document.documentElement.toggleAttribute('data-offline', off);
-  let bar = document.getElementById('offline-bar');
-  if (off && !bar) { bar = document.createElement('div'); bar.id = 'offline-bar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
-  if (bar) { bar.hidden = !off; bar.textContent = t('You are offline: lessons and online features are unavailable.'); }
+  const bar = netBar();
+  if (off) {
+    clearTimeout(netBarTimer);
+    showBar(bar, true); bar.dataset.state = 'off';
+    const note = net.user && syncPending() ? t('Will sync when the internet is back') : t('You are working offline');
+    bar.innerHTML = `${icon('wifioff', 15)}<b>${t('No internet connection')}</b><span>${note}</span><u>${t('Details')}</u>`;
+  } else if (bar.dataset.state === 'off') { showBar(bar, false); bar.dataset.state = ''; }
+}
+// state: 'syncing' | 'synced' | 'failed' | 'online' (connection back, nothing to sync)
+function showOnlineBar(state) {
+  if (isOffline()) return;
+  const bar = netBar();
+  clearTimeout(netBarTimer);
+  document.documentElement.removeAttribute('data-offline');
+  const text = { syncing: t('Syncing…'), synced: t('Synced'), failed: t('Sync failed — will try again'), online: '' }[state] || '';
+  showBar(bar, true); bar.dataset.state = state === 'failed' ? 'warn' : 'on';
+  bar.innerHTML = `${icon(state === 'syncing' ? 'refresh' : 'check', 15)}<b>${t('Back online')}</b>${text ? `<span>${text}</span>` : ''}`;
+  if (state !== 'syncing') netBarTimer = setTimeout(() => { if (!isOffline()) { showBar(bar, false); bar.dataset.state = ''; } }, state === 'failed' ? 6000 : 3000);
+}
+function offlineSheet() {
+  const saved = (store.get('games') || []).length + localGamesCount();
+  const ok = [['cpu', t('Play the computer'), '#/play/computer'], ['users', t('Two players, one device'), '#/play/local'], ['puzzle', t('Puzzles'), '#/puzzles'], ['target', t('Analysis board'), '#/analysis'], ['book', t('Saved games'), '#/library?source=computer'], ['gear', t('Settings'), '#/settings']];
+  const no = [t('Online play'), t('Friends and online players'), t('Tournaments'), t('Leaderboards and ratings'), t('Live games and broadcasts'), t('Sign in and registration'), t('Lessons')];
+  const m = modal(`<div class="offline-sheet"><div class="os-head">${icon('wifioff', 22)}<div><h2>${t('No internet connection')}</h2><p>${t('You are working offline')}</p></div></div>
+    ${saved ? `<p class="os-note">${icon('book', 16)} ${t('Saved games are available')} · ${t('{n} games', { n: saved })}</p>` : ''}
+    ${net.user && syncPending() ? `<p class="os-note">${icon('refresh', 16)} ${t('Will sync when the internet is back')}</p>` : ''}
+    <h3>${t('Works offline')}</h3><div class="os-list">${ok.map(([ic, l, href]) => `<a href="${href}" data-close>${icon(ic, 18)}<span>${esc(l)}</span></a>`).join('')}</div>
+    <h3>${t('Needs the internet')}</h3><ul class="os-off">${no.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    <div class="btn-row"><button class="btn primary" id="os-retry" type="button">${icon('refresh', 16)} ${t('Check the connection')}</button><button class="btn ghost" type="button" data-close>${t('Close')}</button></div></div>`);
+  m.el.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => m.close()));
+  m.el.querySelector('#os-retry').onclick = async (e) => { e.currentTarget.disabled = true; const ok2 = await checkConnection(); if (ok2) m.close(); else { e.currentTarget.disabled = false; toast(t('Still no connection'), 'bad'); } };
+}
+// shown instead of a page that needs the server
+function offlinePage() {
+  return `<div class="empty offline-page"><div class="big">📡</div><h3>${t('This page needs an internet connection')}</h3>
+    <p>${t('It opens by itself as soon as the connection is back. Meanwhile you can play the computer, solve puzzles and review your saved games.')}</p>
+    <div class="btn-row" style="justify-content:center"><button class="btn primary" type="button" data-net-retry>${icon('refresh', 16)} ${t('Try again')}</button><a class="btn" href="#/play/computer">${t('Play the computer')}</a><a class="btn" href="#/puzzles">${t('Puzzles')}</a><a class="btn ghost" href="#/library?source=computer">${t('Saved games')}</a></div></div>`;
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('[data-net-retry]'); if (!b) return;
+  b.disabled = true; if (!(await checkConnection())) { b.disabled = false; toast(t('Still no connection'), 'bad'); }
+});
+
+// Online features (live updates, account sync, friends) start once, at start-up or when an app that opened offline
+// meets the server for the first time.
+let onlineStarted = false;
+function startOnline() {
+  if (onlineStarted) return;
+  onlineStarted = true;
+  connect(); startSync(); startSocial();
+  let uid = net.user?.id ?? null;
+  onAuth(() => { const n = net.user?.id ?? null; if (n !== uid) { uid = n; reconnect(); } });
+}
+let levelHook = false;
+async function startLevelSync() {
+  await reconcileLevel();
+  if (levelHook) return;
+  levelHook = true;
+  onAuth(async () => {
+    if (!net.user) return;
+    const before = !!store.get('profile').onboarded;
+    const done = await reconcileLevel();
+    if (!before && done && (FOCUS_ROUTES.has(parseRoute().name) || parseRoute().name === 'home')) navigate('/home', { replace: true }); // signed in to an account that already has a level
+  });
+}
+// The connection is back: no page reload (a game in progress stays as it is). The session is asked for again, live
+// updates reconnect, pages that needed the server are drawn again, and what was done offline is synced.
+let reconnecting = false;
+async function backOnline() {
+  if (reconnecting) return;
+  reconnecting = true;
+  try {
+    const first = !net.available;
+    if (first) { remote.available = true; remote.down = false; } // the app opened offline: the server is there after all
+    await loadSession();
+    if (!net.available || isOffline()) { syncOffline(); return; }
+    if (first) { await startLevelSync(); startOnline(); } else reconnect();
+    renderUser(); pollBadges(); refreshAdminLinks(true);
+    const r = parseRoute();
+    if (!KEEP_ON_RECONNECT.has(r.name) && !FOCUS_ROUTES.has(r.name)) route();
+    if (!net.user) { showOnlineBar('online'); return; }
+    showOnlineBar('syncing');
+    const res = await syncNow();
+    showOnlineBar(res === false ? 'failed' : 'synced');
+  } finally { reconnecting = false; }
+}
+function wentOffline() {
+  syncOffline();
+  renderUser();
 }
 
 async function route() {
@@ -267,6 +373,12 @@ async function route() {
   document.body.dataset.route = r.name;
 
   try {
+    if (isOffline() && !OFFLINE_VIEWS.has(r.name)) {
+      const view = document.createElement('div'); view.className = 'view';
+      view.innerHTML = offlinePage(); mount.innerHTML = ''; mount.appendChild(view);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     const mod = await VIEWS[r.name]();
     if (token !== navToken) return; // a newer navigation started
     const view = document.createElement('div');
@@ -321,17 +433,9 @@ async function boot() {
   ]);
   await store.init();              // after the content: the admin's default appearance settings become this store's defaults
   await loadSession();
-  if (net.available) {
-    await reconcileLevel();
-    onAuth(async () => {
-      if (!net.user) return;
-      const before = !!store.get('profile').onboarded;
-      const done = await reconcileLevel();
-      if (!before && done && (FOCUS_ROUTES.has(parseRoute().name) || parseRoute().name === 'home')) navigate('/home', { replace: true }); // signed in to an account that already has a level
-    });
-  }
+  if (net.available) await startLevelSync();
   startNative(); // inside the Android / iOS / desktop app: deep links, back button, keeping notifications registered
-  if (net.available) { connect(); startSync(); startSocial(); let uid = net.user?.id ?? null; onAuth(() => { const n = net.user?.id ?? null; if (n !== uid) { uid = n; reconnect(); } }); }
+  if (net.available) startOnline();
   if (reconcileLanguage()) { location.reload(); return; } // saved language differs from the early hint (e.g. restored backup)
   await applyBundledTranslations(getLang());
   installErrorReporting();
@@ -340,8 +444,9 @@ async function boot() {
   buildShell();
   startSiteTheme();
   syncOffline();
-  window.addEventListener('offline', syncOffline);
-  window.addEventListener('online', () => { if (serverSeen() && !net.available) { location.reload(); return; } syncOffline(); });
+  watchConnection();
+  onConnection((online) => { if (online) backOnline(); else wentOffline(); });
+  onSyncState(() => { if (isOffline()) syncOffline(); });
   engineClient.start();
   startRouter(route);
   await route();

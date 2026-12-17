@@ -35,8 +35,13 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   const base = new URL('./', self.registration.scope).pathname;
   const path = url.pathname.slice(base.length);
-  // Never cache the optional admin server's API or the /admin panel; they must always reach the network.
-  if (path.startsWith('api/') || path === 'admin' || path.startsWith('admin/')) return;
+  // Never cache the optional admin server's API or the /admin panel; they must always reach the network. (Private API
+  // answers are never stored by this worker.) Opening the admin panel without a connection shows the offline page.
+  if (path.startsWith('api/')) return;
+  if (path === 'admin' || path.startsWith('admin/')) {
+    if (req.mode === 'navigate') event.respondWith(fetch(req).catch(async () => (await caches.match('offline.html')) || Response.error()));
+    return;
+  }
   // Piece images uploaded through the admin panel: cached on first use so custom piece sets also work offline.
   if (path.startsWith('uploads/')) {
     event.respondWith((async () => {
@@ -72,7 +77,7 @@ self.addEventListener('fetch', (event) => {
   }
   // Page addresses (/uz/play, /ru/learn/...) are all the one-page app: the installed copy opens them, also offline.
   if (req.mode === 'navigate' && /^(uz|ru|en)(\/|$)/.test(path)) {
-    event.respondWith((async () => (await caches.match('index.html')) || fetch(req))());
+    event.respondWith((async () => (await caches.match('index.html')) || fetch(req).catch(async () => (await caches.match('offline.html')) || Response.error()))());
     return;
   }
   event.respondWith((async () => {
@@ -82,9 +87,9 @@ self.addEventListener('fetch', (event) => {
       const res = await fetch(req);
       return res;
     } catch (e) {
-      // offline navigation -> app shell
+      // offline navigation -> app shell (or the offline page if even that is missing)
       if (req.mode === 'navigate') {
-        const shell = await caches.match('index.html');
+        const shell = (await caches.match('index.html')) || (await caches.match('offline.html'));
         if (shell) return shell;
       }
       throw e;
