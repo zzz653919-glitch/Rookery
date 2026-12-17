@@ -38,7 +38,7 @@ const SVG_FRAMES = {
 // id → [height / width, centre x, centre y, radius] of the inner circle, as fractions of the picture's width/height.
 export const FRAME_IMAGES = {
   bronze: [0.9882, 0.5006, 0.5363, 0.3006], silver: [0.9661, 0.4972, 0.5322, 0.2789], gold: [0.9021, 0.4933, 0.5383, 0.2433],
-  platinum: [0.9167, 0.4401, 0.5142, 0.2214], diamond: [0.9301, 0.5704, 0.5179, 0.2131], master: [0.9128, 0.5621, 0.4556, 0.2033],
+  platinum: [0.9167, 0.5015, 0.5167, 0.258], diamond: [0.9301, 0.502, 0.5134, 0.258], master: [0.9128, 0.503, 0.455, 0.255],
   grandmaster: [0.9269, 0.5058, 0.4896, 0.2154], legendary: [0.8644, 0.4753, 0.4635, 0.1514],
   elite: [0.988, 0.4685, 0.5246, 0.259], champion: [0.9688, 0.4379, 0.5085, 0.2188], royal: [0.9879, 0.5109, 0.5192, 0.2433],
   legend: [0.9795, 0.4668, 0.4912, 0.2166], podium: [0.9291, 0.4705, 0.4852, 0.1765], 'grand-champion': [0.8622, 0.5385, 0.4873, 0.1869],

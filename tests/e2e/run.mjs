@@ -360,9 +360,7 @@ async function takeTest(page, correctFn) {
   await page.reload(); await ready(page);
   const s = await getStore(page, 'settings');
   check('settings persist after reload', s.boardTheme === 'walnut' && s.pieceTheme === 'emerald' && s.coords === false);
-  const eng = await page.textContent('#eng-status');
-  await page.waitForFunction(() => /ready/i.test(document.querySelector('#eng-status')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
-  check('engine status reports the bundled engine', /ready/i.test(await page.textContent('#eng-status')), eng);
+  check('settings no longer show the engine and offline-cache card', !(await page.$('#eng-status')) && !(await page.$('#seg-engine')));
   const dl = page.waitForEvent('download');
   await page.click('#export'); const d = await dl;
   check('backup export downloads a JSON file', d.suggestedFilename() === 'rookery-backup.json');
