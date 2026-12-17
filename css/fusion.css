@@ -353,3 +353,19 @@ html[data-offline] body { padding-top: 30px; }
 .join-by-code .row { flex-wrap: nowrap; gap: 10px; }
 .join-code-in { flex: 1 1 auto; min-width: 0; text-transform: uppercase; font: 700 1.15rem var(--mono, ui-monospace, monospace); letter-spacing: .18em; text-align: center; }
 .join-by-code .err { margin: 8px 0 0; }
+
+/* ---- phones held sideways (short landscape screens) ----
+   The bottom bar becomes a slim rail on the right and the top bar scrolls away, so the full height is left for the
+   board; board and side panel sit next to each other and the board is sized by the screen height. */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 540px) {
+  .topbar { position: static; }
+  .bottomnav { left: auto !important; right: max(8px, env(safe-area-inset-right)) !important; top: 8px !important; bottom: 8px !important; width: 86px;
+    grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: minmax(0, 1fr); align-content: stretch; border-radius: 20px; padding: 4px; }
+  .bottomnav > a, .bottomnav > button { min-height: 0; padding-block: 2px; }
+  .bottomnav span { font-size: .58rem !important; white-space: nowrap; letter-spacing: 0; }
+  .view { padding: 12px calc(106px + env(safe-area-inset-right)) 20px max(14px, env(safe-area-inset-left)); }
+  .toasts { right: 106px; bottom: 12px; }
+  .play-layout, .lesson-layout { grid-template-columns: max-content minmax(220px, 1fr); gap: 16px; --board-max: max(200px, calc(100dvh - 150px)); }
+  .play-layout .board-wrap { min-width: 0; width: var(--board-max); }
+  .lesson-layout .board-wrap { width: var(--board-max); }
+}

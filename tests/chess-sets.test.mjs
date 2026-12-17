@@ -79,22 +79,3 @@ test('every release reaches returning visitors: the worker is registered with th
   assert.match(app, /register\(version \? `sw\.js\?v=\$\{encodeURIComponent\(version\)\}` : 'sw\.js'\)/);
   assert.match(app, /fetch\('precache\.json', \{ cache: 'no-store' \}\)/);
 });
-
-test('glazed holiday sets: painted motifs and gold trim draw for every piece', () => {
-  const glazed = SET_IDS.filter((id) => CHESS_SETS[id].pieces.white.motif);
-  assert.ok(glazed.length >= 15, `${glazed.length} sets have painted pieces`);
-  for (const id of glazed) for (const c of ['w', 'b']) {
-    const m = CHESS_SETS[id].pieces[c === 'w' ? 'white' : 'black'];
-    assert.ok(m.motif && m.mc && m.z > 0 && m.z <= 1, `${id} ${c}: motif, colour and glaze`);
-    for (const t of TYPES) {
-      const svg = setPieceSvg(t, c, CHESS_SETS[id]);
-      const pid = svg.match(/id="(ps\d+-)b"/)[1];
-      assert.ok(svg.includes(`<pattern id="${pid}m"`) && svg.includes(`url(#${pid}m)`), `${id} ${c}${t}: motif painted`);
-      assert.ok(svg.includes(`url(#${pid}z)`) || svg.includes(`url(#${pid}zr)`), `${id} ${c}${t}: glazed`);
-      assert.doesNotMatch(svg, /NaN|undefined|Infinity/, `${id} ${c}${t}`);
-    }
-  }
-  // gold trim: collars in the accent metal; trim 'all' also the base
-  const k = setPieceSvg('k', 'w', CHESS_SETS['new-year']);
-  assert.ok((k.match(/url\(#ps\d+-a\)/g) || []).length >= 4, 'new-year king has gold collars, rim and base');
-});

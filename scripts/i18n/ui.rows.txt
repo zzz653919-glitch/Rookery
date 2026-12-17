@@ -1491,29 +1491,17 @@ The placement result is too large. ||| Darajani aniqlash natijasi juda katta. ||
 Unknown theme. ||| Noma'lum mavzu. ||| Неизвестная тема.
 Invalid code. ||| Noto'g'ri kod. ||| Неверный код.
 Frost Crystal ||| Ayozli billur ||| Морозный хрусталь
-Frosted ice-glass board; glazed ice-white and sapphire pieces painted with snowflakes. ||| Muzli shisha doska; qor parchalari chizilgan, sirlangan muz-oq va zangori figuralar. ||| Доска из морозного стекла; глазурованные ледяно-белые и сапфировые фигуры, расписанные снежинками.
 Botanical Garden ||| Nabototlar bog'i ||| Ботанический сад
-Linen and moss board; glazed blush-pink and raspberry pieces painted with flowers, with leaves. ||| Zig'ir va mox rangidagi doska; gullar chizilgan, barglari bor, sirlangan och pushti va malina rang figuralar. ||| Доска цвета льна и мха; глазурованные нежно-розовые и малиновые фигуры с цветочной росписью и листьями.
 Riviera Brass ||| Riviera jezi ||| Латунь Ривьеры
-Travertine and turquoise ceramic tiles; glossy gold and royal-blue art-deco pieces with gold trim. ||| Travertin va firuza sopol doska; oltin hoshiyali, yaltiroq oltin va to'q ko'k art-deko figuralar. ||| Керамическая доска из травертина и бирюзы; глянцевые золотые и королевско-синие фигуры ар-деко с золотой отделкой.
 Amber Woodcarver ||| Qahrabo naqqoshi ||| Янтарный резчик
-Hand-carved maple and walnut board; glossy amber and black pieces painted with maple leaves. ||| Qo'lda o'yilgan zarang va yong'oq doska; zarang barglari chizilgan, yaltiroq qahrabo va qora figuralar. ||| Резная доска из клёна и ореха; глянцевые янтарные и чёрные фигуры, расписанные кленовыми листьями.
 Midnight Crystal ||| Tungi billur ||| Полночный хрусталь
-Polished silver and midnight-crystal board; white porcelain and black lacquer pieces with gold trim and stars. ||| Sayqallangan kumush va tungi billur doska; oltin hoshiya va yulduzli oq chinni va qora lak figuralar. ||| Доска из полированного серебра и полуночного хрусталя; фигуры из белого фарфора и чёрного лака с золотой отделкой и звёздами.
 Velvet Ornament ||| Baxmal bezak ||| Бархатный орнамент
-Cream and evergreen velvet board in a red lacquer frame; white porcelain pieces with holly and red lacquer pieces with gold. ||| Qizil lak ramkali krem va yashil baxmal doska; shamshod chizilgan oq chinni va oltinli qizil lak figuralar. ||| Кремово-зелёная бархатная доска в красной лаковой раме; белые фарфоровые фигуры с остролистом и красные лаковые с золотом.
 Rose Quartz ||| Pushti kvars ||| Розовый кварц
-Rose-quartz and crimson lacquer board with rose-gold trim; white porcelain and wine-red pieces painted with hearts. ||| Pushti kvars va qirmizi lak doska, pushti-oltin hoshiya; yuraklar chizilgan oq chinni va to'q qizil figuralar. ||| Доска из розового кварца и малинового лака с отделкой из розового золота; белые фарфоровые и винно-красные фигуры с сердечками.
 Pearl & Mimosa ||| Marvarid va mimoza ||| Жемчуг и мимоза
-Mother-of-pearl and lilac silk board; white porcelain and orchid-pink pieces painted with flowers. ||| Sadaf va och binafsha ipak doska; gullar chizilgan oq chinni va orxideya-pushti figuralar. ||| Доска из перламутра и сиреневого шёлка; белые фарфоровые и орхидейно-розовые фигуры с цветочной росписью.
 Samarkand Majolica ||| Samarqand koshinlari ||| Самаркандская майолика
-Turquoise and lapis ceramic board; white and emerald glazed pieces painted with tulips, with gold trim. ||| Firuza va lojuvard sopol doska; lolalar chizilgan, oltin hoshiyali oq va zumrad sirlangan figuralar. ||| Керамическая доска из бирюзы и лазурита; белые и изумрудные глазурованные фигуры с тюльпанами и золотой отделкой.
 Pop-Art Jester ||| Pop-art masxaraboz ||| Поп-арт шут
-Bright pop-art board in a candy-colour frame; candy-gloss jester pieces in harlequin diamonds. ||| Konfet rang ramkali yorqin pop-art doska; arlekin romblari bilan konfetdek yaltiroq masxaraboz figuralar. ||| Яркая поп-арт доска в конфетной раме; глянцевые фигуры-шуты в ромбах арлекина.
 River Stone ||| Daryo toshi ||| Речной камень
-Moss and recycled-paper board; glazed white and ocean-blue pebble pieces painted with continents. ||| Mox va qayta ishlangan qog'oz doska; qit'alar chizilgan, sirlangan oq va okean-ko'k tosh figuralar. ||| Доска из мха и переработанной бумаги; глазурованные белые и океанско-синие фигуры-камни с материками.
 Toy Box ||| O'yinchoq quti ||| Коробка с игрушками
-Rainbow toy-block board with a crayon frame; glossy white and blue toy pieces painted with stars. ||| Qalamchalar ramkali kamalak o'yinchoq doska; yulduzlar chizilgan, yaltiroq oq va ko'k o'yinchoq figuralar. ||| Радужная доска из кубиков в раме из мелков; глянцевые белые и синие игрушечные фигуры со звёздами.
 Grandmaster Marble ||| Grossmeyster marmari ||| Гроссмейстерский мрамор
 White and rosso stone board with gold inlay; tournament boxwood and ebony pieces with gold crowns. ||| Oltin hoshiyali oq va qizil tosh doska; oltin tojli shamshod va qora daraxtdan turnir figuralari. ||| Доска из белого и красного камня с золотой окантовкой; турнирные фигуры из самшита и эбена с золотыми коронами.
 Chalk & Pencil ||| Bo'r va qalam ||| Мел и карандаш
@@ -1523,11 +1511,8 @@ Aged parchment and plum board in an iron frame; bone and obsidian gothic pieces.
 Harvest Table ||| Hosil dasturxoni ||| Стол урожая
 Oat and sage board in a honey-wood frame; oat-cream and copper pottery pieces with acorns and wheat. ||| Asal rang yog'och ramkadagi suli va shalfey rang doska; yong'oqcha va bug'doyli qaymoqrang hamda mis rang sopol figuralar. ||| Доска цвета овса и шалфея в раме медового дерева; керамические фигуры цвета овса и меди с желудями и пшеницей.
 Lantern Night ||| Fonusli tun ||| Ночь фонарей
-Ivory and night-indigo board in a gold frame; ivory and emerald minaret pieces with gold trim and crescents. ||| Oltin ramkali fil suyagi va tungi indigo doska; oltin hoshiya va hilollar bilan fil suyagi va zumrad minora figuralar. ||| Доска цвета слоновой кости и ночного индиго в золотой раме; фигуры-минареты из слоновой кости и изумруда с золотом и полумесяцами.
 Emerald Palace ||| Zumrad saroy ||| Изумрудный дворец
-Champagne satin and burgundy velvet board in a gold frame; white porcelain and deep-emerald pieces with gold diamonds. ||| Oltin ramkali shampan atlas va bordo baxmal doska; oltin romblar bilan oq chinni va to'q zumrad figuralar. ||| Доска из атласа цвета шампанского и бордового бархата в золотой раме; белые фарфоровые и тёмно-изумрудные фигуры с золотыми ромбами.
 Desert Sandstone ||| Sahro qumtoshi ||| Пустынный песчаник
-Sand and teal stone board in a bronze frame; white porcelain and black lacquer pieces with gold eight-point stars. ||| Bronza ramkali qum va moviy tosh doska; sakkiz qirrali oltin yulduzlar bilan oq chinni va qora lak figuralar. ||| Доска из песчаника и бирюзового камня в бронзовой раме; фигуры из белого фарфора и чёрного лака с золотыми восьмиконечными звёздами.
 The game has moved on: your board now shows the latest position. ||| O'yin oldinga ketdi: doskangizda endi so'nggi pozitsiya ko'rsatilmoqda. ||| Партия уже продолжилась: на доске теперь последняя позиция.
 Your progress is being saved from another device. Try again. ||| Progressingiz boshqa qurilmadan saqlanmoqda. Qaytadan urinib ko'ring. ||| Ваш прогресс сохраняется с другого устройства. Попробуйте ещё раз.
 That device is not signed in. ||| Bu qurilmada akkauntga kirilmagan. ||| На этом устройстве вход не выполнен.
@@ -1810,3 +1795,18 @@ Navruz Tulips ||| Navro'z lolalari ||| Тюльпаны Навруза
 Spring Blossom ||| Bahor gullari ||| Весеннее цветение
 Summer Beach ||| Yozgi sohil ||| Летний пляж
 Autumn Leaves ||| Kuz barglari ||| Осенние листья
+Bright pop-art board in a candy-colour frame; candy-gloss toy pieces in jester caps. ||| Konfet rangli ramkadagi yorqin pop-art doska; masxaraboz qalpoqli, konfetdek yaltiroq figuralar. ||| Яркая доска в стиле поп-арт в конфетной раме; глянцевые, как конфеты, фигуры в шутовских колпаках.
+Turquoise and lapis ceramic board; white ceramic and pomegranate-glaze pieces with tulips. ||| Feruza va lojuvard sopol doska; lolali oq sopol va anor rang sirlangan figuralar. ||| Бирюзовая и лазуритовая керамическая доска; фигуры из белой керамики и гранатовой глазури с тюльпанами.
+Travertine and turquoise ceramic tiles with art-deco brass pieces. ||| Travertin va feruza rang sopol plitkalar, ar-deko uslubidagi jez figuralar. ||| Травертин и бирюзовая керамическая плитка, латунные фигуры в стиле ар-деко.
+Mother-of-pearl and lilac silk board; pearl and amethyst art-deco pieces. ||| Sadaf va nafarmon ipak doska; ar-deko uslubidagi marvarid va ametist figuralar. ||| Доска из перламутра и сиреневого шёлка; жемчужные и аметистовые фигуры в стиле ар-деко.
+Ivory and night-indigo board in a gold frame; ivory and onyx minaret pieces with lanterns and crescents. ||| Oltin ramkadagi fil suyagi rang va tungi lojuvard doska; fonus va hilolli, minoradek fil suyagi hamda oniks figuralar. ||| Доска цвета слоновой кости и ночного индиго в золотой раме; фигуры-минареты из слоновой кости и оникса с фонарями и полумесяцами.
+Polished silver and midnight-crystal board with silver and champagne-gold pieces. ||| Sayqallangan kumush va tungi billur doska, kumush hamda shampan-oltin figuralar. ||| Доска из полированного серебра и полуночного хрусталя, фигуры из серебра и золота шампань.
+Rainbow toy-block board with a crayon frame; glossy plastic toy pieces with balloons. ||| Rangli qalam ramkali kamalak kubiklar doskasi; sharchali yaltiroq plastik o'yinchoq figuralar. ||| Радужная доска из кубиков в рамке цвета мелков; глянцевые пластиковые фигуры-игрушки с шариками.
+Hand-carved maple and walnut board with chunky wooden pieces and amber inlays. ||| Zarang va yong'oq yog'ochidan o'yib ishlangan doska, qahrabo ko'zli yirik yog'och figuralar. ||| Резная доска из клёна и ореха, массивные деревянные фигуры с янтарными вставками.
+Cream and evergreen velvet board in a red lacquer frame; pearl and ruby-glass ornament pieces. ||| Qizil lak ramkadagi qaymoqrang va yashil baxmal doska; marvarid va yoqut-oyna o'yinchoq-bezak figuralar. ||| Кремовая и зелёная бархатная доска в красной лаковой раме; фигуры-игрушки из жемчуга и рубинового стекла.
+Champagne satin and burgundy velvet board in a gold frame; white-marble and malachite pieces with pearls and a crescent. ||| Oltin ramkadagi shampan rang atlas va bordo baxmal doska; marvarid va hilolli oq marmar hamda malaxit figuralar. ||| Доска из атласа цвета шампань и бордового бархата в золотой раме; фигуры из белого мрамора и малахита с жемчугом и полумесяцем.
+Linen and moss board; porcelain and cherry-wood pieces with leaves. ||| Zig'ir mato va mox rang doska; barglar bilan bezatilgan chinni va olcha yog'ochidan figuralar. ||| Доска цвета льна и мха; фигуры из фарфора и вишнёвого дерева с листьями.
+Moss and recycled-paper board; smooth river-stone pieces with sprouts. ||| Mox va qayta ishlangan qog'oz rang doska; nihol o'sib chiqqan silliq daryo toshi figuralar. ||| Доска цвета мха и переработанной бумаги; гладкие фигуры из речного камня с ростками.
+Rose-quartz and crimson lacquer board with rose-gold trim; porcelain and onyx pieces with hearts. ||| Pushti-oltin hoshiyali pushti kvars va to'q qizil lak doska; yurakchali chinni va oniks figuralar. ||| Доска из розового кварца и малинового лака с отделкой из розового золота; фигуры из фарфора и оникса с сердечками.
+Frosted ice-glass board with frozen crystal pieces. ||| Muzlagan oyna-muz doska va muz billuridan figuralar. ||| Доска из матового ледяного стекла и фигуры из замёрзшего хрусталя.
+Sand and teal stone board in a bronze frame; alabaster and bronze carved pieces. ||| Bronza ramkadagi qum va feruza rang tosh doska; o'yma naqshli alebastr hamda bronza figuralar. ||| Доска из песочного и бирюзового камня в бронзовой раме; резные фигуры из алебастра и бронзы.

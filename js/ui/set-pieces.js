@@ -3,9 +3,7 @@
 //   • a silhouette family  – the bodies, collars, base and knight (regal, faceted, slender, ornate, minaret, chunky,
 //                            toy, gothic, deco, pebble);
 //   • head styles          – pawn head, bishop head, queen crown, king topper and rook battlement;
-//   • materials            – white / black body material (glass, metal, wood, marble, ceramic, …) and accent metals,
-//                            optionally glazed (a sharp porcelain highlight), with gold trim on the collars and base
-//                            and a hand-painted motif (snowflakes, hearts, flowers, harlequin diamonds …) on the body.
+//   • materials            – white / black body material (glass, metal, wood, marble, ceramic, …) and accent metals.
 // Every piece keeps the 0 0 100 100 box and the baseline of the standard set, so sizes, hit areas, dragging and
 // animations are exactly the same as with the standard pieces.
 
@@ -47,51 +45,6 @@ const leafPath = (x, y, len, w, deg) => {
   return `M${pt([x, y])} Q${pt(m1)} ${pt(tip)} Q${pt(m2)} ${pt([x, y])} Z`;
 };
 
-// ------------------------------------------------------------------ painted motifs
-// One tile of T×T units with a main motif in its middle and a small one on its corners (a staggered, hand-painted
-// look). The tile is placed so a main motif sits on the piece's centre line, drawn 1.3× (ms) its size. c = main colour, c2 = second colour,
-// e = outline colour.
-const T = 24, H = T / 2;
-const MOTIFS = {
-  lozenge: (c, c2, e) => `<path d="M${H} ${H - 4.6}L${H + 2.8} ${H}L${H} ${H + 4.6}L${H - 2.8} ${H}Z" fill="${c}" stroke="${e}" stroke-width=".45"/><path d="M${H} ${H - 2}L${H + 1.2} ${H}L${H} ${H + 2}L${H - 1.2} ${H}Z" fill="${c2}"/>`
-    + corners((x, y) => `<circle cx="${x}" cy="${y}" r="1.1" fill="${c}"/>`),
-  snowflake: (c) => {
-    let d = '';
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI / 3, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux;
-      d += `M${H} ${H}L${n(H + ux * 5)} ${n(H + uy * 5)}`;
-      const bx = H + ux * 3, by = H + uy * 3;
-      d += `M${n(bx)} ${n(by)}L${n(bx + ux * 1.4 + px * 1.3)} ${n(by + uy * 1.4 + py * 1.3)}M${n(bx)} ${n(by)}L${n(bx + ux * 1.4 - px * 1.3)} ${n(by + uy * 1.4 - py * 1.3)}`;
-    }
-    return `<path d="${d}" stroke="${c}" stroke-width=".8" stroke-linecap="round" fill="none"/>` + corners((x, y) => `<circle cx="${x}" cy="${y}" r=".9" fill="${c}"/>`);
-  },
-  heart: (c, c2, e) => `<path d="${heartPath(H, H, 3.6)}" fill="${c}" stroke="${e}" stroke-width=".4"/>` + corners((x, y) => `<path d="${heartPath(x, y, 1.6)}" fill="${c2}"/>`),
-  flower: (c, c2, e) => {
-    let t = `<path d="${leafPath(H, H, 6.2, 1.6, 140)}" fill="${c2}"/><path d="${leafPath(H, H, 6.2, 1.6, 40)}" fill="${c2}"/>`;
-    for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180; t += `<circle cx="${n(H + Math.cos(a) * 2)}" cy="${n(H + Math.sin(a) * 2)}" r="1.75" fill="${c}" stroke="${e}" stroke-width=".3"/>`; }
-    return t + `<circle cx="${H}" cy="${H}" r="1.1" fill="#ffd84a"/>` + corners((x, y) => `<circle cx="${x}" cy="${y}" r="1" fill="${c}"/>`);
-  },
-  tulip: (c, c2, e) => `<path d="M${H} ${H + 6}V${H + 1}" stroke="${c2}" stroke-width=".9"/><path d="${leafPath(H, H + 5, 4, 1.1, 230)}" fill="${c2}"/>`
-    + `<path d="M${H - 2.6} ${H - 3}L${H - 1.2} ${H - 1.4}L${H} ${H - 3.4}L${H + 1.2} ${H - 1.4}L${H + 2.6} ${H - 3}Q${H + 2.8} ${H + 1.6} ${H} ${H + 1.6}Q${H - 2.8} ${H + 1.6} ${H - 2.6} ${H - 3}Z" fill="${c}" stroke="${e}" stroke-width=".35"/>`
-    + corners((x, y) => `<circle cx="${x}" cy="${y}" r=".9" fill="${c}"/>`),
-  maple: (c, c2, e) => `<path d="${starPath(H, H - 0.4, 4.4, 1.9, 5)}" fill="${c}" stroke="${e}" stroke-width=".35" stroke-linejoin="round"/><path d="M${H} ${H + 1}V${H + 4.4}" stroke="${e}" stroke-width=".55"/>`
-    + corners((x, y) => `<path d="${starPath(x, y, 1.6, 0.7, 5)}" fill="${c2}"/>`),
-  holly: (c, c2) => `<path d="${leafPath(H, H, 5.6, 1.8, 200)}" fill="${c2}"/><path d="${leafPath(H, H, 5.6, 1.8, -20)}" fill="${c2}"/>`
-    + [[-1, -0.6], [1, -0.6], [0, 0.9]].map(([dx, dy]) => `<circle cx="${n(H + dx)}" cy="${n(H + dy)}" r="1.15" fill="${c}"/>`).join('')
-    + corners((x, y) => `<circle cx="${x}" cy="${y}" r=".95" fill="${c}"/>`),
-  harlequin: (c) => `<path d="M${H} 0L${T} ${H}L${H} ${T}L0 ${H}Z" fill="${c}"/>`,
-  star: (c, c2, e) => `<path d="${starPath(H, H, 4, 1.7, 5)}" fill="${c}" stroke="${e}" stroke-width=".35" stroke-linejoin="round"/>` + corners((x, y) => `<path d="${starPath(x, y, 1.6, 0.7, 5)}" fill="${c2}"/>`),
-  crescent: (c, c2) => `<path d="M${H + 1.4} ${H - 4}A4.2 4.2 0 1 0 ${H + 1.4} ${H + 4}A3.3 3.3 0 1 1 ${H + 1.4} ${H - 4}Z" fill="${c}"/><path d="${starPath(H + 2.4, H - 0.4, 1.5, 0.65, 5)}" fill="${c2}"/>`
-    + corners((x, y) => `<circle cx="${x}" cy="${y}" r=".8" fill="${c2}"/>`),
-  star8: (c, c2, e) => `<path d="${starPath(H, H, 4.2, 2.6, 8, -90)}" fill="${c}" stroke="${e}" stroke-width=".35"/><circle cx="${H}" cy="${H}" r="1.2" fill="${c2}"/>` + corners((x, y) => `<circle cx="${x}" cy="${y}" r=".9" fill="${c}"/>`),
-  globe: (c, c2) => `<path d="M3 7C6 3 11 4 12 7S9 13 6 12S1 10 3 7Z" fill="${c2}"/><path d="M14 14C17 11 22 12 22 16S18 21 15 20S12 16 14 14Z" fill="${c2}"/>`
-    + `<path d="M0 ${H + 4}C5 ${H + 1} 9 ${H + 7} 14 ${H + 4}S21 ${H + 6} ${T} ${H + 3}" stroke="${c}" stroke-width="1.6" fill="none"/><path d="M0 3C6 0 10 5 16 2S22 1 ${T} 2" stroke="${c}" stroke-width="1.2" fill="none"/>`,
-  sun: (c, c2) => { let t = `<circle cx="${H}" cy="${H}" r="2.3" fill="${c}"/>`; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; t += `<path d="M${n(H + Math.cos(a) * 3.2)} ${n(H + Math.sin(a) * 3.2)}L${n(H + Math.cos(a) * 4.8)} ${n(H + Math.sin(a) * 4.8)}" stroke="${c}" stroke-width=".8" stroke-linecap="round"/>`; }
-    return t + corners((x, y) => `<path d="M${x - 1.6} ${y}q.8-.9 1.6 0t1.6 0" stroke="${c2}" stroke-width=".6" fill="none"/>`); },
-};
-// the small motif on the four corners of a tile (a quarter on each, which joins into one between tiles)
-function corners(f) { return [[0, 0], [T, 0], [0, T], [T, T]].map(([x, y]) => f(x, y)).join(''); }
-
 // ------------------------------------------------------------------ materials
 const TEX = {
   grain: (c) => `<pattern id="@t" width="11" height="44" patternUnits="userSpaceOnUse"><path d="M2.5 0 C4.5 11 0.5 22 2.5 44 M7.5 0 C5.5 14 9.5 27 7.5 44 M10 0 C9 18 11 30 10 44" stroke="${c}" stroke-width=".7" fill="none"/></pattern>`,
@@ -119,10 +72,7 @@ function defs(id, m, A, A2) {
     <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1">${st(0, '#fff', 0.16)}${st(0.4, '#fff', 0)}${st(0.72, '#000', 0)}${st(1, '#000', 0.2)}</linearGradient>
     <radialGradient id="${id}r" cx=".36" cy=".3" r=".8">${st(0, m.g || '#fff', Math.min(1, (m.gs ?? 0.5) + 0.35))}${st(0.24, hi)}${st(0.64, mid)}${st(1, sh)}</radialGradient>
     <radialGradient id="${id}g" cx=".5" cy=".5" r=".5">${st(0, '#000', 0.4)}${st(1, '#000', 0)}</radialGradient>
-    ${metal('a', A.c)}${metal('c', (A2 || A).c)}${tex}${m.z ? `
-    <linearGradient id="${id}z" x1="0" y1="0" x2="1" y2="0">${st(0.13, '#fff', 0)}${st(0.2, '#fff', m.z)}${st(0.24, '#fff', m.z * 0.85)}${st(0.31, '#fff', 0)}${st(0.8, '#fff', 0)}${st(0.88, '#fff', m.z * 0.3)}${st(0.93, '#fff', 0)}</linearGradient>
-    <radialGradient id="${id}zr" cx=".33" cy=".28" r=".22">${st(0, '#fff', m.z)}${st(1, '#fff', 0)}</radialGradient>` : ''}${m.motif && MOTIFS[m.motif] ? `
-    <pattern id="${id}m" width="${T}" height="${T}" patternUnits="userSpaceOnUse" patternTransform="translate(50 ${m.my ?? 0}) scale(${m.ms ?? 1.3}) translate(${-H} 0)">${MOTIFS[m.motif](m.mc, m.mc2 || m.mc, m.me || m.e)}</pattern>` : ''}
+    ${metal('a', A.c)}${metal('c', (A2 || A).c)}${tex}
   </defs>`;
 }
 
@@ -131,15 +81,13 @@ function kit(id, m, A, A2, fam) {
   const sw = fam.stroke || 1.5;
   const op = m.op ? ` fill-opacity="${m.op}"` : '';
   const texFill = m.tex && (m.tex === 'pearl' || TEX[m.tex]) ? `url(#${id}t)` : null;
-  const motif = m.motif && MOTIFS[m.motif] ? (d) => `<path d="${d}" fill="url(#${id}m)"${m.mo ? ` opacity="${m.mo}"` : ''}/>` : () => '';
-  const glaze = m.z ? (d, k = 'z') => `<path d="${d}" fill="url(#${id}${k})"/>` : () => '';
   const P = {
     m, A, A2: A2 || A, fam,
     body: (d) => `<path d="${d}" fill="url(#${id}b)"${op} stroke="${m.e}" stroke-width="${sw}" stroke-linejoin="round"/>`
       + (texFill ? `<path d="${d}" fill="${texFill}"${m.to ? ` opacity="${m.to}"` : ''}/>` : '')
-      + motif(d) + `<path d="${d}" fill="url(#${id}v)"/><path d="${d}" fill="url(#${id}s)"/>` + glaze(d),
+      + `<path d="${d}" fill="url(#${id}v)"/><path d="${d}" fill="url(#${id}s)"/>`,
     round: (d) => `<path d="${d}" fill="url(#${id}r)"${op} stroke="${m.e}" stroke-width="${sw}" stroke-linejoin="round"/>`
-      + (texFill ? `<path d="${d}" fill="${texFill}"${m.to ? ` opacity="${m.to}"` : ''}/>` : '') + motif(d) + glaze(d, 'zr'),
+      + (texFill ? `<path d="${d}" fill="${texFill}"${m.to ? ` opacity="${m.to}"` : ''}/>` : ''),
     ball: (cx, cy, r) => P.round(ellipse(cx, cy, r, r)),
     acc: (d, k = 'a') => `<path d="${d}" fill="url(#${id}${k})" stroke="${(k === 'c' ? P.A2 : A).e}" stroke-width="${Math.max(0.9, sw - 0.5)}" stroke-linejoin="round"/>`,
     acc2: (d) => P.acc(d, 'c'),
@@ -531,7 +479,7 @@ function stemOf(P, g) {
 const leaves = (P, y, len) => P.acc2(leafPath(50, y, len, len * 0.28, 200)) + P.acc2(leafPath(50, y, len, len * 0.28, -20));
 
 function draw(type, P, F, S) {
-  const g = F[type], base = BASES[F.base](P.baseKit || P), orn = F.ornament === 'leaves' || S.ornament === 'leaves';
+  const g = F[type], base = BASES[F.base](P), orn = F.ornament === 'leaves' || S.ornament === 'leaves';
   if (type === 'n') return base + KNIGHT[S.knight || F.name](P);
   if (type === 'p') return base + stemOf(P, g) + (orn ? leaves(P, 66, 10) : '') + PAWN[S.pawn](P, g.head[0], g.head[1]);
   if (type === 'r') return base + stemOf(P, g) + ROOK[S.rook](P, g.top[0], g.top[1], g.top[2]);
@@ -554,11 +502,5 @@ export function setPieceSvg(type, color, set) {
   const P = kit(id, m, S.accent, S.accent2, F);
   P.idc = `${id}cr`;
   P.ornament = S.ornament;
-  // gold trim: the collars (and with trim 'all' the base too) are drawn in the accent metal instead of the body
-  if (S.trim) {
-    const G = { ...P, body: (d) => P.acc(d), round: (d) => P.acc(d), ball: (cx, cy, r) => P.aball(cx, cy, r) };
-    P.collar = (y, hw, h) => COLLARS[F.collar](G, y, hw, h);
-    if (S.trim === 'all') P.baseKit = G;
-  }
   return `<svg class="piece-svg set-piece ${color}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${defs(id, m, S.accent, S.accent2)}${draw(type, P, F, S)}</svg>`;
 }
