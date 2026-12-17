@@ -24,6 +24,11 @@ test('the offline copy: the app shell, the offline page and every start-up file 
   const pre = JSON.parse(readFileSync(join(ROOT, 'precache.json'), 'utf8'));
   for (const f of ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'js/app.js', 'js/local-games.js', 'js/engine-worker.js', 'css/styles.css', 'icons/icon-192.png']) assert.ok(pre.files.includes(f), f);
   assert.ok(!pre.files.some((f) => f.startsWith('api/') || f.startsWith('admin/') || f.startsWith('data/')));
+  // the install is all-or-nothing: a file the host does not serve (its config, notes) would leave no offline copy at all
+  for (const f of ['vercel.json', 'package.json', 'README.md', 'ADMIN.md', 'DEPLOY.md']) assert.ok(!pre.files.includes(f), f);
+  const vercel = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
+  assert.ok(!pre.files.some((f) => /\.md$|^server\/|^apps\//.test(f)));
+  assert.ok(vercel, 'vercel.json stays in the repository, just not in the offline copy');
   const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
   assert.match(sw, /if \(path\.startsWith\('api\/'\)\) return;/, 'the worker leaves /api alone (nothing private is cached)');
   assert.match(sw, /caches\.match\('offline\.html'\)/, 'pages that cannot load offline show the offline page');

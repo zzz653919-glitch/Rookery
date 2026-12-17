@@ -10,7 +10,9 @@ const root = join(fileURLToPath(import.meta.url), '..', '..');
 const SKIP_DIRS = new Set(['node_modules', 'tests', 'scripts', '.git', 'docs']);
 const SKIP_TOP = new Set(['server', 'data', 'admin', 'api', 'apps']); // top-level only (js/data/ is part of the app)
 const STRAY_TOP = /^Mateo-/; // copies of upload packages that ended up in the repository: never part of the app
-const SKIP_FILES = new Set(['precache.json', 'package.json', 'package-lock.json', 'README.md', 'sw.js', 'robots.txt', 'sitemap.xml']);
+// vercel.json is the host's own configuration and is never served (404): one missing file fails the whole offline install.
+const SKIP_FILES = new Set(['precache.json', 'package.json', 'package-lock.json', 'sw.js', 'robots.txt', 'sitemap.xml', 'vercel.json']);
+const DOCS = /\.md$/i; // notes for people (README, ADMIN, DEPLOY): not part of the app
 const SEARCH_ONLY = /^google[0-9a-f]+\.html$/; // Search Console ownership file: for Google only, never cached
 const RUNTIME = /^engine\/stockfish\/stockfish-.*\.(js|wasm)$/; // large: cached on first use instead of at install (see sw.js)
 const ON_DEMAND = /^img\/(themes|share|frames)\//; // holiday-theme pictures and profile-frame pictures (fetched only while shown) and the link-preview picture: never at install
@@ -27,7 +29,7 @@ const hashed = [];
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) { if (!SKIP_DIRS.has(name) && !(dir === root && (SKIP_TOP.has(name) || STRAY_TOP.test(name)))) walk(p); }
-    else if (!SKIP_FILES.has(name) && !name.startsWith('.') && !(dir === root && SEARCH_ONLY.test(name))) { const rel = relative(root, p).split(sep).join('/'); hashed.push(rel); if (!RUNTIME.test(rel) && !ON_DEMAND.test(rel) && !ON_USE.test(rel)) files.push(rel); }
+    else if (!SKIP_FILES.has(name) && !DOCS.test(name) && !name.startsWith('.') && !(dir === root && SEARCH_ONLY.test(name))) { const rel = relative(root, p).split(sep).join('/'); hashed.push(rel); if (!RUNTIME.test(rel) && !ON_DEMAND.test(rel) && !ON_USE.test(rel)) files.push(rel); }
   }
 })(root);
 

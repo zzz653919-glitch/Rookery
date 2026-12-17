@@ -1,9 +1,7 @@
 {
- "version": "f2096ba1cd",
+ "version": "58b53e5ba5",
  "files": [
   "./",
-  "ADMIN.md",
-  "DEPLOY.md",
   "css/fusion.css",
   "css/platform.css",
   "css/profiles.css",
@@ -12,7 +10,6 @@
   "css/tokens.css",
   "css/world.css",
   "engine/stockfish/LICENSE-GPL-3.0.txt",
-  "engine/stockfish/NOTICE.md",
   "fonts/LICENSE-Inter.txt",
   "fonts/fusion/Barlow-600.woff2",
   "fonts/fusion/Barlow-700.woff2",
@@ -21,7 +18,6 @@
   "fonts/fusion/Cormorant-italic-cyrillic.woff2",
   "fonts/fusion/Cormorant-italic-latin.woff2",
   "fonts/fusion/Cormorant-latin.woff2",
-  "fonts/fusion/LICENSE.md",
   "fonts/fusion/Manrope-cyrillic.woff2",
   "fonts/fusion/Manrope-latin.woff2",
   "icons/icon-192.png",
@@ -124,7 +120,6 @@
   "manifest.webmanifest",
   "offline.html",
   "settings.js",
-  "site-theme.js",
-  "vercel.json"
+  "site-theme.js"
  ]
 }
