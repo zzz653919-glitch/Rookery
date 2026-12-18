@@ -456,25 +456,27 @@ async function boot() {
 }
 
 // The launch screen (index.html) keeps playing while start-up runs underneath; the page is already drawn behind it. It
-// closes as soon as the logo has finished appearing (about 2.3 s after launch), never earlier than the page is ready and
-// never later than needed: a tap closes it at once, and with reduced motion there is nothing to wait for.
+// closes when Mateo has finished being built (the last part, marked data-sp-end, about 4.1 s after it first shows),
+// never earlier than the page is ready and never later than needed: a tap closes it at once, a hidden tab or reduced
+// motion has nothing to wait for, and a stalled animation cannot hold it past ~5.5 s from launch.
 function closeSplash() {
   const splash = document.getElementById('splash');
   window.__mateoSplash?.ready();
   if (!splash) return Promise.resolve();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.visibilityState === 'hidden';
-  const logo = splash.querySelector('.sp-logo');
-  const shown = still || !logo?.getAnimations ? Promise.resolve()
-    : Promise.all(logo.getAnimations().map((a) => a.finished)).catch(() => {});
+  const last = splash.querySelector('[data-sp-end]');
+  const built = still || !last?.getAnimations ? Promise.resolve()
+    : Promise.all(last.getAnimations().map((a) => a.finished)).catch(() => {});
+  const cap = Math.max(800, 5500 - performance.now());
   return new Promise((resolve) => {
     let closed = false;
     const close = () => {
       if (closed) return; closed = true;
       splash.classList.add('done');
-      setTimeout(() => { splash.remove(); resolve(); }, still ? 300 : 750);
+      setTimeout(() => { splash.remove(); resolve(); }, still ? 300 : 650);
     };
     splash.addEventListener('pointerdown', close, { once: true });
-    Promise.race([shown, new Promise((r) => setTimeout(r, 2600))]).then(close);
+    Promise.race([built, new Promise((r) => setTimeout(r, cap))]).then(close);
   });
 }
 

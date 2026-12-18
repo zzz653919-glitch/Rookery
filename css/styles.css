@@ -138,33 +138,51 @@ textarea { width: 100%; min-height: 120px; resize: vertical; font-family: ui-mon
 kbd { font: .8em ui-monospace, monospace; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-2); }
 
 /* ---------- loading ---------- */
-/* Launch screen (index.html #splash): ~2.3 s of plain CSS animation on transform and opacity only, then js/app.js adds
-   .done (0.7 s fade into the page). Always the brand's dark emerald, whatever the theme. Timeline:
-   0–0.5 s background · 0.5–1.5 s board appears, the knight makes its L-move to the centre · 1.5–2.3 s logo. */
-.splash { --sq: calc(var(--sp-b) / 8); --sp-b: min(64vmin, 300px); position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
-  background: #09130d; color: #eee8d6; transition: opacity .7s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .7s; }
+/* Launch screen (index.html #splash): Mateo is built from its parts in ~4.1 s of SVG + CSS animation, then js/app.js
+   adds .done (0.6 s fade into the page). Always the brand's dark emerald, whatever the theme. Every part carries its
+   start time in --t (seconds) and its final look in the plain rules below; the keyframes only describe how it arrives
+   (fill-mode both), so with reduced motion the finished picture is simply shown. Timeline:
+   0–0.7 s construction lines, brackets and guide squares · 0.6–2.1 s grid, 64 squares lock in, gold frame ·
+   1.7–3.0 s the 32 pieces (pictures from img/splash/pieces) assembled from base, body and top · 2.7–4.1 s the official logo and MATEO, emerald highlight. */
+.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+  background: #070f0b; color: #eee8d6; transition: opacity .6s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .6s; }
 .splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
 .sp-bg { position: absolute; inset: -12%; opacity: 0; will-change: opacity, transform;
-  background: radial-gradient(60% 46% at 50% 44%, #17754f 0%, #0f3b29 42%, #0c2a1e 64%, #09130d 100%);
-  animation: sp-bg-in .5s ease-out forwards, sp-drift 7s ease-in-out .5s infinite alternate; }
-.sp-stage { position: relative; display: grid; place-items: center; width: var(--sp-b); height: var(--sp-b); transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
-.splash.done .sp-stage { transform: scale(1.05); }
-.sp-board { position: absolute; inset: 0; border-radius: 10px; opacity: 0; transform: scale(.94);
-  background: repeating-conic-gradient(#1d5a41 0 25%, #0e3626 0 50%) 0 0 / 25% 25%;
-  box-shadow: 0 0 0 1px rgba(214, 181, 90, .32), 0 0 70px rgba(42, 156, 108, .34), 0 30px 60px rgba(0, 0, 0, .45);
-  -webkit-mask-image: linear-gradient(135deg, #000 40%, transparent 60%); mask-image: linear-gradient(135deg, #000 40%, transparent 60%);
-  -webkit-mask-size: 300% 300%; mask-size: 300% 300%; -webkit-mask-position: 100% 100%; mask-position: 100% 100%;
-  animation: sp-board-in 1s cubic-bezier(.22, .61, .36, 1) .45s forwards, sp-board-out .7s cubic-bezier(.4, 0, .2, 1) 1.5s forwards; }
-.sp-knight { position: absolute; width: calc(var(--sq) * 2.4); height: calc(var(--sq) * 2.4); opacity: 0;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)) drop-shadow(0 0 18px rgba(70, 224, 164, .35));
-  transform: translate(calc(var(--sq) * -1), calc(var(--sq) * 2)) scale(.8);
-  animation: sp-knight 1s cubic-bezier(.45, 0, .2, 1) .55s forwards, sp-knight-out .3s ease-in 1.45s forwards; }
-.sp-logo { position: relative; display: grid; justify-items: center; gap: 12px; opacity: 0; transform: scale(.9);
-  animation: sp-logo-in .7s cubic-bezier(.2, .7, .2, 1) 1.6s forwards; }
-.sp-logo .logo-mark { width: 76px; height: 76px; filter: drop-shadow(0 10px 30px rgba(15, 157, 106, .45)); }
-.sp-word { font-family: var(--serif); font-weight: 600; font-size: 2.4rem; line-height: 1; letter-spacing: .22em; text-transform: uppercase; color: #eee8d6; padding-left: .22em; }
-.sp-line { width: 64px; height: 1px; background: linear-gradient(90deg, transparent, #d6b55a, transparent); transform: scaleX(0); animation: sp-line .6s ease-out 1.85s forwards; }
-.sp-wait { position: absolute; left: 50%; bottom: max(56px, calc(env(safe-area-inset-bottom) + 40px)); transform: translateX(-50%); width: min(78vw, 340px);
+  background: radial-gradient(58% 44% at 50% 42%, #145f41 0%, #0d3526 44%, #0a2219 66%, #070f0b 100%);
+  animation: sp-bg-in 1.2s ease-out .1s forwards, sp-drift 8s ease-in-out 1.3s infinite alternate; }
+.sp-stage { position: relative; width: min(92vw, 66vh, 560px); transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.sp-stage::before { content: ''; position: absolute; inset: 8% 12% 30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 224, 164, .32), transparent);
+  opacity: 0; animation: sp-glow 1.2s ease-out 3.35s both; pointer-events: none; }
+.splash.done .sp-stage { transform: scale(1.04); }
+.sp-svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.sp-svg [style*="--t"] { animation-delay: calc(var(--t) * 1s); animation-fill-mode: both; transform-box: fill-box; transform-origin: center; }
+/* 1 · construction */
+.sp-gl, .sp-gc, .sp-lg { fill: none; stroke: #a8e6c9; stroke-width: .6; stroke-opacity: .34; stroke-dasharray: 1; animation: sp-draw .8s cubic-bezier(.6, 0, .2, 1); }
+.sp-gc { stroke-dasharray: .006 .006; stroke-opacity: .28; animation: sp-turn 1.4s cubic-bezier(.3, 0, .2, 1); }
+.sp-guides { opacity: .2; animation: sp-dim 1s ease-in-out 2.2s both; }
+.sp-tick { fill: none; stroke: #d6b55a; stroke-width: .9; animation: sp-pop .35s cubic-bezier(.2, .9, .3, 1); }
+.sp-br { fill: none; stroke: #d6b55a; stroke-width: 1.4; stroke-linecap: square; animation: sp-fly .7s cubic-bezier(.2, .8, .2, 1); }
+.sp-bit { fill: #46e0a4; opacity: 0; animation: sp-bit 1.15s cubic-bezier(.45, 0, .2, 1); }
+/* 2 · the board */
+.sp-grid line { stroke: #e6e2cf; stroke-opacity: .26; stroke-width: .5; stroke-dasharray: 1; animation: sp-draw .5s ease-out; }
+.sp-tile { animation: sp-tile .6s cubic-bezier(.2, .8, .25, 1); }
+.sp-frame { fill: none; stroke: #d6b55a; stroke-width: 1.1; stroke-opacity: .85; stroke-dasharray: 1; animation: sp-draw .55s cubic-bezier(.6, 0, .2, 1); }
+/* 3 · the pieces: each picture arrives as its base, body and top (bands of the same picture) that lock together */
+.sp-part { animation: sp-part .5s cubic-bezier(.25, .8, .25, 1); }
+.sp-base { --fy: 12px; } .sp-body { --fy: -20px; } .sp-top { --fy: -30px; --fr: -10deg; }
+.sp-svg .sp-top { transform-origin: 50% 20%; }
+/* 4 · the logo (the official mark from icons/icon.svg, revealed part by part and left exactly as it is) */
+.sp-lguides { animation: sp-fade .5s ease-in 3.55s both; }
+.sp-mk-line { fill: none; stroke: #46e0a4; stroke-width: .9; stroke-dasharray: 1; opacity: 0; animation: sp-outline .9s ease-out; }
+.sp-mk-fill { animation: sp-wipe .55s cubic-bezier(.6, 0, .2, 1); }
+.sp-mk-rook { stroke: #eee8d6; stroke-width: .6; stroke-opacity: 0; stroke-dasharray: 1; animation: sp-ink .6s ease-out; }
+.sp-mk-base { --fy: 6px; animation: sp-part .35s cubic-bezier(.25, .8, .25, 1); }
+.sp-sheen { opacity: 0; animation: sp-sheen .6s cubic-bezier(.4, 0, .2, 1); }
+.sp-ch { font-family: var(--serif); font-weight: 600; font-size: 30px; fill: #eee8d6; text-anchor: middle; animation: sp-letter .55s cubic-bezier(.2, .8, .25, 1); }
+.sp-uline { stroke: #d6b55a; stroke-width: .8; stroke-opacity: .8; stroke-dasharray: 1; animation: sp-draw .5s ease-out; }
+.sp-spark { fill: #eee8d6; opacity: 0; animation: sp-spark .7s ease-out; }
+/* waiting longer than the animation, and the way out */
+.sp-wait { position: absolute; left: 50%; bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px)); transform: translateX(-50%); width: min(78vw, 340px);
   display: grid; justify-items: center; gap: 10px; text-align: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s linear .5s; }
 .splash.slow .sp-wait { opacity: 1; visibility: visible; transition: opacity .5s; }
 .sp-bar { width: 120px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(238, 232, 214, .14); position: relative; }
@@ -175,23 +193,40 @@ kbd { font: .8em ui-monospace, monospace; padding: 1px 6px; border-radius: 6px; 
 .sp-retry { margin-top: 12px; padding: 10px 20px; border-radius: 999px; border: 1px solid rgba(214, 181, 90, .55); background: #17754f; color: #fff; font: 600 .95rem var(--font); cursor: pointer; }
 @keyframes sp-bg-in { to { opacity: 1; } }
 @keyframes sp-drift { to { transform: translate(2%, -2%) scale(1.06); } }
-@keyframes sp-board-in { to { opacity: .92; transform: scale(1); -webkit-mask-position: 0 0; mask-position: 0 0; } }
-@keyframes sp-board-out { to { opacity: .2; transform: scale(1.06); } }
-@keyframes sp-knight {
-  0% { opacity: 0; transform: translate(calc(var(--sq) * -1), calc(var(--sq) * 2)) scale(.8); }
-  20% { opacity: 1; }
-  55% { transform: translate(calc(var(--sq) * -1), 0) scale(.92); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+@keyframes sp-glow { 0% { opacity: 0; transform: scale(.85); } 45% { opacity: 1; } 100% { opacity: .45; transform: scale(1); } }
+@keyframes sp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sp-turn { from { stroke-dashoffset: 1; opacity: 0; transform: rotate(-90deg); } to { stroke-dashoffset: 0; opacity: 1; transform: none; } }
+@keyframes sp-dim { from { opacity: 1; } to { opacity: .2; } }
+@keyframes sp-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sp-pop { from { opacity: 0; transform: scale(0) rotate(-90deg); } to { opacity: 1; transform: none; } }
+@keyframes sp-fly { 0% { opacity: 0; transform: translate(var(--fx), var(--fy)); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes sp-bit {
+  0% { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(-90deg); }
+  12% { opacity: 1; }
+  55% { opacity: 1; transform: none; }
+  62% { transform: scale(1.8); }
+  70%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(.2); }
 }
-@keyframes sp-knight-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.86); } }
-@keyframes sp-logo-in { to { opacity: 1; transform: scale(1); } }
-@keyframes sp-line { to { transform: scaleX(1); } }
+@keyframes sp-tile {
+  0% { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(.3); }
+  30% { opacity: 1; }
+  78% { transform: translate(0, 0) rotate(0) scale(1.06); }
+  90% { transform: scale(.97); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes sp-part { 0% { opacity: 0; transform: translate(0, var(--fy, 0)) rotate(var(--fr, 0deg)); } 25% { opacity: 1; } 82% { transform: translate(0, 1.2px); } 100% { opacity: 1; transform: none; } }
+@keyframes sp-outline { 0% { opacity: 1; stroke-dashoffset: 1; } 55% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes sp-wipe { from { opacity: .001; clip-path: inset(100% 0 0 0 round 13px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 13px); } }
+@keyframes sp-ink { 0% { stroke-opacity: 1; stroke-dashoffset: 1; fill-opacity: 0; } 55% { stroke-opacity: 1; stroke-dashoffset: 0; fill-opacity: 0; } 100% { stroke-opacity: 0; stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes sp-sheen { 0% { opacity: 1; transform: translateX(0) skewX(-18deg); } 100% { opacity: 1; transform: translateX(90px) skewX(-18deg); } }
+@keyframes sp-letter { 0% { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(.6); } 35% { opacity: 1; } 85% { transform: translate(0, 0) scale(1.03); } 100% { opacity: 1; transform: none; } }
+@keyframes sp-spark { 0% { opacity: 0; transform: none; } 15% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.3); } }
 @keyframes sp-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 @media (prefers-reduced-motion: reduce) {
   .sp-bg { opacity: 1; animation: none; }
-  .sp-board, .sp-knight { display: none; }
-  .sp-logo { opacity: 1; transform: none; animation: none; }
-  .sp-line { transform: none; animation: none; }
+  .sp-svg *, .sp-stage::before { animation: none !important; }
+  .sp-guides, .sp-lguides, .sp-sparks { display: none; }
   .sp-bar::after { animation: none; width: 100%; opacity: .5; }
   .splash { transition-duration: .25s, 0s; transition-delay: 0s, .25s; }
   .splash.done .sp-stage { transform: none; }

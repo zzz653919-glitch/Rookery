@@ -3,7 +3,7 @@
 // overwrites newer data and never touches ratings.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer, newDataDir, removeDir, client } from './lib/server.mjs';
@@ -91,18 +91,30 @@ test('syncing offline games to the account keeps one copy and never changes rati
   assert.ok(!(lb.players || []).some((p) => p.username === 'OfflineSync'), 'and do not put anyone on the leaderboard');
 });
 
-test('the launch screen plays offline (no pictures or requests), has a way out, honours reduced motion and closes from app.js', () => {
+test('the launch screen builds Mateo from its parts offline (only the precached piece pictures), keeps the official logo, has a way out and honours reduced motion', () => {
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
   const a = html.indexOf('<div class="splash" id="splash"'), b = html.indexOf('<div class="app" id="app"');
   assert.ok(a > 0 && b > a, 'the launch screen comes before the app');
   const splash = html.slice(a, b);
-  assert.ok(!/<img|url\((?!#)|https?:\/\/(?!www\.w3\.org)/.test(splash), 'nothing in it is fetched from the network');
-  assert.match(splash, /class="sp-knight"/); assert.match(splash, /class="sp-logo"/); assert.match(splash, />Mateo</);
+  assert.ok(!/<img|url\((?!#)|https?:\/\/(?!www\.w3\.org)/.test(splash), 'nothing in it is fetched from another site');
+  assert.equal((splash.match(/class="sp-tile"/g) || []).length, 64, 'the board is built square by square');
+  assert.equal((splash.match(/class="sp-pc"/g) || []).length, 32, 'all 32 pieces of the starting position are assembled');
+  const pics = [...new Set([...splash.matchAll(/href="(img\/splash\/pieces\/[wb][KQRBNP]\.png)"/g)].map((m) => m[1]))].sort();
+  assert.equal(pics.length, 12, 'from the twelve piece pictures cut out of the reference board');
+  const cached = JSON.parse(readFileSync(join(ROOT, 'precache.json'), 'utf8')).files.map((f) => f.replace(/^\.\//, ''));
+  for (const p of pics) { assert.ok(existsSync(join(ROOT, p)), p + ' exists'); assert.ok(cached.includes(p), p + ' is precached (the intro plays offline)'); }
+  assert.equal((splash.match(/<image /g) || []).length, (splash.match(/<image [^>]*href="img\/splash\/pieces\//g) || []).length, 'no other pictures');
+  const icon = readFileSync(join(ROOT, 'icons/icon.svg'), 'utf8');
+  for (const part of ['d="M15 13h4v3h3v-3h4v3h3v-3h4v9l-3 2 1.5 11H16.5L18 24l-3-2z"', 'x="13.5" y="36" width="21" height="3.2" rx="1.2"', 'x="2" y="2" width="44" height="44" rx="13"']) {
+    assert.ok(icon.includes(part) && splash.includes(part), `the official logo is drawn unchanged (${part})`);
+  }
+  assert.equal((splash.match(/data-sp-end/g) || []).length, 1, 'one part marks the end of the build');
   assert.match(splash, /window\.__mateoSplash = \{/, 'the watchdog script is inline (works even if the app script cannot load)');
   assert.match(splash, /setTimeout\(function \(\) \{ stuck\(T\[1\]\); \}, 20000\)/, 'never waits forever');
   const css = readFileSync(join(ROOT, 'css/styles.css'), 'utf8');
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.sp-bg/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.sp-bg[^}]*\}\s*\.sp-svg \*, \.sp-stage::before \{ animation: none !important; \}/);
+  assert.match(css, /\.sp-svg \[style\*="--t"\] \{[^}]*animation-fill-mode: both/, 'parts keep their finished look when animation is off');
   assert.ok(!/\.splash \{[^}]*background: var\(--bg\)/.test(readFileSync(join(ROOT, 'css/fusion.css'), 'utf8')), 'the brand background is not overridden');
   const app = readFileSync(join(ROOT, 'js/app.js'), 'utf8');
-  assert.match(app, /function closeSplash\(\)/); assert.match(app, /__mateoSplash\?\.ready\(\)/); assert.match(app, /__mateoSplash\.fail\(/);
+  assert.match(app, /function closeSplash\(\)/); assert.match(app, /\[data-sp-end\]/); assert.match(app, /__mateoSplash\?\.ready\(\)/); assert.match(app, /__mateoSplash\.fail\(/);
 });

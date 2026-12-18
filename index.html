@@ -99,30 +99,309 @@
   </script>
 </head>
 <body>
-  <!-- launch screen (css/styles.css "launch screen"): plain CSS animation, no pictures or requests, so it also plays
-       offline. js/app.js closes it once the first page is drawn and the logo has finished appearing. -->
+  <!-- launch screen (css/styles.css "launch screen"): Mateo assembled from its parts, plain SVG + CSS animation, no
+       requests beyond the twelve piece pictures in img/splash/pieces (cut out of the reference board, precached), so it
+       also plays offline. js/app.js closes it once the page is ready and the logo is built. The markup is generated
+       (board squares, piece bands, logo parts with their timings). -->
   <div class="splash" id="splash" role="status" aria-live="polite" aria-label="Mateo">
     <div class="sp-bg" aria-hidden="true"></div>
-    <div class="sp-stage" aria-hidden="true">
-      <div class="sp-board"></div>
-      <svg class="sp-knight" viewBox="0 0 100 100">
-        <defs><linearGradient id="sp-kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#eee8d6"/><stop offset="1" stop-color="#c9c0a6"/></linearGradient></defs>
-        <path fill="url(#sp-kg)" stroke="#d6b55a" stroke-width="1.1" stroke-linejoin="round" d="M30 77 C28.4 67.6 30.2 60.4 35.4 55.6 C38.2 53.2 40.6 51.4 40.4 49.6 C36.6 51.6 31.6 53.8 26.8 53.6 C22.4 53.4 19.4 51.4 18.6 48.4 C17.8 45.4 18.6 42.6 20.8 40.6 C25.4 36.4 30.4 30.6 34.8 24.4 C36.6 21.8 38.8 19.4 41.2 17.4 L42.2 8.6 C44.4 10.6 46.6 13.2 47.6 15.4 L51.4 10.4 C53 13.6 53.6 16.4 53.4 18.8 C62.4 22.4 69.6 31 72.2 42 C74.2 51 73.6 63 72.6 77 Z"/>
-        <path fill="#d9d1b8" stroke="#d6b55a" stroke-width=".8" stroke-linejoin="round" d="M50.6 17.4 C56 16.6 61.4 19 64.8 23.4 C68.4 24.4 70.6 27.6 70.4 30.8 C73.6 32.6 75.2 36.4 74.4 39.8 C77 42.4 77.8 46.6 76.4 50 C78.4 53.4 78.4 58 76.2 61 C77.6 64.6 77 68.6 73.2 72.4 C71.6 63 70.6 54 68.4 46 C65.8 37 61 28.6 52.8 22.6 Z"/>
-        <ellipse cx="35.6" cy="31.8" rx="2.7" ry="1.75" transform="rotate(-24 35.6 31.8)" fill="#0c2a1e"/>
-        <rect x="24" y="76" width="54" height="7" rx="3.5" fill="url(#sp-kg)" stroke="#d6b55a" stroke-width="1"/>
-        <rect x="20" y="84" width="62" height="7" rx="3.5" fill="url(#sp-kg)" stroke="#d6b55a" stroke-width="1"/>
-      </svg>
-      <div class="sp-logo">
-        <svg class="logo-mark" viewBox="0 0 48 48">
-          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46e0a4"/><stop offset="1" stop-color="#0f9d6a"/></linearGradient></defs>
-          <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#sg)"/>
-          <path fill="#06241a" d="M15 13h4v3h3v-3h4v3h3v-3h4v9l-3 2 1.5 11H16.5L18 24l-3-2z"/>
-          <rect x="13.5" y="36" width="21" height="3.2" rx="1.2" fill="#06241a"/>
-        </svg>
-        <div class="sp-word">Mateo</div>
-        <div class="sp-line"></div>
-      </div>
+    <div class="sp-stage" aria-label="Mateo">
+<svg class="sp-svg" viewBox="0 0 400 392" aria-hidden="true">
+<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46e0a4"/><stop offset="1" stop-color="#0f9d6a"/></linearGradient><linearGradient id="sp-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8e6c9" stop-opacity="0"/><stop offset=".5" stop-color="#a8e6c9" stop-opacity=".55"/><stop offset="1" stop-color="#a8e6c9" stop-opacity="0"/></linearGradient><clipPath id="sp-markclip"><rect x="2" y="2" width="44" height="44" rx="13"/></clipPath></defs>
+<g class="sp-guides">
+<line class="sp-gl" x1="80" y1="4" x2="80" y2="388" pathLength="1" style="--t:0.044"/>
+<line class="sp-gl" x1="320" y1="4" x2="320" y2="388" pathLength="1" style="--t:0.088"/>
+<line class="sp-gl" x1="8" y1="26" x2="392" y2="26" pathLength="1" style="--t:0.132"/>
+<line class="sp-gl" x1="8" y1="266" x2="392" y2="266" pathLength="1" style="--t:0.176"/>
+<line class="sp-gl" x1="200" y1="6" x2="200" y2="386" pathLength="1" style="--t:0.264"/>
+<line class="sp-gl" x1="14" y1="141" x2="386" y2="141" pathLength="1" style="--t:0.299"/>
+<line class="sp-gl" x1="40" y1="4" x2="360" y2="288" pathLength="1" style="--t:0.352"/>
+<line class="sp-gl" x1="360" y1="4" x2="40" y2="288" pathLength="1" style="--t:0.387"/>
+<circle class="sp-gc" cx="200" cy="141" r="150" pathLength="1" style="--t:0.44"/>
+<path class="sp-tick" d="M75 26h10M80 21v10" style="--t:0.484"/>
+<path class="sp-tick" d="M315 26h10M320 21v10" style="--t:0.484"/>
+<path class="sp-tick" d="M75 266h10M80 261v10" style="--t:0.484"/>
+<path class="sp-tick" d="M315 266h10M320 261v10" style="--t:0.484"/>
+</g>
+<g class="sp-brackets">
+<path class="sp-br" d="M80 40V26H94" style="--t:0.44;--fx:-70px;--fy:-70px"/>
+<path class="sp-br" d="M320 40V26H306" style="--t:0.493;--fx:70px;--fy:-70px"/>
+<path class="sp-br" d="M80 252V266H94" style="--t:0.546;--fx:-70px;--fy:70px"/>
+<path class="sp-br" d="M320 252V266H306" style="--t:0.598;--fx:70px;--fy:70px"/>
+<rect class="sp-bit" x="77.5" y="23.5" width="5" height="5" style="--t:0.308;--fx:0px;--fy:-22px"/>
+<rect class="sp-bit" x="317.5" y="23.5" width="5" height="5" style="--t:0.37;--fx:72px;--fy:0px"/>
+<rect class="sp-bit" x="317.5" y="263.5" width="5" height="5" style="--t:0.431;--fx:0px;--fy:122px"/>
+<rect class="sp-bit" x="77.5" y="263.5" width="5" height="5" style="--t:0.493;--fx:-72px;--fy:0px"/>
+<rect class="sp-bit" x="197.5" y="23.5" width="5" height="5" style="--t:0.554;--fx:0px;--fy:-20px"/>
+<rect class="sp-bit" x="197.5" y="263.5" width="5" height="5" style="--t:0.616;--fx:0px;--fy:120px"/>
+</g>
+<g class="sp-grid">
+<line x1="80" y1="26" x2="320" y2="26" pathLength="1" style="--t:0.616"/>
+<line x1="80" y1="26" x2="80" y2="266" pathLength="1" style="--t:0.634"/>
+<line x1="80" y1="56" x2="320" y2="56" pathLength="1" style="--t:0.647"/>
+<line x1="110" y1="26" x2="110" y2="266" pathLength="1" style="--t:0.664"/>
+<line x1="80" y1="86" x2="320" y2="86" pathLength="1" style="--t:0.678"/>
+<line x1="140" y1="26" x2="140" y2="266" pathLength="1" style="--t:0.695"/>
+<line x1="80" y1="116" x2="320" y2="116" pathLength="1" style="--t:0.708"/>
+<line x1="170" y1="26" x2="170" y2="266" pathLength="1" style="--t:0.726"/>
+<line x1="80" y1="146" x2="320" y2="146" pathLength="1" style="--t:0.739"/>
+<line x1="200" y1="26" x2="200" y2="266" pathLength="1" style="--t:0.757"/>
+<line x1="80" y1="176" x2="320" y2="176" pathLength="1" style="--t:0.77"/>
+<line x1="230" y1="26" x2="230" y2="266" pathLength="1" style="--t:0.788"/>
+<line x1="80" y1="206" x2="320" y2="206" pathLength="1" style="--t:0.801"/>
+<line x1="260" y1="26" x2="260" y2="266" pathLength="1" style="--t:0.818"/>
+<line x1="80" y1="236" x2="320" y2="236" pathLength="1" style="--t:0.832"/>
+<line x1="290" y1="26" x2="290" y2="266" pathLength="1" style="--t:0.849"/>
+<line x1="80" y1="266" x2="320" y2="266" pathLength="1" style="--t:0.862"/>
+<line x1="320" y1="26" x2="320" y2="266" pathLength="1" style="--t:0.88"/>
+</g><g class="sp-tiles">
+<rect class="sp-tile" x="80" y="26" width="30" height="30" fill="#e6e2cf" style="--t:0.891;--fx:-56px;--fy:-56px;--fr:-90deg"/>
+<rect class="sp-tile" x="110" y="26" width="30" height="30" fill="#5a8f6b" style="--t:0.924;--fx:-40px;--fy:-56px;--fr:90deg"/>
+<rect class="sp-tile" x="140" y="26" width="30" height="30" fill="#e6e2cf" style="--t:0.979;--fx:-24px;--fy:-56px;--fr:-90deg"/>
+<rect class="sp-tile" x="170" y="26" width="30" height="30" fill="#5a8f6b" style="--t:1.012;--fx:-8px;--fy:-56px;--fr:90deg"/>
+<rect class="sp-tile" x="200" y="26" width="30" height="30" fill="#e6e2cf" style="--t:1.067;--fx:8px;--fy:-56px;--fr:-90deg"/>
+<rect class="sp-tile" x="230" y="26" width="30" height="30" fill="#5a8f6b" style="--t:1.1;--fx:24px;--fy:-56px;--fr:90deg"/>
+<rect class="sp-tile" x="260" y="26" width="30" height="30" fill="#e6e2cf" style="--t:1.155;--fx:40px;--fy:-56px;--fr:-90deg"/>
+<rect class="sp-tile" x="290" y="26" width="30" height="30" fill="#5a8f6b" style="--t:1.188;--fx:56px;--fy:-56px;--fr:90deg"/>
+<rect class="sp-tile" x="80" y="56" width="30" height="30" fill="#5a8f6b" style="--t:0.924;--fx:-56px;--fy:-40px;--fr:-90deg"/>
+<rect class="sp-tile" x="110" y="56" width="30" height="30" fill="#e6e2cf" style="--t:0.979;--fx:-40px;--fy:-40px;--fr:90deg"/>
+<rect class="sp-tile" x="140" y="56" width="30" height="30" fill="#5a8f6b" style="--t:1.012;--fx:-24px;--fy:-40px;--fr:-90deg"/>
+<rect class="sp-tile" x="170" y="56" width="30" height="30" fill="#e6e2cf" style="--t:1.067;--fx:-8px;--fy:-40px;--fr:90deg"/>
+<rect class="sp-tile" x="200" y="56" width="30" height="30" fill="#5a8f6b" style="--t:1.1;--fx:8px;--fy:-40px;--fr:-90deg"/>
+<rect class="sp-tile" x="230" y="56" width="30" height="30" fill="#e6e2cf" style="--t:1.155;--fx:24px;--fy:-40px;--fr:90deg"/>
+<rect class="sp-tile" x="260" y="56" width="30" height="30" fill="#5a8f6b" style="--t:1.188;--fx:40px;--fy:-40px;--fr:-90deg"/>
+<rect class="sp-tile" x="290" y="56" width="30" height="30" fill="#e6e2cf" style="--t:1.243;--fx:56px;--fy:-40px;--fr:90deg"/>
+<rect class="sp-tile" x="80" y="86" width="30" height="30" fill="#e6e2cf" style="--t:0.979;--fx:-56px;--fy:-24px;--fr:-90deg"/>
+<rect class="sp-tile" x="110" y="86" width="30" height="30" fill="#5a8f6b" style="--t:1.012;--fx:-40px;--fy:-24px;--fr:90deg"/>
+<rect class="sp-tile" x="140" y="86" width="30" height="30" fill="#e6e2cf" style="--t:1.067;--fx:-24px;--fy:-24px;--fr:-90deg"/>
+<rect class="sp-tile" x="170" y="86" width="30" height="30" fill="#5a8f6b" style="--t:1.1;--fx:-8px;--fy:-24px;--fr:90deg"/>
+<rect class="sp-tile" x="200" y="86" width="30" height="30" fill="#e6e2cf" style="--t:1.155;--fx:8px;--fy:-24px;--fr:-90deg"/>
+<rect class="sp-tile" x="230" y="86" width="30" height="30" fill="#5a8f6b" style="--t:1.188;--fx:24px;--fy:-24px;--fr:90deg"/>
+<rect class="sp-tile" x="260" y="86" width="30" height="30" fill="#e6e2cf" style="--t:1.243;--fx:40px;--fy:-24px;--fr:-90deg"/>
+<rect class="sp-tile" x="290" y="86" width="30" height="30" fill="#5a8f6b" style="--t:1.276;--fx:56px;--fy:-24px;--fr:90deg"/>
+<rect class="sp-tile" x="80" y="116" width="30" height="30" fill="#5a8f6b" style="--t:1.012;--fx:-56px;--fy:-8px;--fr:-90deg"/>
+<rect class="sp-tile" x="110" y="116" width="30" height="30" fill="#e6e2cf" style="--t:1.067;--fx:-40px;--fy:-8px;--fr:90deg"/>
+<rect class="sp-tile" x="140" y="116" width="30" height="30" fill="#5a8f6b" style="--t:1.1;--fx:-24px;--fy:-8px;--fr:-90deg"/>
+<rect class="sp-tile" x="170" y="116" width="30" height="30" fill="#e6e2cf" style="--t:1.155;--fx:-8px;--fy:-8px;--fr:90deg"/>
+<rect class="sp-tile" x="200" y="116" width="30" height="30" fill="#5a8f6b" style="--t:1.188;--fx:8px;--fy:-8px;--fr:-90deg"/>
+<rect class="sp-tile" x="230" y="116" width="30" height="30" fill="#e6e2cf" style="--t:1.243;--fx:24px;--fy:-8px;--fr:90deg"/>
+<rect class="sp-tile" x="260" y="116" width="30" height="30" fill="#5a8f6b" style="--t:1.276;--fx:40px;--fy:-8px;--fr:-90deg"/>
+<rect class="sp-tile" x="290" y="116" width="30" height="30" fill="#e6e2cf" style="--t:1.331;--fx:56px;--fy:-8px;--fr:90deg"/>
+<rect class="sp-tile" x="80" y="146" width="30" height="30" fill="#e6e2cf" style="--t:1.067;--fx:-56px;--fy:8px;--fr:-90deg"/>
+<rect class="sp-tile" x="110" y="146" width="30" height="30" fill="#5a8f6b" style="--t:1.1;--fx:-40px;--fy:8px;--fr:90deg"/>
+<rect class="sp-tile" x="140" y="146" width="30" height="30" fill="#e6e2cf" style="--t:1.155;--fx:-24px;--fy:8px;--fr:-90deg"/>
+<rect class="sp-tile" x="170" y="146" width="30" height="30" fill="#5a8f6b" style="--t:1.188;--fx:-8px;--fy:8px;--fr:90deg"/>
+<rect class="sp-tile" x="200" y="146" width="30" height="30" fill="#e6e2cf" style="--t:1.243;--fx:8px;--fy:8px;--fr:-90deg"/>
+<rect class="sp-tile" x="230" y="146" width="30" height="30" fill="#5a8f6b" style="--t:1.276;--fx:24px;--fy:8px;--fr:90deg"/>
+<rect class="sp-tile" x="260" y="146" width="30" height="30" fill="#e6e2cf" style="--t:1.331;--fx:40px;--fy:8px;--fr:-90deg"/>
+<rect class="sp-tile" x="290" y="146" width="30" height="30" fill="#5a8f6b" style="--t:1.364;--fx:56px;--fy:8px;--fr:90deg"/>
+<rect class="sp-tile" x="80" y="176" width="30" height="30" fill="#5a8f6b" style="--t:1.1;--fx:-56px;--fy:24px;--fr:-90deg"/>
+<rect class="sp-tile" x="110" y="176" width="30" height="30" fill="#e6e2cf" style="--t:1.155;--fx:-40px;--fy:24px;--fr:90deg"/>
+<rect class="sp-tile" x="140" y="176" width="30" height="30" fill="#5a8f6b" style="--t:1.188;--fx:-24px;--fy:24px;--fr:-90deg"/>
+<rect class="sp-tile" x="170" y="176" width="30" height="30" fill="#e6e2cf" style="--t:1.243;--fx:-8px;--fy:24px;--fr:90deg"/>
+<rect class="sp-tile" x="200" y="176" width="30" height="30" fill="#5a8f6b" style="--t:1.276;--fx:8px;--fy:24px;--fr:-90deg"/>
+<rect class="sp-tile" x="230" y="176" width="30" height="30" fill="#e6e2cf" style="--t:1.331;--fx:24px;--fy:24px;--fr:90deg"/>
+<rect class="sp-tile" x="260" y="176" width="30" height="30" fill="#5a8f6b" style="--t:1.364;--fx:40px;--fy:24px;--fr:-90deg"/>
+<rect class="sp-tile" x="290" y="176" width="30" height="30" fill="#e6e2cf" style="--t:1.419;--fx:56px;--fy:24px;--fr:90deg"/>
+<rect class="sp-tile" x="80" y="206" width="30" height="30" fill="#e6e2cf" style="--t:1.155;--fx:-56px;--fy:40px;--fr:-90deg"/>
+<rect class="sp-tile" x="110" y="206" width="30" height="30" fill="#5a8f6b" style="--t:1.188;--fx:-40px;--fy:40px;--fr:90deg"/>
+<rect class="sp-tile" x="140" y="206" width="30" height="30" fill="#e6e2cf" style="--t:1.243;--fx:-24px;--fy:40px;--fr:-90deg"/>
+<rect class="sp-tile" x="170" y="206" width="30" height="30" fill="#5a8f6b" style="--t:1.276;--fx:-8px;--fy:40px;--fr:90deg"/>
+<rect class="sp-tile" x="200" y="206" width="30" height="30" fill="#e6e2cf" style="--t:1.331;--fx:8px;--fy:40px;--fr:-90deg"/>
+<rect class="sp-tile" x="230" y="206" width="30" height="30" fill="#5a8f6b" style="--t:1.364;--fx:24px;--fy:40px;--fr:90deg"/>
+<rect class="sp-tile" x="260" y="206" width="30" height="30" fill="#e6e2cf" style="--t:1.419;--fx:40px;--fy:40px;--fr:-90deg"/>
+<rect class="sp-tile" x="290" y="206" width="30" height="30" fill="#5a8f6b" style="--t:1.452;--fx:56px;--fy:40px;--fr:90deg"/>
+<rect class="sp-tile" x="80" y="236" width="30" height="30" fill="#5a8f6b" style="--t:1.188;--fx:-56px;--fy:56px;--fr:-90deg"/>
+<rect class="sp-tile" x="110" y="236" width="30" height="30" fill="#e6e2cf" style="--t:1.243;--fx:-40px;--fy:56px;--fr:90deg"/>
+<rect class="sp-tile" x="140" y="236" width="30" height="30" fill="#5a8f6b" style="--t:1.276;--fx:-24px;--fy:56px;--fr:-90deg"/>
+<rect class="sp-tile" x="170" y="236" width="30" height="30" fill="#e6e2cf" style="--t:1.331;--fx:-8px;--fy:56px;--fr:90deg"/>
+<rect class="sp-tile" x="200" y="236" width="30" height="30" fill="#5a8f6b" style="--t:1.364;--fx:8px;--fy:56px;--fr:-90deg"/>
+<rect class="sp-tile" x="230" y="236" width="30" height="30" fill="#e6e2cf" style="--t:1.419;--fx:24px;--fy:56px;--fr:90deg"/>
+<rect class="sp-tile" x="260" y="236" width="30" height="30" fill="#5a8f6b" style="--t:1.452;--fx:40px;--fy:56px;--fr:-90deg"/>
+<rect class="sp-tile" x="290" y="236" width="30" height="30" fill="#e6e2cf" style="--t:1.507;--fx:56px;--fy:56px;--fr:90deg"/>
+</g><rect class="sp-frame" x="77" y="23" width="246" height="246" rx="3" pathLength="1" style="--t:1.628"/>
+<defs><clipPath id="sp-c-top" clipPathUnits="objectBoundingBox"><rect x="-.1" y="-.1" width="1.2" height=".44"/></clipPath><clipPath id="sp-c-mid" clipPathUnits="objectBoundingBox"><rect x="-.1" y=".32" width="1.2" height=".4"/></clipPath><clipPath id="sp-c-low" clipPathUnits="objectBoundingBox"><rect x="-.1" y=".7" width="1.2" height=".5"/></clipPath><clipPath id="sp-c-head" clipPathUnits="objectBoundingBox"><rect x="-.1" y="-.1" width="1.2" height=".6"/></clipPath><clipPath id="sp-c-foot" clipPathUnits="objectBoundingBox"><rect x="-.1" y=".48" width="1.2" height=".62"/></clipPath></defs>
+<g class="sp-pieces">
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wR.png" x="87.17" y="242.55" width="15.53" height="21.02" clip-path="url(#sp-c-low)" style="--t:1.716"/>
+<image class="sp-part sp-body" href="img/splash/pieces/wR.png" x="87.17" y="242.55" width="15.53" height="21.02" clip-path="url(#sp-c-mid)" style="--t:1.795"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wR.png" x="87.17" y="242.55" width="15.53" height="21.02" clip-path="url(#sp-c-top)" style="--t:1.874"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wN.png" x="116.11" y="241.94" width="16.75" height="21.62" clip-path="url(#sp-c-foot)" style="--t:1.769"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wN.png" x="116.11" y="241.94" width="16.75" height="21.62" clip-path="url(#sp-c-head)" style="--t:1.848"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wB.png" x="147.29" y="240.72" width="15.53" height="22.84" clip-path="url(#sp-c-low)" style="--t:1.822"/>
+<image class="sp-part sp-body" href="img/splash/pieces/wB.png" x="147.29" y="240.72" width="15.53" height="22.84" clip-path="url(#sp-c-mid)" style="--t:1.901"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wB.png" x="147.29" y="240.72" width="15.53" height="22.84" clip-path="url(#sp-c-top)" style="--t:1.98"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wQ.png" x="177.45" y="240.42" width="15.53" height="23.15" clip-path="url(#sp-c-low)" style="--t:1.874"/>
+<image class="sp-part sp-body" href="img/splash/pieces/wQ.png" x="177.45" y="240.42" width="15.53" height="23.15" clip-path="url(#sp-c-mid)" style="--t:1.954"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wQ.png" x="177.45" y="240.42" width="15.53" height="23.15" clip-path="url(#sp-c-top)" style="--t:2.033"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wK.png" x="207.32" y="240.11" width="15.53" height="23.45" clip-path="url(#sp-c-low)" style="--t:1.927"/>
+<image class="sp-part sp-body" href="img/splash/pieces/wK.png" x="207.32" y="240.11" width="15.53" height="23.45" clip-path="url(#sp-c-mid)" style="--t:2.006"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wK.png" x="207.32" y="240.11" width="15.53" height="23.45" clip-path="url(#sp-c-top)" style="--t:2.086"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wB.png" x="237.29" y="240.72" width="15.53" height="22.84" clip-path="url(#sp-c-low)" style="--t:1.98"/>
+<image class="sp-part sp-body" href="img/splash/pieces/wB.png" x="237.29" y="240.72" width="15.53" height="22.84" clip-path="url(#sp-c-mid)" style="--t:2.059"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wB.png" x="237.29" y="240.72" width="15.53" height="22.84" clip-path="url(#sp-c-top)" style="--t:2.138"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wN.png" x="266.11" y="241.94" width="16.75" height="21.62" clip-path="url(#sp-c-foot)" style="--t:2.033"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wN.png" x="266.11" y="241.94" width="16.75" height="21.62" clip-path="url(#sp-c-head)" style="--t:2.112"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wR.png" x="297.17" y="242.55" width="15.53" height="21.02" clip-path="url(#sp-c-low)" style="--t:2.086"/>
+<image class="sp-part sp-body" href="img/splash/pieces/wR.png" x="297.17" y="242.55" width="15.53" height="21.02" clip-path="url(#sp-c-mid)" style="--t:2.165"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wR.png" x="297.17" y="242.55" width="15.53" height="21.02" clip-path="url(#sp-c-top)" style="--t:2.244"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bR.png" x="87.45" y="34.74" width="15.65" height="18.71" clip-path="url(#sp-c-low)" style="--t:1.83"/>
+<image class="sp-part sp-body" href="img/splash/pieces/bR.png" x="87.45" y="34.74" width="15.65" height="18.71" clip-path="url(#sp-c-mid)" style="--t:1.91"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bR.png" x="87.45" y="34.74" width="15.65" height="18.71" clip-path="url(#sp-c-top)" style="--t:1.989"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bN.png" x="115.95" y="34.40" width="17.01" height="19.05" clip-path="url(#sp-c-foot)" style="--t:1.883"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bN.png" x="115.95" y="34.40" width="17.01" height="19.05" clip-path="url(#sp-c-head)" style="--t:1.962"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bB.png" x="147.31" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-low)" style="--t:1.936"/>
+<image class="sp-part sp-body" href="img/splash/pieces/bB.png" x="147.31" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-mid)" style="--t:2.015"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bB.png" x="147.31" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-top)" style="--t:2.094"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bQ.png" x="177.21" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-low)" style="--t:1.989"/>
+<image class="sp-part sp-body" href="img/splash/pieces/bQ.png" x="177.21" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-mid)" style="--t:2.068"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bQ.png" x="177.21" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-top)" style="--t:2.147"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bK.png" x="207.48" y="32.70" width="15.31" height="20.75" clip-path="url(#sp-c-low)" style="--t:2.042"/>
+<image class="sp-part sp-body" href="img/splash/pieces/bK.png" x="207.48" y="32.70" width="15.31" height="20.75" clip-path="url(#sp-c-mid)" style="--t:2.121"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bK.png" x="207.48" y="32.70" width="15.31" height="20.75" clip-path="url(#sp-c-top)" style="--t:2.2"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bB.png" x="237.31" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-low)" style="--t:2.094"/>
+<image class="sp-part sp-body" href="img/splash/pieces/bB.png" x="237.31" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-mid)" style="--t:2.174"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bB.png" x="237.31" y="33.04" width="15.65" height="20.41" clip-path="url(#sp-c-top)" style="--t:2.253"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bN.png" x="265.95" y="34.40" width="17.01" height="19.05" clip-path="url(#sp-c-foot)" style="--t:2.147"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bN.png" x="265.95" y="34.40" width="17.01" height="19.05" clip-path="url(#sp-c-head)" style="--t:2.226"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bR.png" x="297.45" y="34.74" width="15.65" height="18.71" clip-path="url(#sp-c-low)" style="--t:2.2"/>
+<image class="sp-part sp-body" href="img/splash/pieces/bR.png" x="297.45" y="34.74" width="15.65" height="18.71" clip-path="url(#sp-c-mid)" style="--t:2.279"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bR.png" x="297.45" y="34.74" width="15.65" height="18.71" clip-path="url(#sp-c-top)" style="--t:2.358"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wP.png" x="87.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-foot)" style="--t:2.156"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wP.png" x="87.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-head)" style="--t:2.235"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bP.png" x="87.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-foot)" style="--t:2.2"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bP.png" x="87.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-head)" style="--t:2.279"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wP.png" x="117.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-foot)" style="--t:2.187"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wP.png" x="117.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-head)" style="--t:2.266"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bP.png" x="117.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-foot)" style="--t:2.231"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bP.png" x="117.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-head)" style="--t:2.31"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wP.png" x="147.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-foot)" style="--t:2.218"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wP.png" x="147.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-head)" style="--t:2.297"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bP.png" x="147.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-foot)" style="--t:2.262"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bP.png" x="147.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-head)" style="--t:2.341"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wP.png" x="177.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-foot)" style="--t:2.248"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wP.png" x="177.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-head)" style="--t:2.328"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bP.png" x="177.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-foot)" style="--t:2.292"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bP.png" x="177.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-head)" style="--t:2.372"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wP.png" x="207.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-foot)" style="--t:2.279"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wP.png" x="207.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-head)" style="--t:2.358"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bP.png" x="207.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-foot)" style="--t:2.323"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bP.png" x="207.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-head)" style="--t:2.402"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wP.png" x="237.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-foot)" style="--t:2.31"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wP.png" x="237.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-head)" style="--t:2.389"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bP.png" x="237.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-foot)" style="--t:2.354"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bP.png" x="237.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-head)" style="--t:2.433"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wP.png" x="267.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-foot)" style="--t:2.341"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wP.png" x="267.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-head)" style="--t:2.42"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bP.png" x="267.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-foot)" style="--t:2.385"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bP.png" x="267.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-head)" style="--t:2.464"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/wP.png" x="297.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-foot)" style="--t:2.372"/>
+<image class="sp-part sp-top" href="img/splash/pieces/wP.png" x="297.32" y="213.71" width="15.48" height="19.50" clip-path="url(#sp-c-head)" style="--t:2.451"/>
+</g>
+<g class="sp-pc">
+<image class="sp-part sp-base" href="img/splash/pieces/bP.png" x="297.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-foot)" style="--t:2.416"/>
+<image class="sp-part sp-top" href="img/splash/pieces/bP.png" x="297.60" y="65.41" width="15.40" height="18.08" clip-path="url(#sp-c-head)" style="--t:2.495"/>
+</g>
+</g>
+<g class="sp-logo">
+<g class="sp-lguides"><rect class="sp-lg" x="74" y="290" width="68.0" height="68.0" pathLength="1" style="--t:2.684"/><line class="sp-lg" x1="108.0" y1="282" x2="108.0" y2="366.0" pathLength="1" style="--t:2.728"/><line class="sp-lg" x1="66" y1="324.0" x2="330" y2="324.0" pathLength="1" style="--t:2.746"/></g>
+<g transform="translate(80 296) scale(1.1667)">
+<rect class="sp-mk-line" x="2" y="2" width="44" height="44" rx="13" pathLength="1" style="--t:2.816"/>
+<rect class="sp-mk-fill" x="2" y="2" width="44" height="44" rx="13" fill="url(#sg)" style="--t:3.08"/>
+<path class="sp-mk-rook" pathLength="1" fill="#06241a" d="M15 13h4v3h3v-3h4v3h3v-3h4v9l-3 2 1.5 11H16.5L18 24l-3-2z" style="--t:3.168"/>
+<rect class="sp-mk-base" x="13.5" y="36" width="21" height="3.2" rx="1.2" fill="#06241a" style="--t:3.388"/>
+<g clip-path="url(#sp-markclip)"><rect class="sp-sheen" data-sp-end x="-30" y="0" width="22" height="48" fill="url(#sp-sheen)" style="--t:3.476"/></g>
+</g>
+<text class="sp-ch" x="176" y="336" style="--t:3.08;--fx:-40px;--fy:0px;--fr:-25deg">M</text>
+<text class="sp-ch" x="208" y="336" style="--t:3.15;--fx:0px;--fy:-34px;--fr:30deg">A</text>
+<text class="sp-ch" x="240" y="336" style="--t:3.221;--fx:0px;--fy:34px;--fr:-30deg">T</text>
+<text class="sp-ch" x="272" y="336" style="--t:3.291;--fx:0px;--fy:-34px;--fr:25deg">E</text>
+<text class="sp-ch" x="304" y="336" style="--t:3.362;--fx:40px;--fy:0px;--fr:25deg">O</text>
+<line class="sp-uline" x1="160" y1="348" x2="318" y2="348" pathLength="1" style="--t:3.476"/>
+</g>
+<g class="sp-sparks">
+<circle class="sp-spark" cx="80" cy="26" r="1.1" style="--t:2.024;--fx:-13.2px;--fy:-4.6px"/>
+<circle class="sp-spark" cx="80" cy="26" r="0.9" style="--t:2.024;--fx:-14.1px;--fy:-14.1px"/>
+<circle class="sp-spark" cx="80" cy="26" r="0.7" style="--t:2.024;--fx:-8.6px;--fy:-24.6px"/>
+<circle class="sp-spark" cx="320" cy="26" r="1.1" style="--t:2.05;--fx:4.6px;--fy:-13.2px"/>
+<circle class="sp-spark" cx="320" cy="26" r="0.9" style="--t:2.05;--fx:14.1px;--fy:-14.1px"/>
+<circle class="sp-spark" cx="320" cy="26" r="0.7" style="--t:2.05;--fx:24.6px;--fy:-8.6px"/>
+<circle class="sp-spark" cx="80" cy="266" r="1.1" style="--t:2.077;--fx:-4.6px;--fy:13.2px"/>
+<circle class="sp-spark" cx="80" cy="266" r="0.9" style="--t:2.077;--fx:-14.1px;--fy:14.1px"/>
+<circle class="sp-spark" cx="80" cy="266" r="0.7" style="--t:2.077;--fx:-24.6px;--fy:8.6px"/>
+<circle class="sp-spark" cx="320" cy="266" r="1.1" style="--t:2.103;--fx:13.2px;--fy:4.6px"/>
+<circle class="sp-spark" cx="320" cy="266" r="0.9" style="--t:2.103;--fx:14.1px;--fy:14.1px"/>
+<circle class="sp-spark" cx="320" cy="266" r="0.7" style="--t:2.103;--fx:8.6px;--fy:24.6px"/>
+<circle class="sp-spark" cx="108" cy="324" r=".9" style="--t:3.45;--fx:42.0px;--fy:13.0px"/>
+<circle class="sp-spark" cx="108" cy="324" r=".9" style="--t:3.45;--fx:20.5px;--fy:38.9px"/>
+<circle class="sp-spark" cx="108" cy="324" r=".9" style="--t:3.45;--fx:-13.0px;--fy:42.0px"/>
+<circle class="sp-spark" cx="108" cy="324" r=".9" style="--t:3.45;--fx:-38.9px;--fy:20.5px"/>
+<circle class="sp-spark" cx="108" cy="324" r=".9" style="--t:3.45;--fx:-42.0px;--fy:-13.0px"/>
+<circle class="sp-spark" cx="108" cy="324" r=".9" style="--t:3.45;--fx:-20.5px;--fy:-38.9px"/>
+<circle class="sp-spark" cx="108" cy="324" r=".9" style="--t:3.45;--fx:13.0px;--fy:-42.0px"/>
+<circle class="sp-spark" cx="108" cy="324" r=".9" style="--t:3.45;--fx:38.9px;--fy:-20.5px"/>
+</g>
+</svg>
     </div>
     <div class="sp-wait"><span class="sp-bar"></span><span class="sp-msg"></span></div>
   </div>
@@ -146,7 +425,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.className = 'sp-retry'; b.textContent = T[2];
         b.onclick = function () { location.reload(); }; msg.appendChild(document.createElement('br')); msg.appendChild(b);
       }
-      var slow = setTimeout(function () { sp.classList.add('slow'); }, 3500);
+      var slow = setTimeout(function () { sp.classList.add('slow'); }, 4600);
       var late = setTimeout(function () { stuck(T[1]); }, 20000);
       window.__mateoSplash = {
         ready: function () { clearTimeout(slow); clearTimeout(late); },
