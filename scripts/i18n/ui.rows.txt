@@ -1839,3 +1839,4 @@ Friends and online players ||| Do'stlar va onlayn o'yinchilar ||| Друзья �
 Leaderboards and ratings ||| Reyting jadvallari va reytinglar ||| Таблицы лидеров и рейтинги
 Live games and broadcasts ||| Jonli o'yinlar va translyatsiyalar ||| Живые партии и трансляции
 Sign in and registration ||| Kirish va ro'yxatdan o'tish ||| Вход и регистрация
+Back to top ||| Yuqoriga qaytish ||| Наверх

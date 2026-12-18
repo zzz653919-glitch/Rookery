@@ -1838,5 +1838,6 @@ export default {
  "Friends and online players": "Do'stlar va onlayn o'yinchilar",
  "Leaderboards and ratings": "Reyting jadvallari va reytinglar",
  "Live games and broadcasts": "Jonli o'yinlar va translyatsiyalar",
- "Sign in and registration": "Kirish va ro'yxatdan o'tish"
+ "Sign in and registration": "Kirish va ro'yxatdan o'tish",
+ "Back to top": "Yuqoriga qaytish"
 };

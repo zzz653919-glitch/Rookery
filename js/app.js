@@ -19,6 +19,7 @@ import { initLanguage, earlyLanguage, reconcileLanguage, changeLanguage } from '
 import { applyBundledTranslations, preloadBundledTranslations } from './i18n/content-runtime.js';
 import { go, appPath, startRouter } from './url.js';
 import { routeMeta } from './page-meta.js';
+import { startMotion, enterView, leaveView } from './ui/motion.js';
 
 // labels are English dictionary keys, translated where they are displayed
 const NAV = [
@@ -366,7 +367,8 @@ async function route() {
   setDrawer(false);
   const mount = $('#view');
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
-  mount.innerHTML = `<div class="view"><div class="row" style="justify-content:center;padding:80px;color:var(--muted)"><span class="spinner"></span><span>${t('Loading')}<span class="dots"></span></span></div></div>`;
+  leaveView();
+  mount.innerHTML = `<div class="view"><div class="row view-loading" style="justify-content:center;padding:80px;color:var(--muted)"><span class="spinner"></span><span>${t('Loading')}<span class="dots"></span></span></div></div>`;
   $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === r.nav));
   const navLabel = NAV.find((n) => n.id === r.nav)?.label;
   routeMeta(r.name, appPath(), navLabel && t(navLabel));
@@ -377,6 +379,7 @@ async function route() {
       const view = document.createElement('div'); view.className = 'view';
       view.innerHTML = offlinePage(); mount.innerHTML = ''; mount.appendChild(view);
       window.scrollTo({ top: 0 });
+      enterView(view, 'offline');
       return;
     }
     const mod = await VIEWS[r.name]();
@@ -389,6 +392,7 @@ async function route() {
     if (token !== navToken && cleanup) { cleanup(); cleanup = null; }
     window.scrollTo({ top: 0 });
     mount.focus({ preventScroll: true });
+    if (token === navToken) enterView(view, r.name);
   } catch (err) {
     console.error(err);
     mount.innerHTML = `<div class="view"><div class="empty"><div class="big">⚠️</div><h3>${t('Something went wrong')}</h3><p>${esc(err.message || err)}</p><a class="btn" href="#/home">${t('Back to Home')}</a></div></div>`;
@@ -442,6 +446,7 @@ async function boot() {
   try { if (!sessionStorage.getItem('rk_visit')) { sessionStorage.setItem('rk_visit', '1'); track('visit', null, getLang()); } } catch { /* storage blocked */ }
   applyTheme();
   buildShell();
+  startMotion();
   startSiteTheme();
   syncOffline();
   watchConnection();

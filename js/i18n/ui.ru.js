@@ -1838,5 +1838,6 @@ export default {
  "Friends and online players": "Друзья и игроки онлайн",
  "Leaderboards and ratings": "Таблицы лидеров и рейтинги",
  "Live games and broadcasts": "Живые партии и трансляции",
- "Sign in and registration": "Вход и регистрация"
+ "Sign in and registration": "Вход и регистрация",
+ "Back to top": "Наверх"
 };

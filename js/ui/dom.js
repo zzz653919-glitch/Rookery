@@ -10,7 +10,7 @@ export function toast(msg, kind = '') {
   const box = document.getElementById('toasts');
   if (!box) return;
   const el = document.createElement('div');
-  el.className = 'toast ' + kind;
+  el.className = 'toast ' + kind + (String(msg).startsWith('🏆') ? ' ach-toast' : '');
   el.textContent = msg;
   box.appendChild(el);
   setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 2600);

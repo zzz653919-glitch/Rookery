@@ -1,8 +1,9 @@
 {
- "version": "7ca1038a6d",
+ "version": "ba9c7a417f",
  "files": [
   "./",
   "css/fusion.css",
+  "css/motion.css",
   "css/platform.css",
   "css/profiles.css",
   "css/site-themes.css",
@@ -93,6 +94,7 @@
   "js/ui/frames.js",
   "js/ui/icons.js",
   "js/ui/mini.js",
+  "js/ui/motion.js",
   "js/ui/pieces.js",
   "js/ui/predictions.js",
   "js/ui/set-pieces.js",

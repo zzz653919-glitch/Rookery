@@ -1,0 +1,120 @@
+/* Motion: scroll reveals, hover feedback, page transitions and small chess moments (js/ui/motion.js drives them).
+   Only opacity, transform, clip-path and colours change, so nothing moves the layout. The hidden state of a reveal
+   exists only while <html> has the "mo" class (set by the script when motion is allowed), so without the script, when
+   printing, or with reduced motion everything is simply visible. */
+:root { --mo-ease: cubic-bezier(.22, .9, .28, 1); --mo-glow: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* ---------- scroll reveals ---------- */
+.mo .rv {
+  transition: opacity .55s var(--mo-ease), transform .7s var(--mo-ease), clip-path .8s var(--mo-ease);
+  transition-delay: var(--rv-d, 0ms);
+}
+.mo .rv:not(.rv-in)[data-rv='rise'] { opacity: 0; transform: translateY(24px); }
+.mo .rv:not(.rv-in)[data-rv='scale'] { opacity: 0; transform: scale(.94); }
+.mo .rv:not(.rv-in)[data-rv='slide'] { opacity: 0; transform: translateX(-16px); }
+.mo .rv:not(.rv-in)[data-rv='clip'] { opacity: .001; clip-path: inset(0 0 100% 0 round 14px); }
+.mo .rv[data-rv='slide'] { transition-duration: .4s, .5s; }
+.mo .rv.rv-in[data-rv='clip'] { clip-path: inset(0 0 0 0 round 0); }
+/* headings and intros: the lines arrive one after another */
+.mo .rv[data-rv='text'] > *, .mo .rv[data-rv='text'] > div > * {
+  transition: opacity .5s var(--mo-ease), transform .6s var(--mo-ease);
+  transition-delay: calc(var(--rv-d, 0ms) + var(--rv-i, 0) * 70ms);
+}
+.mo .rv[data-rv='text']:not(.rv-in) > *, .mo .rv[data-rv='text']:not(.rv-in) > div > * { opacity: 0; transform: translateY(14px); }
+/* the important ones (your own row, the leader, the main mode, a live tournament): one soft emerald pulse */
+.mo .rv-emph.rv-in:not(tr) { animation: mo-emph 1.5s .35s var(--mo-ease) both; }
+.mo tr.rv-emph.rv-in > td { animation: mo-row 1.6s .3s ease both; }
+@keyframes mo-emph { 40% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 28px var(--mo-glow); } }
+@keyframes mo-row { 35% { background-color: color-mix(in srgb, var(--accent) 16%, transparent); } }
+
+/* ---------- page transitions ---------- */
+/* the new page fades up at once (styles.css); after Back / Forward it comes in from the side it was left on */
+html[data-navdir='back'] .view { animation-name: mo-view-back; }
+@keyframes mo-view-back { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+/* the loading line appears only if loading takes a moment, so quick pages do not flash it */
+.view-loading { animation: fade .25s .18s both; }
+
+/* ---------- scroll progress and back to top ---------- */
+.mo-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 35; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.mo-progress.on { opacity: 1; }
+.mo-progress i { display: block; height: 100%; transform: scaleX(0); transform-origin: 0 50%; will-change: transform;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, transparent), var(--accent)); box-shadow: 0 0 10px var(--mo-glow); }
+.mo-top {
+  position: fixed; right: 22px; bottom: 22px; z-index: 35; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card-2); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(12px) scale(.9);
+  transition: opacity .25s, transform .3s var(--mo-ease), visibility 0s .3s, border-color .2s, background .2s, box-shadow .2s;
+}
+.mo-top.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.mo-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* above the toasts' corner when a toast is showing would be a clash: toasts sit higher (z-index 80) and are short-lived */
+@media (max-width: 900px) { .mo-top { right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 44px; height: 44px; } }
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 540px) { .mo-top { right: 106px; bottom: 14px; } }
+
+/* ---------- hover feedback (devices with a real pointer only, so taps never leave things stuck) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .btn:active:not(:disabled) { transform: translateY(0) scale(.98); }
+  .btn.primary:hover:not(:disabled) { box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .nav a { transition: background .2s, color .2s, border-color .2s; }
+  .nav a svg, .nav a .icon { transition: transform .25s var(--mo-ease); }
+  .nav a:hover svg, .nav a:hover .icon { transform: translateX(2px); }
+  .card.hover:hover, .t-card:hover { box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), 0 12px 32px -12px var(--mo-glow); }
+  .fx-mode { transition: transform .3s var(--mo-ease), box-shadow .3s; }
+  .fx-mode .art { transition: transform .45s var(--mo-ease); }
+  .fx-mode:hover .art { transform: translateY(-4px) rotate(-4deg) scale(1.04); }
+  .fx-mode.green:hover, .fx-mode.teal:hover { box-shadow: 0 16px 34px -12px rgba(20, 90, 60, .6); }
+  .wcard { transition: transform .3s var(--mo-ease), border-color .25s, box-shadow .3s; }
+  .wcard:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 35%, var(--glass-line)); box-shadow: 0 14px 32px -14px var(--mo-glow); }
+  .more-item { transition: transform .25s var(--mo-ease), border-color .2s, background .2s; }
+  .more-item:hover { transform: translateY(-2px); }
+  .game-row { transition: background .2s, transform .25s var(--mo-ease); }
+  .game-row:hover { transform: translateX(3px); }
+  .table tbody tr td { transition: background-color .2s; }
+  .table tbody tr:hover td { background-color: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .ach, .stat, .cp-stat { transition: transform .25s var(--mo-ease), border-color .2s, box-shadow .25s; }
+  .ach:hover, .cp-stat:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .avf, .avatar-img { transition: transform .3s var(--mo-ease), filter .3s; }
+  .cp-head .avf:hover, .table .avf:hover, .ulink:hover .avf { transform: scale(1.06); filter: drop-shadow(0 4px 12px var(--mo-glow)); }
+  .mo-top:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); box-shadow: var(--shadow), 0 0 18px var(--mo-glow); }
+}
+
+/* ---------- home page ---------- */
+/* the starting position on the hero board settles in, rank by rank */
+.mo .fx-board3d .mini-board > span > * { animation: mo-piece .55s var(--mo-ease) both; animation-delay: calc(.25s + var(--pi, 0) * 22ms); }
+@keyframes mo-piece { from { opacity: 0; transform: translateY(-30%) scale(.85); } }
+/* the mode cards' pieces float very gently */
+.mo .fx-mode .art > * { animation: mo-float 7s ease-in-out infinite; }
+.mo .fx-mode:nth-child(2) .art > * { animation-delay: -1.8s; }
+.mo .fx-mode:nth-child(3) .art > * { animation-delay: -3.6s; }
+.mo .fx-mode:nth-child(4) .art > * { animation-delay: -5.2s; }
+@keyframes mo-float { 50% { transform: translateY(-5px); } }
+
+/* ---------- chess moments ---------- */
+.result-banner .emoji { display: inline-block; animation: mo-trophy .7s .08s var(--mo-ease) both; }
+.result-banner h2 { animation: pop .45s .2s var(--mo-ease) both; }
+.result-banner p { animation: fade .45s .32s both; }
+@keyframes mo-trophy { 0% { opacity: 0; transform: scale(.4) rotate(-14deg); } 60% { opacity: 1; transform: scale(1.12) rotate(4deg); } 100% { transform: none; } }
+/* rating change after a game */
+.sub > b.up, .sub > b.down, .cp-up { display: inline-block; animation: mo-delta .6s .15s var(--mo-ease) both; }
+@keyframes mo-delta { from { opacity: 0; transform: translateY(6px) scale(.7); } }
+/* achievement unlocked: the toast arrives with a short light sweep */
+.toast.ach-toast { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--gold, #c9a54a) 55%, var(--border)); animation: mo-ach .5s var(--mo-ease) both; }
+.toast.ach-toast::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%); transform: translateX(-100%); animation: mo-sweep 1s .35s ease-out both; }
+@keyframes mo-ach { from { opacity: 0; transform: translateY(16px) scale(.9); } 60% { transform: scale(1.03); } }
+@keyframes mo-sweep { to { transform: translateX(100%); } }
+/* the profile picture and its frame are presented once when the profile opens */
+.cp-head .avf, .cp-head > .avatar-img { animation: mo-frame .7s .1s var(--mo-ease) both; }
+@keyframes mo-frame { from { opacity: 0; transform: scale(.82); } }
+
+/* ---------- reduced motion, print ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mo-progress i { transition: none; }
+  .mo-top, .result-banner .emoji, .result-banner h2, .result-banner p, .sub > b.up, .sub > b.down, .cp-up,
+  .toast.ach-toast, .toast.ach-toast::after, .cp-head .avf, .cp-head > .avatar-img, .view-loading,
+  .fx-board3d .mini-board > span > *, .fx-mode .art > *, html[data-navdir='back'] .view { animation: none !important; transition: none !important; }
+  .rv, .rv > *, .rv > div > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}
+@media print {
+  .mo-progress, .mo-top { display: none; }
+  .rv, .rv > *, .rv > div > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}
