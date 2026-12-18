@@ -138,10 +138,66 @@ textarea { width: 100%; min-height: 120px; resize: vertical; font-family: ui-mon
 kbd { font: .8em ui-monospace, monospace; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-2); }
 
 /* ---------- loading ---------- */
-.splash { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 100; transition: opacity .4s; }
-.splash.hide { opacity: 0; pointer-events: none; }
-.splash-inner { display: grid; gap: 18px; justify-items: center; }
-.splash .logo-mark { width: 72px; height: 72px; animation: bob 1.4s ease-in-out infinite; }
+/* Launch screen (index.html #splash): ~2.3 s of plain CSS animation on transform and opacity only, then js/app.js adds
+   .done (0.7 s fade into the page). Always the brand's dark emerald, whatever the theme. Timeline:
+   0–0.5 s background · 0.5–1.5 s board appears, the knight makes its L-move to the centre · 1.5–2.3 s logo. */
+.splash { --sq: calc(var(--sp-b) / 8); --sp-b: min(64vmin, 300px); position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+  background: #09130d; color: #eee8d6; transition: opacity .7s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .7s; }
+.splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.sp-bg { position: absolute; inset: -12%; opacity: 0; will-change: opacity, transform;
+  background: radial-gradient(60% 46% at 50% 44%, #17754f 0%, #0f3b29 42%, #0c2a1e 64%, #09130d 100%);
+  animation: sp-bg-in .5s ease-out forwards, sp-drift 7s ease-in-out .5s infinite alternate; }
+.sp-stage { position: relative; display: grid; place-items: center; width: var(--sp-b); height: var(--sp-b); transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.splash.done .sp-stage { transform: scale(1.05); }
+.sp-board { position: absolute; inset: 0; border-radius: 10px; opacity: 0; transform: scale(.94);
+  background: repeating-conic-gradient(#1d5a41 0 25%, #0e3626 0 50%) 0 0 / 25% 25%;
+  box-shadow: 0 0 0 1px rgba(214, 181, 90, .32), 0 0 70px rgba(42, 156, 108, .34), 0 30px 60px rgba(0, 0, 0, .45);
+  -webkit-mask-image: linear-gradient(135deg, #000 40%, transparent 60%); mask-image: linear-gradient(135deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 300% 300%; mask-size: 300% 300%; -webkit-mask-position: 100% 100%; mask-position: 100% 100%;
+  animation: sp-board-in 1s cubic-bezier(.22, .61, .36, 1) .45s forwards, sp-board-out .7s cubic-bezier(.4, 0, .2, 1) 1.5s forwards; }
+.sp-knight { position: absolute; width: calc(var(--sq) * 2.4); height: calc(var(--sq) * 2.4); opacity: 0;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)) drop-shadow(0 0 18px rgba(70, 224, 164, .35));
+  transform: translate(calc(var(--sq) * -1), calc(var(--sq) * 2)) scale(.8);
+  animation: sp-knight 1s cubic-bezier(.45, 0, .2, 1) .55s forwards, sp-knight-out .3s ease-in 1.45s forwards; }
+.sp-logo { position: relative; display: grid; justify-items: center; gap: 12px; opacity: 0; transform: scale(.9);
+  animation: sp-logo-in .7s cubic-bezier(.2, .7, .2, 1) 1.6s forwards; }
+.sp-logo .logo-mark { width: 76px; height: 76px; filter: drop-shadow(0 10px 30px rgba(15, 157, 106, .45)); }
+.sp-word { font-family: var(--serif); font-weight: 600; font-size: 2.4rem; line-height: 1; letter-spacing: .22em; text-transform: uppercase; color: #eee8d6; padding-left: .22em; }
+.sp-line { width: 64px; height: 1px; background: linear-gradient(90deg, transparent, #d6b55a, transparent); transform: scaleX(0); animation: sp-line .6s ease-out 1.85s forwards; }
+.sp-wait { position: absolute; left: 50%; bottom: max(56px, calc(env(safe-area-inset-bottom) + 40px)); transform: translateX(-50%); width: min(78vw, 340px);
+  display: grid; justify-items: center; gap: 10px; text-align: center; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s linear .5s; }
+.splash.slow .sp-wait { opacity: 1; visibility: visible; transition: opacity .5s; }
+.sp-bar { width: 120px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(238, 232, 214, .14); position: relative; }
+.sp-bar::after { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 2px; background: #46e0a4; animation: sp-bar 1.3s ease-in-out infinite; }
+.sp-msg { font: 500 .92rem/1.5 var(--font); color: rgba(238, 232, 214, .72); }
+.splash.stuck .sp-bar { display: none; }
+.splash.stuck .sp-msg { color: #eee8d6; }
+.sp-retry { margin-top: 12px; padding: 10px 20px; border-radius: 999px; border: 1px solid rgba(214, 181, 90, .55); background: #17754f; color: #fff; font: 600 .95rem var(--font); cursor: pointer; }
+@keyframes sp-bg-in { to { opacity: 1; } }
+@keyframes sp-drift { to { transform: translate(2%, -2%) scale(1.06); } }
+@keyframes sp-board-in { to { opacity: .92; transform: scale(1); -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@keyframes sp-board-out { to { opacity: .2; transform: scale(1.06); } }
+@keyframes sp-knight {
+  0% { opacity: 0; transform: translate(calc(var(--sq) * -1), calc(var(--sq) * 2)) scale(.8); }
+  20% { opacity: 1; }
+  55% { transform: translate(calc(var(--sq) * -1), 0) scale(.92); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes sp-knight-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.86); } }
+@keyframes sp-logo-in { to { opacity: 1; transform: scale(1); } }
+@keyframes sp-line { to { transform: scaleX(1); } }
+@keyframes sp-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sp-bg { opacity: 1; animation: none; }
+  .sp-board, .sp-knight { display: none; }
+  .sp-logo { opacity: 1; transform: none; animation: none; }
+  .sp-line { transform: none; animation: none; }
+  .sp-bar::after { animation: none; width: 100%; opacity: .5; }
+  .splash { transition-duration: .25s, 0s; transition-delay: 0s, .25s; }
+  .splash.done .sp-stage { transform: none; }
+}
+/* the message shown when the page is opened from disk (index.html), and old error markup */
+.splash-inner { position: relative; display: grid; gap: 18px; justify-items: center; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); animation: spin .8s linear infinite; display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }

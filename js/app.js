@@ -450,15 +450,36 @@ async function boot() {
   engineClient.start();
   startRouter(route);
   await route();
-  const splash = $('#splash');
-  splash.classList.add('hide');
-  setTimeout(() => splash.remove(), 450);
+  closeSplash().then(() => setTimeout(showAuthPrompt, 600));
   registerSW();
-  setTimeout(showAuthPrompt, 600);
   if (store.mode === 'memory') toast(t('Storage is unavailable in this browser — progress will not be saved.'), 'bad');
+}
+
+// The launch screen (index.html) keeps playing while start-up runs underneath; the page is already drawn behind it. It
+// closes as soon as the logo has finished appearing (about 2.3 s after launch), never earlier than the page is ready and
+// never later than needed: a tap closes it at once, and with reduced motion there is nothing to wait for.
+function closeSplash() {
+  const splash = document.getElementById('splash');
+  window.__mateoSplash?.ready();
+  if (!splash) return Promise.resolve();
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.visibilityState === 'hidden';
+  const logo = splash.querySelector('.sp-logo');
+  const shown = still || !logo?.getAnimations ? Promise.resolve()
+    : Promise.all(logo.getAnimations().map((a) => a.finished)).catch(() => {});
+  return new Promise((resolve) => {
+    let closed = false;
+    const close = () => {
+      if (closed) return; closed = true;
+      splash.classList.add('done');
+      setTimeout(() => { splash.remove(); resolve(); }, still ? 300 : 750);
+    };
+    splash.addEventListener('pointerdown', close, { once: true });
+    Promise.race([shown, new Promise((r) => setTimeout(r, 2600))]).then(close);
+  });
 }
 
 boot().catch((e) => {
   console.error(e);
-  document.getElementById('splash').innerHTML = `<div class="splash-inner"><div>${t('Mateo could not start: {error}', { error: esc(e.message || e) })}</div></div>`;
+  if (window.__mateoSplash) window.__mateoSplash.fail(String(e?.message || e).slice(0, 160));
+  else document.getElementById('splash').innerHTML = `<div class="splash-inner"><div>${t('Mateo could not start: {error}', { error: esc(e.message || e) })}</div></div>`;
 });

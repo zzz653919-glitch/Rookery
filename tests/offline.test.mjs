@@ -90,3 +90,19 @@ test('syncing offline games to the account keeps one copy and never changes rati
   const lb = (await c.get('/api/leaderboards/overall')).json;
   assert.ok(!(lb.players || []).some((p) => p.username === 'OfflineSync'), 'and do not put anyone on the leaderboard');
 });
+
+test('the launch screen plays offline (no pictures or requests), has a way out, honours reduced motion and closes from app.js', () => {
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const a = html.indexOf('<div class="splash" id="splash"'), b = html.indexOf('<div class="app" id="app"');
+  assert.ok(a > 0 && b > a, 'the launch screen comes before the app');
+  const splash = html.slice(a, b);
+  assert.ok(!/<img|url\((?!#)|https?:\/\/(?!www\.w3\.org)/.test(splash), 'nothing in it is fetched from the network');
+  assert.match(splash, /class="sp-knight"/); assert.match(splash, /class="sp-logo"/); assert.match(splash, />Mateo</);
+  assert.match(splash, /window\.__mateoSplash = \{/, 'the watchdog script is inline (works even if the app script cannot load)');
+  assert.match(splash, /setTimeout\(function \(\) \{ stuck\(T\[1\]\); \}, 20000\)/, 'never waits forever');
+  const css = readFileSync(join(ROOT, 'css/styles.css'), 'utf8');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.sp-bg/);
+  assert.ok(!/\.splash \{[^}]*background: var\(--bg\)/.test(readFileSync(join(ROOT, 'css/fusion.css'), 'utf8')), 'the brand background is not overridden');
+  const app = readFileSync(join(ROOT, 'js/app.js'), 'utf8');
+  assert.match(app, /function closeSplash\(\)/); assert.match(app, /__mateoSplash\?\.ready\(\)/); assert.match(app, /__mateoSplash\.fail\(/);
+});
