@@ -1,7 +1,8 @@
 {
- "version": "95349533c4",
+ "version": "9fe69aa4de",
  "files": [
   "./",
+  "css/frames-motion.css",
   "css/fusion.css",
   "css/motion.css",
   "css/platform.css",
@@ -91,6 +92,7 @@
   "js/ui/chess-sets.js",
   "js/ui/dom.js",
   "js/ui/frame-collection.js",
+  "js/ui/frame-motion.js",
   "js/ui/frames.js",
   "js/ui/icons.js",
   "js/ui/mini.js",

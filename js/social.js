@@ -123,7 +123,7 @@ function announce(n) {
   const action = n.kind === 'invite-accepted' && n.data?.gameId ? { label: t('Open game'), href: '#/game/' + n.data.gameId }
     : n.kind === 'friend-request' ? { label: t('View'), href: '#/friends?tab=requests' }
     : n.kind.startsWith('rank-') ? { label: t('Leaderboard'), href: '#/leaderboard' } : null;
-  if (n.kind.startsWith('rank-')) refreshRatings(); // the player's own frame may have changed
+  if (n.kind.startsWith('rank-')) { refreshRatings(); dispatchEvent(new Event('mateo:frames')); } // the player's own frame may have changed (an open frame collection asks again)
   richToast({ user: n.kind.startsWith('rank-') ? (n.kind === 'rank-lost' ? null : { ...net.user, frame: n.data?.frame }) : n.actor, text: notificationText(n), kind: /accepted|rank-(1|top|regained)/.test(n.kind) ? 'good' : /declined|expired|cancelled/.test(n.kind) ? '' : 'good', action });
   if (n.kind === 'invite-accepted' && n.data?.gameId && !/^\/game\//.test(appPath())) go('/game/' + n.data.gameId);
 }

@@ -1840,3 +1840,11 @@ Leaderboards and ratings ||| Reyting jadvallari va reytinglar ||| Таблицы
 Live games and broadcasts ||| Jonli o'yinlar va translyatsiyalar ||| Живые партии и трансляции
 Sign in and registration ||| Kirish va ro'yxatdan o'tish ||| Вход и регистрация
 Back to top ||| Yuqoriga qaytish ||| Наверх
+Frame groups ||| Ramka guruhlari ||| Группы рамок
+Season ended ||| Mavsum tugadi ||| Сезон завершён
+No frames to show yet. ||| Hozircha ko'rsatiladigan ramka yo'q. ||| Пока нет рамок для показа.
+Frame unlocked: {name} ||| Ramka ochildi: {name} ||| Рамка открыта: {name}
+Now available: {name} ||| Endi mavjud: {name} ||| Теперь доступна: {name}
+{name}: the season is over. The frame stays in your collection and comes back with its season. ||| {name}: mavsum tugadi. Ramka kolleksiyangizda qoladi va mavsumi bilan qaytadi. ||| {name}: сезон завершён. Рамка остаётся в вашей коллекции и вернётся вместе со своим сезоном.
+Leaderboard frame active: {name} ||| Reyting jadvali ramkasi faol: {name} ||| Рамка таблицы лидеров активна: {name}
+Leaderboard frame paused: {name} ||| Reyting jadvali ramkasi to'xtatildi: {name} ||| Рамка таблицы лидеров приостановлена: {name}

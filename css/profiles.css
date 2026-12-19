@@ -176,3 +176,12 @@
 .cp-rank-ghost { position: absolute; inset: 0; border-radius: 50%; background: rgba(10, 20, 16, .45); backdrop-filter: grayscale(1); }
 .cp-rank-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 640px) { .cp-rank-grid { grid-template-columns: 1fr; justify-items: center; } .cp-rank-stats { width: 100%; } }
+
+/* ---- frames collection: jump links to the groups (the indicator moves in js/ui/frame-collection.js) */
+.fc-tabs { position: relative; display: flex; gap: 2px; margin-top: 14px; padding: 4px; overflow-x: auto; border-radius: 99px; background: var(--card-2); border: 1px solid var(--border); scrollbar-width: none; }
+.fc-tabs::-webkit-scrollbar { display: none; }
+.fc-tabs button { position: relative; z-index: 1; flex: none; padding: 6px 12px; border: 0; border-radius: 99px; background: none; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; transition: color .25s; }
+.fc-tabs button[aria-current='true'] { color: var(--key-ink, var(--accent-ink)); }
+.fc-tab-ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 99px; background: var(--key-bg, var(--accent)); pointer-events: none; }
+.fc-tabs.ready .fc-tab-ind { transition: transform .3s cubic-bezier(.2, .8, .25, 1), width .3s cubic-bezier(.2, .8, .25, 1); }
+.fc-group { scroll-margin-top: 84px; }

@@ -1839,5 +1839,13 @@ export default {
  "Leaderboards and ratings": "Reyting jadvallari va reytinglar",
  "Live games and broadcasts": "Jonli o'yinlar va translyatsiyalar",
  "Sign in and registration": "Kirish va ro'yxatdan o'tish",
- "Back to top": "Yuqoriga qaytish"
+ "Back to top": "Yuqoriga qaytish",
+ "Frame groups": "Ramka guruhlari",
+ "Season ended": "Mavsum tugadi",
+ "No frames to show yet.": "Hozircha ko'rsatiladigan ramka yo'q.",
+ "Frame unlocked: {name}": "Ramka ochildi: {name}",
+ "Now available: {name}": "Endi mavjud: {name}",
+ "{name}: the season is over. The frame stays in your collection and comes back with its season.": "{name}: mavsum tugadi. Ramka kolleksiyangizda qoladi va mavsumi bilan qaytadi.",
+ "Leaderboard frame active: {name}": "Reyting jadvali ramkasi faol: {name}",
+ "Leaderboard frame paused: {name}": "Reyting jadvali ramkasi to'xtatildi: {name}"
 };

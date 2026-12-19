@@ -1839,5 +1839,13 @@ export default {
  "Leaderboards and ratings": "Таблицы лидеров и рейтинги",
  "Live games and broadcasts": "Живые партии и трансляции",
  "Sign in and registration": "Вход и регистрация",
- "Back to top": "Наверх"
+ "Back to top": "Наверх",
+ "Frame groups": "Группы рамок",
+ "Season ended": "Сезон завершён",
+ "No frames to show yet.": "Пока нет рамок для показа.",
+ "Frame unlocked: {name}": "Рамка открыта: {name}",
+ "Now available: {name}": "Теперь доступна: {name}",
+ "{name}: the season is over. The frame stays in your collection and comes back with its season.": "{name}: сезон завершён. Рамка остаётся в вашей коллекции и вернётся вместе со своим сезоном.",
+ "Leaderboard frame active: {name}": "Рамка таблицы лидеров активна: {name}",
+ "Leaderboard frame paused: {name}": "Рамка таблицы лидеров приостановлена: {name}"
 };
