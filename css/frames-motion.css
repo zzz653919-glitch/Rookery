@@ -3,7 +3,9 @@
    The language is the launch screen's: parts that lock into place, gold guides, mint construction lines.
    The frame pictures are never redrawn, recoloured or filtered by an animation: they are only revealed through masks
    and clip paths, and a few frames lower a temporary exact copy of their upper or lower band into place.
-   Loaded only with the collection (by js/ui/frame-motion.js); every rule below is scoped to it.
+   Loaded on every page (index.html). Sections 1–4 belong to the collection; section 5 also builds framed pictures
+   anywhere on the site (marked by js/ui/motion.js); section 7 gives the rest of the site the same element motions:
+   notices, lock icons, status chips, tooltips, tab indicators and empty states.
 
    Motion families (FAMILIES in js/ui/frame-motion.js):
    A mechanical assembly · B geometric transformation · C circular construction · D sequential drawing
@@ -19,7 +21,7 @@
 @property --fm-fill { syntax: '<number>'; inherits: false; initial-value: 1; }
 @property --fm-t { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
-.fc-root {
+:root {
   --fm-lock: cubic-bezier(.2, .8, .25, 1);      /* parts locking into place (launch screen) */
   --fm-trace: cubic-bezier(.6, 0, .2, 1);       /* lines being drawn (launch screen) */
   --fm-click: cubic-bezier(.5, 0, .3, 1.35);    /* a mechanism engaging: a hard stop with a tiny give */
@@ -29,7 +31,7 @@
   --fm-card: .55s;                              /* the card's structure */
   --fm-art: .8s;                                /* the frame artwork */
 }
-.fc-root[data-fm-tier='mobile'] { --fm-card: .45s; --fm-art: .65s; }
+:root[data-mo-tier='mobile'], .fc-root[data-fm-tier='mobile'] { --fm-card: .45s; --fm-art: .65s; }
 
 /* =================================================================================================================
    1. Frame cards: six construction variants, assigned in a fixed rotation so neighbours never match
@@ -145,14 +147,17 @@
 @keyframes fm-roll { from { transform: translateY(0); } }
 
 /* the picture appears inside the finished frame (A): attached with a short seat */
-.fc-root [data-fm-play~='avatar'] .avf > .avatar-img { animation: fm-seat .45s var(--fm-lock) var(--fm-vd, 0ms) both; }
+.fc-root [data-fm-play~='avatar'] .avf > .avatar-img, .avf[data-fm-play~='avatar'] > .avatar-img { animation: fm-seat .45s var(--fm-lock) var(--fm-vd, 0ms) both; }
 @keyframes fm-seat { from { scale: .55; opacity: 0; } 70% { scale: 1.04; opacity: 1; } to { scale: 1; opacity: 1; } }
 
 /* =================================================================================================================
    3. Frame artwork: a reveal technique chosen for each design (data-fm-art), mask or clip only
    ================================================================================================================= */
-.fc-root [data-fm-play~='art'] .avf-pic, .fc-root [data-fm-play~='art'] .avf-art { animation-duration: var(--fm-art); animation-delay: var(--fm-ad, 0ms); animation-fill-mode: both; animation-timing-function: var(--fm-trace); }
-.fc-root .fm-clone { pointer-events: none; z-index: 1; }
+.fc-root [data-fm-play~='art'] .avf-pic, .fc-root [data-fm-play~='art'] .avf-art, .avf[data-fm-play~='art'] > :is(.avf-pic, .avf-art) { animation-duration: var(--fm-art); animation-delay: var(--fm-ad, 0ms); animation-fill-mode: both; animation-timing-function: var(--fm-trace); }
+.fm-clone { pointer-events: none; z-index: 1; }
+/* framed pictures elsewhere on the site: hidden until built (js/ui/motion.js marks them, js/ui/frame-motion.js builds) */
+.avf[data-fm-wait] > :is(.avf-pic, .avf-art), .avf[data-fm-wait='big'] > .avatar-img { opacity: 0; }
+.avf[data-fm-play~='attach'] > :is(.avf-pic, .avf-art) { animation: fm-attach .5s var(--fm-lock) var(--fm-ad, 0ms) both; }
 
 /* laurel (E): the two branches grow from the bottom upwards, left a moment before right */
 [data-fm-art='laurel'][data-fm-play~='art'] .avf-pic {
@@ -431,10 +436,11 @@
 .fm-empty svg .fm-g { stroke: var(--fm-gold); }
 
 /* notifications (E): unfold from a gold line, fold back into it when they leave */
-.toast.fm-toast { display: flex; align-items: center; gap: 12px; border-color: color-mix(in srgb, var(--fm-gold, #d6b55a) 55%, var(--border)); animation: fm-toast-in .55s cubic-bezier(.2, .8, .25, 1) both; }
+.toast.fm-toast { display: flex; align-items: center; gap: 12px; border-color: color-mix(in srgb, var(--fm-gold, #d6b55a) 55%, var(--border)); }
+.toast.fm-note:not(.ach-toast) { animation: fm-toast-in .55s cubic-bezier(.2, .8, .25, 1) both; }
+.toast.fm-note .avf > :is(.avf-pic, .avf-art) { animation: fm-attach .6s cubic-bezier(.2, .8, .25, 1) .25s both; }
 .toast.fm-toast.expire { border-color: color-mix(in srgb, var(--muted) 45%, var(--border)); }
-.toast.fm-toast .avf > :is(.avf-pic, .avf-art) { animation: fm-attach .6s cubic-bezier(.2, .8, .25, 1) .25s both; }
-.toast.fm-toast.out { animation: fm-toast-out .45s cubic-bezier(.6, 0, .2, 1) both; }
+.toast.fm-note.out { animation: fm-toast-out .45s cubic-bezier(.6, 0, .2, 1) both; }
 @keyframes fm-toast-in { 0% { clip-path: inset(48% 0 48% 0 round 12px); box-shadow: inset 0 0 0 1px #d6b55a; } 45% { clip-path: inset(0 0 0 0 round 12px); } 100% { clip-path: inset(0 0 0 0 round 12px); } }
 @keyframes fm-toast-out { 0% { clip-path: inset(0 0 0 0 round 12px); opacity: 1; } 60% { clip-path: inset(48% 0 48% 0 round 12px); opacity: 1; } 100% { clip-path: inset(48% 50% 48% 50% round 12px); opacity: 0; } }
 
@@ -445,7 +451,39 @@
 .fc-root[data-fm-tier='lite'] [data-fm-play] *, .fc-root[data-fm-tier='lite'] [data-fm-play] .avf-pic { animation: none !important; }
 @keyframes fm-plain { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .fc-root *, .fc-root *::before, .fc-root *::after, .fc-root .fc-card, .toast.fm-toast, .toast.fm-toast *, .fm-reattach > * { animation: none !important; transition: none !important; }
+  .fc-root *, .fc-root *::before, .fc-root *::after, .fc-root .fc-card, .toast.fm-toast, .toast.fm-toast *, .fm-reattach > *,
+  .toast.fm-note, .toast.fm-note *, .avf[data-fm-play] > *, .cp-tip, .mo-seg-ind { animation: none !important; transition: none !important; }
+  .avf[data-fm-wait] > * { opacity: 1; }
   .fc-root .fc-card, .fc-root .fc-card *, .fc-group > h4 { -webkit-mask: none; mask: none; opacity: revert-layer; }
   .fc-group > h4[data-fm] { opacity: 1; }
 }
+
+/* =================================================================================================================
+   7. The same element motions on every page (inside blocks js/ui/motion.js is building: .rv.rv-in)
+   ================================================================================================================= */
+/* lock icons (A): the shackle drops into the body with a click */
+svg.i-lock > * { transform-box: fill-box; }
+.mo .rv.rv-in svg.i-lock > rect { transform-origin: 50% 100%; animation: fm-body-in .3s var(--fm-lock) calc(var(--rv-d, 0ms) + .4s) both; }
+.mo .rv.rv-in svg.i-lock > path { animation: fm-shackle-in .38s var(--fm-click) calc(var(--rv-d, 0ms) + .5s) both; }
+/* status chips and badges (G): a rhombus opens into the pill */
+.mo .rv.rv-in :is(.chip, .cp-badge, .tag) { animation: fm-rhombus .45s var(--fm-lock) calc(var(--rv-d, 0ms) + .35s) both; }
+/* tooltips (E): unfold downwards from a gold edge each time they appear */
+.cp-tip:not([hidden]) { animation: fm-tip .28s var(--fm-lock) both; }
+@keyframes fm-tip { from { clip-path: inset(0 0 100% 0 round 10px); box-shadow: inset 0 2px 0 var(--fm-gold); } to { clip-path: inset(0 0 0 0 round 10px); } }
+/* tab rows (G): one highlight moves to the chosen tab (js/ui/motion.js places it) */
+.mo-seg { position: relative; }
+.mo-seg > :is(button, a, span) { position: relative; z-index: 1; }
+.mo-seg-ind { position: absolute; z-index: 0; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; background: var(--key-bg, var(--accent)); }
+.segmented > .mo-seg-ind { box-shadow: 0 2px 0 var(--gold-deep, transparent); }
+.mo-seg-ind.on { opacity: 1; }
+.mo-seg.mo-seg-ready > .mo-seg-ind { transition: transform .3s var(--fm-lock), width .3s var(--fm-lock), height .3s var(--fm-lock), opacity .2s; }
+.mo-seg.mo-seg-ready > :is(button[aria-pressed='true'], button.on, a.active, a[aria-current='page']) { background: transparent; box-shadow: none; border-color: transparent; }
+/* empty states (D): a ring is drawn around the picture before it settles */
+.mo .rv.empty .big, .mo .rv .empty .big { position: relative; }
+.mo .rv.rv-in.empty .big::before, .mo .rv.rv-in .empty .big::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 1.7em; height: 1.7em; translate: -50% -50%; border-radius: 50%;
+  border: 1.5px solid var(--fm-mint); pointer-events: none;
+  -webkit-mask: conic-gradient(#000 var(--fm-a), transparent 0); mask: conic-gradient(#000 var(--fm-a), transparent 0);
+  animation: fm-ring-draw 1.2s var(--fm-trace) var(--rv-d, 0ms) both;
+}
+@keyframes fm-ring-draw { 0% { --fm-a: 0deg; opacity: 1; } 55% { --fm-a: 360deg; opacity: 1; } 100% { --fm-a: 360deg; opacity: 0; } }

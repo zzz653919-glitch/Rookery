@@ -20,7 +20,7 @@ test('motion: stylesheet and script are loaded and in the offline copy', () => {
 
 test('motion: no new dependency, only the app\'s own modules', () => {
   const imports = [...js.matchAll(/(?:from |import\()\s*'([^']+)'/g)].map((m) => m[1]);
-  assert.deepEqual(imports.sort(), ['../i18n/core.js', './pieces.js']);
+  assert.deepEqual(imports.sort(), ['../i18n/core.js', './frame-motion.js', './pieces.js']);
 });
 
 test('motion: scrolling is never taken over', () => {

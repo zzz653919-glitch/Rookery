@@ -56,7 +56,7 @@ export { PATHS as ICON_PATHS };
 
 export function icon(name, size = 20, cls = '') {
   const p = PATHS[name] || '';
-  return `<svg class="icon ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  return `<svg class="icon i-${name} ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }
 
 export const LOGO = `<svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">

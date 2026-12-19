@@ -21,6 +21,7 @@
 // navigation and clicks are never delayed; the playing board is never touched (board pages get no reveals, no
 // parallax, and the seasonal particles pause there); a page already seen in this visit is shown at once, not replayed.
 import { t } from '../i18n/core.js';
+import { revealAvatar, rollNumbers } from './frame-motion.js';
 
 // ---- tokens ----------------------------------------------------------------------------------------------------
 export const MOTION = Object.freeze({
@@ -77,7 +78,8 @@ const TILT = '.fx-mode, .t-card, .wcard, .lb-pod, .ach, .cp-stat, .more-item, .c
 const MAX_ROWS = 40;
 
 let tier = 'reduced', slowFrames = false;
-let enterIO = null, nearIO = null, drawIO = null, countIO = null, decoIO = null, mo = null;
+let enterIO = null, nearIO = null, drawIO = null, countIO = null, decoIO = null, avfIO = null, mo = null;
+const segs = new Set(); // tab rows with a moving indicator
 let route = '', view = null, mountedAt = 0, quick = false;
 const pending = new Set(), queue = [], timers = new Set(), seen = new Set();
 let scanQueued = false, queueQueued = false, lastBigStart = 0;
@@ -116,6 +118,7 @@ export function startMotion() {
     drawIO = new IntersectionObserver(onDraw, { threshold: MOTION.draw });
     countIO = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { countIO.unobserve(e.target); countUp(e.target); } }), { threshold: .6 });
     decoIO = new IntersectionObserver((list) => list.forEach((e) => { e.target.dataset.moState = e.isIntersecting ? 'active' : 'suspended'; }));
+    avfIO = new IntersectionObserver(onAvatars, { rootMargin: MOTION.enter, threshold: .3 });
   }
   addEventListener('beforeprint', revealAll);
   // Back / Forward: the next page comes in from the side it was left on
@@ -123,7 +126,7 @@ export function startMotion() {
   addEventListener('mateo:route', () => { root.dataset.navdir = navBack ? 'back' : 'fwd'; navBack = false; });
   buildChrome();
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { onScroll(); placeNavIndicators(); }, { passive: true });
+  addEventListener('resize', () => { onScroll(); placeNavIndicators(); segs.forEach((g) => (g.isConnected ? g._moSeg(false) : segs.delete(g))); }, { passive: true });
   document.addEventListener('click', onClick);
   document.addEventListener('pointerdown', (e) => { lastClick = { el: e.target.closest?.('button, .btn, a') || null, at: performance.now() }; }, { passive: true, capture: true });
   startTilt();
@@ -139,7 +142,7 @@ export function leaveView() {
   mo?.disconnect(); mo = null; pending.clear(); queue.length = 0; scanQueued = false; queueQueued = false;
   for (const id of timers) clearTimeout(id);
   timers.clear();
-  for (const io of [enterIO, nearIO, drawIO, countIO, decoIO]) io?.disconnect();
+  for (const io of [enterIO, nearIO, drawIO, countIO, decoIO, avfIO]) io?.disconnect();
   view = null; tiltEl = null; tiltRect = null;
 }
 
@@ -233,9 +236,12 @@ function scan(scope, first) {
     }
     if (kind === 'text') el.querySelectorAll(SPLIT).forEach((h) => { p.extra = Math.max(p.extra || 0, splitHeading(h)); });
     if (el.matches('tr.me, tr.rk1, .fx-mode.gold, .t-card.s-live, .lb-pod.p1')) { el.classList.add('rv-emph'); p.extra = Math.max(p.extra || 0, 900); } // the pulse ends first
+    if (el.matches('.cp-head')) p.extra = Math.max(p.extra || 0, 900); // the frame is built inside it, then glows once
     nearIO.observe(el); enterIO.observe(el);
   }
-  // 3) data: charts and bars draw, numbers count, decorations pause off screen, pictures fade in when loaded
+  segments(scope);
+  // 3) data: charts and bars draw, numbers roll, decorations pause off screen, pictures fade in when loaded, framed
+  //    pictures are built
   if (quick) return;
   const draws = [...(scope.querySelectorAll?.(DRAW) || [])];
   if (scope.matches?.(DRAW)) draws.push(scope);
@@ -248,6 +254,77 @@ function scan(scope, first) {
   scope.querySelectorAll?.(COUNT).forEach((b) => { if (!b.dataset.counted && !b.closest(NO_REVEAL_IN)) countIO.observe(b); });
   scope.querySelectorAll?.(DECO).forEach((d) => decoIO.observe(d));
   scope.querySelectorAll?.('.wimg img, img.cover, .news-img').forEach(smoothImage);
+  if (tier !== 'lite') frames(scope, first || fresh);
+}
+
+// Framed pictures (profile frames) anywhere on the page are built like in the frame collection (js/ui/frame-motion.js):
+// each design its own reveal, the player's picture seated in the finished frame; small ones have the frame attached.
+// The top bar, the side menu, notices and the collection itself look after their own.
+const AVF_SKIP = NO_REVEAL_IN + ', .fc-root, #toasts, .top-avatar, .user-card, .toast';
+function frames(scope, early) {
+  const list = [...(scope.querySelectorAll?.('.avf') || [])];
+  if (scope.matches?.('.avf')) list.push(scope);
+  const vh = innerHeight;
+  for (const a of list) {
+    if (a.dataset.fmWait || a.dataset.fmSeen || a.closest(AVF_SKIP) || !a.querySelector(':scope > :is(.avf-pic, .avf-art)')) continue;
+    const r = a.getBoundingClientRect();
+    if (!r.width) continue;
+    // already on screen and not part of something being built: it stays as it is (no flicker)
+    if (!early && r.top < vh && r.bottom > 0 && !a.closest('.rv')) continue;
+    a.dataset.fmSeen = '1';
+    a.dataset.fmWait = r.width >= 48 ? 'big' : 'small';
+    avfIO.observe(a);
+  }
+}
+function onAvatars(entries) {
+  const go = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+  go.forEach((a) => avfIO.unobserve(a));
+  go.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  go.forEach((a, i) => startAvatar(a, Math.min(i, MOTION.maxStagger) * 40));
+}
+// After the launch screen, and after the block around it has been assembled (it is masked until then).
+function startAvatar(a, delay) {
+  if (!a.isConnected) return;
+  const host = a.closest('.rv'), st = host?.dataset.moState;
+  if (splashUp() || st === 'waiting' || st === 'approaching') { later(() => startAvatar(a, delay), 120); return; }
+  const base = st === 'entering' ? (parseFloat(host.style.getPropertyValue('--rv-d')) || 0) + 300 : 0;
+  revealAvatar(a, base + delay);
+}
+
+// Tab rows (.segmented, .cp-chips): the highlight is one piece that moves to the chosen tab; on its way it stretches
+// over both tabs, then settles on the new one.
+function segments(scope) {
+  const list = [...(scope.querySelectorAll?.('.segmented, .cp-chips') || [])];
+  if (scope.matches?.('.segmented, .cp-chips')) list.push(scope);
+  for (const g of list) {
+    if (g._moSeg || g.closest(NO_REVEAL_IN)) continue;
+    const ind = document.createElement('i');
+    ind.className = 'mo-seg-ind'; ind.setAttribute('aria-hidden', 'true');
+    let cur = null, settle = 0;
+    const put = (x, y, w, h) => { ind.style.transform = `translate(${x}px, ${y}px)`; ind.style.width = w + 'px'; ind.style.height = h + 'px'; };
+    const place = (animate = true) => {
+      if (!ind.isConnected) g.prepend(ind);
+      const b = g.querySelector(":scope > button[aria-pressed='true'], :scope > button.on, :scope > a.active, :scope > a[aria-current='page']");
+      if (!b || b.offsetParent === null) { ind.classList.remove('on'); g.classList.remove('mo-seg-ready'); cur = null; return; }
+      const x = b.offsetLeft, y = b.offsetTop, w = b.offsetWidth, h = b.offsetHeight;
+      ind.style.borderRadius = getComputedStyle(b).borderRadius;
+      clearTimeout(settle);
+      if (animate && cur && cur.y === y && cur.x !== x && tier !== 'lite') {
+        const x0 = Math.min(cur.x, x), x1 = Math.max(cur.x + cur.w, x + w);
+        put(x0, y, x1 - x0, h);
+        settle = setTimeout(() => put(x, y, w, h), 170);
+      } else put(x, y, w, h);
+      cur = { x, y, w };
+      ind.classList.add('on');
+      if (!g.classList.contains('mo-seg-ready')) requestAnimationFrame(() => g.classList.add('mo-seg-ready'));
+    };
+    g._moSeg = place;
+    g.classList.add('mo-seg');
+    place(false);
+    new MutationObserver((list) => { if (list.some((m) => m.target !== ind && !(m.type === 'attributes' && m.target === g))) place(true); })
+      .observe(g, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'class', 'aria-current'] });
+    segs.add(g);
+  }
 }
 
 // Headings: words rise through a mask one after another; a highlighted keyword (<em>) arrives letter by letter and
@@ -358,20 +435,11 @@ function countUp(el) {
   const text = el.textContent.trim();
   const m = /^([+\-−]?)(\d{1,3}(?:([ ,.\u00a0\u202f])\d{3})+|\d{2,6})(%?)$/.exec(text);
   if (!m) return;
-  const sep = m[3] || '', sign = m[1], pct = m[4];
   const target = parseInt(m[2].replace(/\D/g, ''), 10);
   if (!(target >= 10)) return;
-  const floor = pct ? 0 : 10 ** (String(target).length - 1);
-  const from = Math.max(floor, Math.round(target * .55));
-  const fmt = (n) => sign + (sep ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(n)) + pct;
-  const t0 = performance.now(), dur = 900;
-  const step = (now) => {
-    if (!el.isConnected) return;
-    const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 3;
-    el.textContent = k < 1 ? fmt(Math.round(from + (target - from) * e)) : text;
-    if (k < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  // the digits roll to their value (js/ui/frame-motion.js), then the plain text is put back
+  const undo = rollNumbers(el, 0);
+  setTimeout(undo, 900 + String(target).length * 70 + 150);
 }
 
 // ---- performance guard: slow frames while things animate → the decorative layer steps down for this visit -------

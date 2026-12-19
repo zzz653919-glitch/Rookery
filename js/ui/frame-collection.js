@@ -4,7 +4,7 @@
 import { esc, icon, toast } from './dom.js';
 import { avatarHtml } from './user.js';
 import { FRAME_GROUPS, TIER_LABEL } from './frames.js';
-import { frameMotion, frameMotionStyles, frameChanges, loadSeen, saveSeen, frameToast, emptyHtml } from './frame-motion.js';
+import { frameMotion, frameMotionStyles, frameChanges, loadSeen, saveSeen, frameToast, emptyHtml, frameNews, announceFrames } from './frame-motion.js';
 import { t, tn, fmtLocalDate } from '../i18n/core.js';
 import { net, get, put, refreshRatings } from '../net.js';
 
@@ -75,7 +75,7 @@ export async function mountFrameCollection(box) {
     changes.forEach((c) => c.type === 'expire' && ended.add(c.id));
     saveSeen(data.frames);
     drawAll(changes);
-    announce(changes, true);
+    announceFrames(frameNews(data.frames), data.frames, { first: 1400 });
     watch();
   }
 
@@ -194,18 +194,6 @@ export async function mountFrameCollection(box) {
     } catch (e) { busy = false; toast(t(e.message), 'bad'); drawTop(); }
   }
 
-  // Notices for the changes the server reported (one per kind of change, one after another).
-  function announce(changes, withRank) {
-    const by = (type) => changes.filter((c) => c.type === type).map((c) => data.frames.find((f) => f.id === c.id)).filter(Boolean);
-    const names = (l) => l.map((f) => t(f.name)).join(', ');
-    const list = [
-      [by('unlock'), (l) => t('Frame unlocked: {name}', { name: names(l) }), 'good'],
-      [by('season'), (l) => t('Now available: {name}', { name: names(l) }), 'good'],
-      [by('expire'), (l) => t('{name}: the season is over. The frame stays in your collection and comes back with its season.', { name: names(l) }), 'expire'],
-      ...(withRank ? [[by('rank-on'), (l) => t('Leaderboard frame active: {name}', { name: names(l) }), 'good'], [by('rank-off'), (l) => t('Leaderboard frame paused: {name}', { name: names(l) }), 'expire']] : []),
-    ].filter(([l]) => l.length);
-    list.forEach(([l, text, kind], i) => setTimeout(() => box.isConnected && frameToast(text(l), { frame: l[0].id, kind, ms: 4200 }), 1400 + i * 900));
-  }
   // While the collection is open: ask the server again when the page comes back into view, and at once when a
   // leaderboard notice arrives (js/social.js), then show what changed on the cards concerned.
   async function refresh(fromNotice) {
@@ -227,7 +215,7 @@ export async function mountFrameCollection(box) {
       if (data.selected !== selectedBefore) { redraw(selectedBefore); redraw(data.selected); }
       drawTop();
     }
-    announce(changes, !fromNotice);
+    announceFrames(frameNews(data.frames), data.frames, { first: 1400 });
     if (changes.some((c) => c.id === data.selected)) refreshRatings().then(() => fm.reattach());
   }
   function watch() {

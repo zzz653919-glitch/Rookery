@@ -10,6 +10,7 @@ import { avatarHtml } from './ui/user.js';
 import { t } from './i18n/core.js';
 import { appPath, go, onRoute, pageUrl } from './url.js';
 import { showLocal } from './push.js';
+import { checkFrameNews } from './ui/frame-motion.js';
 
 const BEAT_MS = 25000, HIDDEN_STOP_MS = 3 * 60000, IDLE_STOP_MS = 15 * 60000;
 const listeners = new Set();
@@ -82,7 +83,7 @@ export function startSocial() {
   if (socialStarted) return; // also started later when the app opened offline and the connection came back
   socialStarted = true;
   stopped = false;
-  const start = () => { lastId = 0; primed = false; state.items = []; shownInvites.clear(); for (const c of cards.values()) c.gone(); if (net.user) { wentAway = false; markTab(); beat().then(schedule); } else { clearTimeout(timer); emit([]); } };
+  const start = () => { if (net.user) setTimeout(checkFrameNews, 4000); lastId = 0; primed = false; state.items = []; shownInvites.clear(); for (const c of cards.values()) c.gone(); if (net.user) { wentAway = false; markTab(); beat().then(schedule); } else { clearTimeout(timer); emit([]); } };
   let uid = net.user?.id ?? null;
   onAuth(() => { const n = net.user?.id ?? null; if (n !== uid) { uid = n; start(); } });
   onNotify(() => { if (net.user) beat(); });         // WebSocket push: pull the news now
@@ -131,11 +132,11 @@ function announce(n) {
 export function richToast({ user, text, kind = '', action = null, ms = 6000 }) {
   const box = document.getElementById('toasts'); if (!box) return;
   const el = document.createElement('div');
-  el.className = 'toast social-toast ' + kind;
+  el.className = 'toast social-toast fm-note ' + kind; // css/frames-motion.css: unfolds from a gold line, folds back
   el.innerHTML = `${user ? avatarHtml(user, 34) : ''}<span class="st-text">${esc(text)}</span>${action ? `<a class="btn sm primary" href="${esc(action.href)}">${esc(action.label)}</a>` : ''}`;
   el.querySelector('a')?.addEventListener('click', () => el.remove());
   box.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, ms - 400);
+  setTimeout(() => el.classList.add('out'), ms - 450);
   setTimeout(() => el.remove(), ms);
 }
 

@@ -11,10 +11,11 @@
 //  - Cards on screen are built first, the rest as they come near; a card that scrolls away mid-way is finished at
 //    once; nothing is replayed in one visit; pressing a card finishes its construction at once.
 //  - prefers-reduced-motion gets the final state at once; weak devices a short plain fade.
+import { t } from '../i18n/core.js';
 import { icon } from './icons.js';
 import { esc } from './dom.js';
 import { avatarHtml } from './user.js';
-import { net } from '../net.js';
+import { net, get } from '../net.js';
 
 // ---- the library ------------------------------------------------------------------------------------------------
 // Motion families. Every animated element below names the family it uses, so the language stays consistent and no two
@@ -104,7 +105,7 @@ export function frameToast(text, { frame = null, kind = 'good', ms = 3600 } = {}
   const box = document.getElementById('toasts');
   if (!box) return;
   const el = document.createElement('div');
-  el.className = 'toast fm-toast ' + kind;
+  el.className = 'toast fm-toast fm-note ' + kind;
   el.setAttribute('role', 'status');
   el.innerHTML = `${net.user ? avatarHtml({ ...net.user, frame }, 34) : ''}<span>${esc(text)}</span>`;
   box.appendChild(el);
@@ -115,7 +116,7 @@ export function frameToast(text, { frame = null, kind = 'good', ms = 3600 } = {}
 
 // ---- rolling numbers -----------------------------------------------------------------------------------------------
 // The digits of the numbers in `el` roll to their value, then the plain text is put back.
-function rollNumbers(el, delay) {
+export function rollNumbers(el, delay) {
   const nodes = [];
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) if (/\d/.test(n.nodeValue)) nodes.push(n);
@@ -131,6 +132,19 @@ function rollNumbers(el, delay) {
     undo.push(() => span.isConnected && span.replaceWith(n));
   }
   return () => undo.forEach((u) => u());
+}
+
+// The artwork's reveal is prepared: drawn rings get unit path lengths, designs with a crown or banner get an exact copy
+// of that band of the picture (removed by the returned function).
+function prepArt(card) {
+  const art = card.dataset.fmArt;
+  if (art === 'draw') {
+    card.querySelectorAll('.avf-art circle[fill="none"]').forEach((c) => c.setAttribute('pathLength', '1'));
+    card.querySelectorAll('.avf-art :is(rect, path, circle:not([fill="none"]))').forEach((p, i) => p.style.setProperty('--k', i));
+  }
+  const pic = card.querySelector('.avf-pic');
+  const clones = (CLONES[art] || []).map((part) => { const c = pic?.cloneNode(true); if (!c) return null; c.classList.add('fm-clone', part); c.setAttribute('aria-hidden', 'true'); pic.after(c); return c; }).filter(Boolean);
+  return () => clones.forEach((c) => c.remove());
 }
 
 // ---- the controller --------------------------------------------------------------------------------------------
@@ -202,16 +216,6 @@ export function frameMotion(box, { styled = true, statusOf } = {}) {
     card.dataset.fmv = CARD_VARIANTS[i % CARD_VARIANTS.length][0];
     card.dataset.fmArt = ART[card.dataset.f] || 'iris';
   }
-  const prepArt = (card) => {
-    const art = card.dataset.fmArt;
-    if (art === 'draw') {
-      card.querySelectorAll('.avf-art circle[fill="none"]').forEach((c) => c.setAttribute('pathLength', '1'));
-      card.querySelectorAll('.avf-art :is(rect, path, circle:not([fill="none"]))').forEach((p, i) => p.style.setProperty('--k', i));
-    }
-    const pic = card.querySelector('.avf-pic');
-    const clones = (CLONES[art] || []).map((part) => { const c = pic?.cloneNode(true); if (!c) return null; c.classList.add('fm-clone', part); c.setAttribute('aria-hidden', 'true'); pic.after(c); return c; }).filter(Boolean);
-    return () => clones.forEach((c) => c.remove());
-  };
 
   // A card is built: structure, then the frame around an empty seat, then the picture is seated, then the words,
   // the bar is drawn, the status plate opens and the lock clicks shut.
@@ -361,6 +365,56 @@ export function frameMotion(box, { styled = true, statusOf } = {}) {
     finish(el) { finishing.get(el)?.(); },
     stop,
   };
+}
+
+// ---- framed avatars anywhere on the site (js/ui/motion.js finds them, this builds them) --------------------------
+// A large framed picture (48 px and up: profile header, podium, previews) gets its design's own reveal and the player's
+// picture is seated in the finished frame; a small one (lists, tables) has its frame attached with one short move.
+export function revealAvatar(a, delay = 0) {
+  if (!a.isConnected) return;
+  const big = a.dataset.fmWait === 'big' && typeof CSS !== 'undefined' && typeof CSS.registerProperty === 'function';
+  const artMs = (document.documentElement.dataset.moTier === 'mobile' ? 0.82 : 1) * TIMING.art;
+  a.dataset.fmArt = ART[a.dataset.frame] || 'iris';
+  a.style.setProperty('--fm-ad', Math.round(delay) + 'ms');
+  a.style.setProperty('--fm-vd', Math.round(delay + artMs * 0.92) + 'ms');
+  const unclone = big ? prepArt(a) : () => {};
+  a.dataset.fmPlay = big ? 'art avatar' : 'attach';
+  delete a.dataset.fmWait;
+  setTimeout(() => {
+    delete a.dataset.fmPlay; delete a.dataset.fmArt;
+    a.style.removeProperty('--fm-ad'); a.style.removeProperty('--fm-vd'); unclone();
+  }, delay + (big ? artMs + 700 : 800));
+}
+
+// ---- frame news anywhere on the site -----------------------------------------------------------------------------
+// What the player has already been told about (kept per account, separate from what the collection has shown).
+const toldKey = () => 'rk_frames_told:' + (net.user?.id || net.user?.username || '');
+export function frameNews(frames) {
+  let told = null;
+  try { told = JSON.parse(localStorage.getItem(toldKey()) || 'null'); } catch { /* private mode */ }
+  try { localStorage.setItem(toldKey(), JSON.stringify(Object.fromEntries(frames.map((f) => [f.id, f.status])))); } catch { /* private mode */ }
+  return frameChanges(told, frames);
+}
+// Notices for frames unlocked, seasons and holidays opened or ended (leaderboard places have their own notices from
+// the server, js/social.js). One notice per kind of change, one after another.
+export function announceFrames(changes, frames, { first = 600 } = {}) {
+  const by = (type) => changes.filter((c) => c.type === type).map((c) => frames.find((f) => f.id === c.id)).filter(Boolean);
+  const names = (l) => l.map((f) => t(f.name)).join(', ');
+  [
+    [by('unlock'), (l) => t('Frame unlocked: {name}', { name: names(l) }), 'good'],
+    [by('season'), (l) => t('Now available: {name}', { name: names(l) }), 'good'],
+    [by('expire'), (l) => t('{name}: the season is over. The frame stays in your collection and comes back with its season.', { name: names(l) }), 'expire'],
+  ].filter(([l]) => l.length).forEach(([l, text, kind], i) => setTimeout(() => frameToast(text(l), { frame: l[0].id, kind, ms: 4200 }), first + i * 900));
+}
+// Once per visit, a little after start-up: the server's frame statuses are compared with what the player was told.
+export async function checkFrameNews() {
+  const key = 'rk_frame_news:' + (net.user?.id || '');
+  if (!net.user || !net.available || sessionStorage.getItem(key) || /\/settings/.test(location.pathname)) return;
+  sessionStorage.setItem(key, '1');
+  let d;
+  try { d = await get('/api/frames'); } catch { return; }
+  if (!net.user) return;
+  announceFrames(frameNews(d.frames), d.frames);
 }
 
 // The empty collection: a frame and its lock are drawn.

@@ -10,11 +10,11 @@ export function toast(msg, kind = '') {
   const box = document.getElementById('toasts');
   if (!box) return;
   const el = document.createElement('div');
-  el.className = 'toast ' + kind + (String(msg).startsWith('🏆') ? ' ach-toast' : '');
+  el.className = 'toast fm-note ' + kind + (String(msg).startsWith('🏆') ? ' ach-toast' : ''); // css/frames-motion.css
   el.textContent = msg;
   box.appendChild(el);
   dispatchEvent(new CustomEvent('mateo:toast', { detail: { kind } })); // css/motion.css: the pressed button confirms
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 2600);
+  setTimeout(() => el.classList.add('out'), 2550);
   setTimeout(() => el.remove(), 3000);
 }
 

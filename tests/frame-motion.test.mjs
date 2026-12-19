@@ -17,22 +17,23 @@ const objectOf = (name) => {
 const FAMILIES = objectOf('FAMILIES'), ART = objectOf('ART'), ART_FAMILY = objectOf('ART_FAMILY'), CARD_VARIANTS = objectOf('CARD_VARIANTS');
 const frameChanges = new Function(js.match(/export function frameChanges[\s\S]*?\n\}\n/)[0].replace('export ', '') + 'return frameChanges;')();
 
-test('frame motion: loaded with the collection and kept in the offline copy', () => {
+test('frame motion: loaded on every page and kept in the offline copy', () => {
   const pre = JSON.parse(read('precache.json'));
+  assert.match(read('index.html'), /<link rel="stylesheet" href="css\/motion\.css">\n  <link rel="stylesheet" href="css\/frames-motion\.css">/);
   assert.ok(pre.files.includes('css/frames-motion.css') && pre.files.includes('js/ui/frame-motion.js'));
   assert.match(js, /new URL\('\.\.\/\.\.\/css\/frames-motion\.css', import\.meta\.url\)/);
-  assert.match(fc, /import \{ frameMotion, frameMotionStyles, frameChanges, loadSeen, saveSeen, frameToast, emptyHtml \} from '\.\/frame-motion\.js'/);
+  assert.match(fc, /import \{ frameMotion, frameMotionStyles, frameChanges, loadSeen, saveSeen, frameToast, emptyHtml, frameNews, announceFrames \} from '\.\/frame-motion\.js'/);
   // the cards are drawn only once the stylesheet is there (no unstyled flash), and the stylesheet waits at most 2.5 s
   assert.match(fc, /styled = await css;/);
   assert.match(js, /setTimeout\(\(\) => done\(false\), 2500\)/);
   const imports = [...js.matchAll(/(?:from |import\()\s*'([^']+)'/g)].map((m) => m[1]).sort();
-  assert.deepEqual(imports, ['../net.js', './dom.js', './icons.js', './user.js']);
+  assert.deepEqual(imports, ['../i18n/core.js', '../net.js', './dom.js', './icons.js', './user.js']);
 });
 
 test('frame motion: the supplied pictures are only revealed, never redrawn, recoloured or distorted', () => {
   assert.doesNotMatch(js, /canvas|getImageData|toDataURL|createImageBitmap|\.src\s*=/);
   // every rule aimed at the picture itself only masks, clips, moves, turns or times it
-  const allowed = /^(-webkit-mask|mask|clip-path|animation[a-z-]*|translate|rotate|transform-origin|pointer-events|z-index|stroke-dasharray|transform-box)$/;
+  const allowed = /^(opacity|-webkit-mask|mask|clip-path|animation[a-z-]*|translate|rotate|transform-origin|pointer-events|z-index|stroke-dasharray|transform-box)$/;
   for (const [, sel, body] of css.matchAll(/([^{}]*\.(?:avf-pic|avf-art|fm-clone)[^{}]*)\{([^{}]*)\}/g)) {
     if (sel.includes('@keyframes')) continue;
     for (const decl of body.split(';').map((d) => d.trim()).filter(Boolean)) {
@@ -116,6 +117,35 @@ test('frame motion: reduced motion, weak devices, no scroll take-over, and the p
   // everything hidden for a construction is hidden only while it is marked
   for (const m of css.matchAll(/([^{}]+)\{[^{}]*(?:mask: linear-gradient\(#000 0 0\) 0 0 \/ 0 0|opacity: 0;)[^{}]*\}/g)) {
     if (m[1].includes('@keyframes') || /^\s*(from|to|[\d.%, ]+)\s*$/.test(m[1])) continue;
-    assert.match(m[1], /data-fm|fm-|::before|::after|\.avf::after/, m[1].trim());
+    assert.match(m[1], /data-fm|fm-|mo-seg|::before|::after|\.avf::after/, m[1].trim());
   }
+});
+
+test('frame motion: the same motions on every page', () => {
+  const mo = read('js/ui/motion.js'), mcss = read('css/motion.css');
+  // every framed picture on a page is built by its design's reveal (big) or attached (small), never in the chrome
+  assert.match(mo, /import \{ revealAvatar, rollNumbers \} from '\.\/frame-motion\.js'/);
+  assert.match(mo, /const AVF_SKIP = NO_REVEAL_IN \+ ', \.fc-root, #toasts, \.top-avatar, \.user-card, \.toast'/);
+  assert.match(mo, /a\.dataset\.fmWait = r\.width >= 48 \? 'big' : 'small'/);
+  assert.match(mo, /if \(tier !== 'lite'\) frames\(scope, first \|\| fresh\)/);
+  assert.match(js, /a\.dataset\.fmPlay = big \? 'art avatar' : 'attach'/);
+  assert.match(css, /\.avf\[data-fm-wait\] > :is\(\.avf-pic, \.avf-art\), \.avf\[data-fm-wait='big'\] > \.avatar-img \{ opacity: 0; \}/);
+  assert.doesNotMatch(mcss, /mo-join/); // the profile header uses the design's own reveal now
+  // numbers roll instead of counting
+  assert.match(mo, /const undo = rollNumbers\(el, 0\);/);
+  assert.doesNotMatch(mo, /el\.textContent = k < 1/);
+  // every notice unfolds and folds back; achievements keep their own entrance
+  assert.match(read('js/ui/dom.js'), /el\.className = 'toast fm-note '/);
+  assert.match(read('js/ui/dom.js'), /setTimeout\(\(\) => el\.classList\.add\('out'\), 2550\)/);
+  assert.match(read('js/social.js'), /el\.className = 'toast social-toast fm-note '/);
+  assert.match(css, /\.toast\.fm-note:not\(\.ach-toast\) \{ animation: fm-toast-in/);
+  // lock icons, status chips, tooltips, tab rows and empty states
+  assert.match(read('js/ui/icons.js'), /class="icon i-\$\{name\} \$\{cls\}"/);
+  for (const sel of ['.mo .rv.rv-in svg.i-lock > path', '.mo .rv.rv-in :is(.chip, .cp-badge, .tag)', '.cp-tip:not([hidden])', '.mo-seg-ind', '.mo .rv.rv-in.empty .big::before'])
+    assert.ok(css.includes(sel), sel);
+  assert.match(mo, /function segments\(scope\)/);
+  assert.match(mo, /\.observe\(g, \{ subtree: true, childList: true, attributes: true, attributeFilter: \['aria-pressed', 'class', 'aria-current'\] \}\)/);
+  // frame news once per visit, a little after start-up, never on the settings page itself
+  assert.match(read('js/social.js'), /if \(net\.user\) setTimeout\(checkFrameNews, 4000\);/);
+  assert.match(js, /sessionStorage\.getItem\(key\) \|\| \/\\\/settings\/\.test\(location\.pathname\)/);
 });
