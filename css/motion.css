@@ -3,9 +3,8 @@
    layout. Hidden reveal states exist only while <html> has the "mo" class (set by the script when motion is allowed),
    so without the script, when printing, or with reduced motion everything is simply visible.
 
-   Personalities: text (words through a mask, keywords letter by letter) · rise (sections) · side (cards from the side
-   they sit on) · scale (statistics, achievements) · slide (table rows) · clip (pictures through a mask) · checker
-   (chess squares assemble into the card) · knight (an L-shaped entrance for the most important card) · fade. */
+   Constructions (see "construction" below and RULES in js/ui/motion.js): text · checker · knight · core · row · shard
+   · panel · build · struct, plus a short fade for content the visitor opens in place. */
 
 /* ---------- tokens ---------- */
 @property --mo-fill { syntax: '<number>'; inherits: false; initial-value: 1; }
@@ -22,28 +21,117 @@
 :root[data-mo-tier='tablet'] { --mo-par: .5; --mo-dist: 20px; }
 :root[data-mo-tier='mobile'], :root[data-mo-tier='lite'] { --mo-par: 0; --mo-dist: 14px; --mo-d-lg: .5s; --mo-d-xl: .6s; }
 
-/* ---------- scroll reveals ---------- */
-.mo .rv {
-  transition: opacity var(--mo-d-md) var(--mo-ease), transform var(--mo-d-lg) var(--mo-ease), clip-path var(--mo-d-xl) var(--mo-ease);
-  transition-delay: var(--rv-d, 0ms);
+/* ---------- construction: how each kind of element is assembled when it comes into view ---------- */
+/* The same language as the launch screen (css/styles.css "launch screen"): gold corner guides (#d6b55a), mint construction
+   lines, parts that lock into place with the launch easings, all shorter and lighter. Only masks, clip paths,
+   outlines and transforms are animated, and no element is added. Every hidden state below exists only while <html>
+   has "mo" (and "mo-prop" where a registered property is needed); once an element is built (data-rv removed) it is
+   left exactly as designed and is never taken apart again. */
+:root {
+  --mo-build: .78s;                                /* the frame of one element */
+  --mo-lock: cubic-bezier(.2, .8, .25, 1);         /* launch screen: parts locking into place */
+  --mo-trace: cubic-bezier(.6, 0, .2, 1);          /* launch screen: construction lines being drawn */
+  --mo-guide: #d6b55a;                             /* launch screen: corner brackets */
+  --mo-line: color-mix(in srgb, #a8e6c9 70%, var(--accent));   /* launch screen: construction lines */
 }
+:root[data-mo-tier='mobile'] { --mo-build: .62s; }
+.mo .rv { transition: opacity var(--mo-d-md) var(--mo-ease), transform var(--mo-d-lg) var(--mo-ease), clip-path var(--mo-d-xl) var(--mo-ease); transition-delay: var(--rv-d, 0ms); }
 .mo .rv:not(tr):is([data-mo-state='approaching'], [data-mo-state='entering']) { will-change: transform, opacity; }
-.mo .rv:not(.rv-in)[data-rv='rise'] { opacity: 0; transform: translateY(var(--mo-dist)); }
-.mo .rv:not(.rv-in)[data-rv='side'][data-from='left'] { opacity: 0; transform: translate(calc(var(--mo-dist) * -1), calc(var(--mo-dist) * .6)); }
-.mo .rv:not(.rv-in)[data-rv='side'][data-from='right'] { opacity: 0; transform: translate(var(--mo-dist), calc(var(--mo-dist) * .6)); }
-.mo .rv:not(.rv-in)[data-rv='scale'] { opacity: 0; transform: scale(.93); }
-.mo .rv:not(.rv-in)[data-rv='slide'] { opacity: 0; transform: translateX(-16px); }
+/* a short fade only for content the visitor has just opened in place (a tab, a "show more") */
 .mo .rv:not(.rv-in)[data-rv='fade'] { opacity: 0; }
-/* never clipped to nothing: the visibility check has to see a sliver of it */
-.mo .rv:not(.rv-in)[data-rv='clip'] { opacity: .001; clip-path: inset(0 0 94% 0 round 14px); }
-/* scrolling back up: things arrive from above */
-.mo .rv:not(.rv-in)[data-above]:is([data-rv='rise'], [data-rv='side']) { transform: translateY(calc(var(--mo-dist) * -1)); }
-.mo .rv:not(.rv-in)[data-above][data-rv='clip'] { clip-path: inset(94% 0 0 0 round 14px); }
-.mo .rv.rv-in[data-rv='clip'] { clip-path: inset(0 0 0 0 round 0); }
-.mo .rv[data-rv='slide'] { transition-duration: .35s, .5s; }
 .mo .rv[data-rv='fade'] { transition-duration: .28s; }
 
-/* chess squares assemble into the card: every other square first, then the rest */
+/* the content layers of a built frame settle one after another, once the frame stands */
+@keyframes mo-layer { from { opacity: 0; translate: 0 8px; } }
+.mo .rv.rv-in:is([data-rv='build'], [data-rv='panel'], [data-rv='struct'], [data-rv='core']) > * {
+  animation: mo-layer .5s var(--mo-lock) both; animation-delay: calc(var(--rv-d, 0ms) + var(--mo-build) * .42 + var(--rv-i, 6) * 55ms);
+}
+/* the gold corner guides: an inner outline that is only visible where the frame is already built, so it reads as
+   brackets growing along the edges from the corners; it hands over to the element's own border and disappears */
+@keyframes mo-guides { 0%, 55% { outline-color: var(--mo-guide); } 100% { outline-color: transparent; } }
+
+/* build (cards): four corners grow towards the middle, one after another */
+.mo .rv:not(.rv-in)[data-rv='build'] { -webkit-mask: linear-gradient(#000 0 0) 0 0 / 0 0 no-repeat; mask: linear-gradient(#000 0 0) 0 0 / 0 0 no-repeat; }
+.mo .rv.rv-in[data-rv='build'] {
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 no-repeat, linear-gradient(#000 0 0) 100% 0 no-repeat, linear-gradient(#000 0 0) 100% 100% no-repeat, linear-gradient(#000 0 0) 0 100% no-repeat;
+  mask: linear-gradient(#000 0 0) 0 0 no-repeat, linear-gradient(#000 0 0) 100% 0 no-repeat, linear-gradient(#000 0 0) 100% 100% no-repeat, linear-gradient(#000 0 0) 0 100% no-repeat;
+  outline: 1.5px solid transparent; outline-offset: -1.5px;
+  animation: mo-corners var(--mo-build) var(--mo-trace) var(--rv-d, 0ms) both, mo-guides calc(var(--mo-build) * 1.5) ease-out var(--rv-d, 0ms) both;
+}
+@keyframes mo-corners {
+  0% { -webkit-mask-size: 0 0, 0 0, 0 0, 0 0; mask-size: 0 0, 0 0, 0 0, 0 0; }
+  30% { -webkit-mask-size: 46% 46%, 24% 24%, 8% 8%, 0 0; mask-size: 46% 46%, 24% 24%, 8% 8%, 0 0; }
+  65% { -webkit-mask-size: 100% 100%, 78% 78%, 56% 56%, 34% 34%; mask-size: 100% 100%, 78% 78%, 56% 56%, 34% 34%; }
+  100% { -webkit-mask-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%; mask-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%; }
+}
+
+/* panel (list items, mode cards): laid in three bands from the side they sit on */
+.mo .rv:not(.rv-in)[data-rv='panel'] { -webkit-mask: linear-gradient(#000 0 0) 0 0 / 0 0 no-repeat; mask: linear-gradient(#000 0 0) 0 0 / 0 0 no-repeat; }
+.mo .rv.rv-in[data-rv='panel'] {
+  --x: 0%;
+  -webkit-mask: linear-gradient(#000 0 0) var(--x) 0 no-repeat, linear-gradient(#000 0 0) var(--x) 50% no-repeat, linear-gradient(#000 0 0) var(--x) 100% no-repeat;
+  mask: linear-gradient(#000 0 0) var(--x) 0 no-repeat, linear-gradient(#000 0 0) var(--x) 50% no-repeat, linear-gradient(#000 0 0) var(--x) 100% no-repeat;
+  outline: 1.5px solid transparent; outline-offset: -1.5px;
+  animation: mo-bands var(--mo-build) var(--mo-trace) var(--rv-d, 0ms) both, mo-guides calc(var(--mo-build) * 1.4) ease-out var(--rv-d, 0ms) both;
+}
+.mo .rv.rv-in[data-rv='panel'][data-from='right'] { --x: 100%; }
+@keyframes mo-bands {
+  0% { -webkit-mask-size: 0 34%, 0 34%, 0 34%; mask-size: 0 34%, 0 34%, 0 34%; }
+  35% { -webkit-mask-size: 70% 34%, 34% 34%, 6% 34%; mask-size: 70% 34%, 34% 34%, 6% 34%; }
+  70% { -webkit-mask-size: 100% 34%, 92% 34%, 64% 34%; mask-size: 100% 34%, 92% 34%, 64% 34%; }
+  100% { -webkit-mask-size: 100% 34%, 100% 34%, 100% 34%; mask-size: 100% 34%, 100% 34%, 100% 34%; }
+}
+
+/* core (numbers, podiums, achievements, empty states): the frame is built outwards around the value */
+.mo .rv:not(.rv-in)[data-rv='core'] { -webkit-mask: linear-gradient(#000 0 0) 50% 50% / 0 0 no-repeat; mask: linear-gradient(#000 0 0) 50% 50% / 0 0 no-repeat; }
+.mo .rv.rv-in[data-rv='core'] {
+  -webkit-mask: linear-gradient(#000 0 0) 50% 50% no-repeat; mask: linear-gradient(#000 0 0) 50% 50% no-repeat;
+  outline: 1.5px solid transparent; outline-offset: -1.5px;
+  animation: mo-core var(--mo-build) var(--mo-lock) var(--rv-d, 0ms) both, mo-guides calc(var(--mo-build) * 1.4) ease-out var(--rv-d, 0ms) both;
+}
+@keyframes mo-core {
+  0% { -webkit-mask-size: 18% 0; mask-size: 18% 0; }
+  35% { -webkit-mask-size: 18% 100%; mask-size: 18% 100%; }
+  100% { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+}
+
+/* struct (plain sections, notices): a mint guide frame, then the content fills in from the top edge */
+.mo .rv:not(.rv-in)[data-rv='struct'] { -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% 0 no-repeat; mask: linear-gradient(#000 0 0) 0 0 / 100% 0 no-repeat; }
+.mo .rv.rv-in[data-rv='struct'] {
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 no-repeat; mask: linear-gradient(#000 0 0) 0 0 no-repeat;
+  outline: 1px dashed transparent; outline-offset: -1px;
+  animation: mo-fill-down var(--mo-build) var(--mo-trace) var(--rv-d, 0ms) both, mo-guide-line calc(var(--mo-build) * 1.3) ease-out var(--rv-d, 0ms) both;
+}
+@keyframes mo-fill-down { 0% { -webkit-mask-size: 100% 0; mask-size: 100% 0; } 100% { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; } }
+@keyframes mo-guide-line { 0%, 50% { outline-color: color-mix(in srgb, var(--mo-line) 60%, transparent); } 100% { outline-color: transparent; } }
+
+/* shard (pictures): diagonal panels close up into the picture (needs a registered length to animate the panels) */
+@property --mo-shard { syntax: '<length>'; inherits: false; initial-value: 48px; }
+.mo-prop.mo .rv:not(.rv-in)[data-rv='shard'] { --mo-shard: 0px; }
+.mo-prop.mo .rv[data-rv='shard'] {
+  -webkit-mask: repeating-linear-gradient(115deg, #000 0 var(--mo-shard), transparent var(--mo-shard) 48px);
+  mask: repeating-linear-gradient(115deg, #000 0 var(--mo-shard), transparent var(--mo-shard) 48px);
+}
+.mo-prop.mo .rv.rv-in[data-rv='shard'] { animation: mo-shard .8s var(--mo-trace) var(--rv-d, 0ms) both; }
+@keyframes mo-shard { 0% { --mo-shard: 0px; scale: 1.04; } 100% { --mo-shard: 48px; scale: 1; } }
+.mo:not(.mo-prop) .rv:not(.rv-in)[data-rv='shard'] { opacity: 0; }
+/* a picture inside a card being built closes up the same way, once the card's frame stands */
+.mo-prop.mo .rv:not([data-rv='shard']) :is(.wimg, img.cover, .news-img) {
+  -webkit-mask: repeating-linear-gradient(115deg, #000 0 var(--mo-shard), transparent var(--mo-shard) 48px);
+  mask: repeating-linear-gradient(115deg, #000 0 var(--mo-shard), transparent var(--mo-shard) 48px);
+}
+.mo-prop.mo .rv:not(.rv-in):not([data-rv='shard']) :is(.wimg, img.cover, .news-img) { --mo-shard: 0px; }
+.mo-prop.mo .rv.rv-in:not([data-rv='shard']) :is(.wimg, img.cover, .news-img) { animation: mo-shard .75s var(--mo-trace) calc(var(--rv-d, 0ms) + var(--mo-build) * .3) both; }
+:root[data-mo-tier='lite'] .rv :is(.wimg, img.cover, .news-img) { -webkit-mask: none; mask: none; animation: none; }
+
+/* row (table rows): each cell is set in turn from the left, the row's own guide line drawn under it */
+.mo .rv:not(.rv-in)[data-rv='row'] > * { opacity: 0; }
+.mo .rv.rv-in[data-rv='row'] > * { animation: mo-cell .42s var(--mo-lock) both; animation-delay: calc(var(--rv-d, 0ms) + var(--ci, 0) * 45ms); }
+.mo .rv[data-rv='row'] > :nth-child(2) { --ci: 1; } .mo .rv[data-rv='row'] > :nth-child(3) { --ci: 2; }
+.mo .rv[data-rv='row'] > :nth-child(4) { --ci: 3; } .mo .rv[data-rv='row'] > :nth-child(n+5) { --ci: 4; }
+@keyframes mo-cell { 0% { opacity: .001; clip-path: inset(0 100% 0 0); box-shadow: inset 0 -1px 0 var(--mo-guide); } 70% { opacity: 1; clip-path: inset(0 0 0 0); box-shadow: inset 0 -1px 0 var(--mo-guide); } 100% { clip-path: inset(0 0 0 0); } }
+
+/* the lead picture: chess squares fill in, every other square first */
 .mo .rv:not(.rv-in)[data-rv='checker'] { opacity: 0; }
 .mo .rv.rv-in[data-rv='checker'] {
   animation: mo-checker var(--mo-d-xl) var(--mo-ease) var(--rv-d, 0ms) both;
@@ -51,44 +139,81 @@
   mask: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 64px 64px, linear-gradient(rgb(0 0 0 / var(--mo-fill)) 0 0);
 }
 @keyframes mo-checker { 0% { opacity: 0; --mo-fill: 0; } 35% { opacity: 1; --mo-fill: 0; } 100% { opacity: 1; --mo-fill: 1; } }
-/* the most important card arrives along a knight's L */
+/* the most important card arrives along a knight's L, its gold guides following */
 .mo .rv:not(.rv-in)[data-rv='knight'] { opacity: 0; }
-.mo .rv.rv-in[data-rv='knight'] { animation: mo-knight .85s var(--rv-d, 0ms) both; }
+.mo .rv.rv-in[data-rv='knight'] { outline: 1.5px solid transparent; outline-offset: -1.5px; animation: mo-knight .85s var(--rv-d, 0ms) both, mo-guides 1.2s ease-out var(--rv-d, 0ms) both; }
 @keyframes mo-knight {
   0% { opacity: 0; translate: -30px 34px; animation-timing-function: cubic-bezier(.3, .8, .4, 1); }
   45% { opacity: 1; translate: -30px 0; animation-timing-function: var(--mo-ease-io); }
   100% { opacity: 1; translate: 0 0; }
 }
-/* phones and weak devices: the mask and the L become a plain scale-in */
-:root:is([data-mo-tier='mobile'], [data-mo-tier='lite']) .rv[data-rv='checker'].rv-in,
-:root:is([data-mo-tier='mobile'], [data-mo-tier='lite']) .rv[data-rv='knight'].rv-in { animation: none; -webkit-mask: none; mask: none; }
-:root:is([data-mo-tier='mobile'], [data-mo-tier='lite']) .rv:not(.rv-in):is([data-rv='checker'], [data-rv='knight']) { transform: scale(.95); }
+/* weak devices: every construction becomes a short plain appearance */
+:root[data-mo-tier='lite'] .rv.rv-in[data-rv] { animation: none; -webkit-mask: none; mask: none; outline: 0; }
+:root[data-mo-tier='lite'] .rv.rv-in[data-rv] > * { animation: none; }
+:root[data-mo-tier='lite'] .rv:not(.rv-in)[data-rv] { -webkit-mask: none; mask: none; opacity: 0; }
+:root[data-mo-tier='lite'] .rv:not(.rv-in)[data-rv] > * { opacity: 1; }
+/* phones: the L becomes a short lock-in */
+:root[data-mo-tier='mobile'] .rv.rv-in[data-rv='knight'] { animation: mo-lockin .55s var(--mo-lock) var(--rv-d, 0ms) both, mo-guides 1s ease-out var(--rv-d, 0ms) both; }
+@keyframes mo-lockin { 0% { opacity: 0; scale: .94; rotate: -2deg; } 40% { opacity: 1; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
 
-/* intros: the lines of a heading block arrive one after another */
+/* scrolling back up: what comes in from above is built from its lower edge (the side the eye meets first) */
+.mo .rv.rv-in[data-above][data-rv='build'] { animation-name: mo-corners-up, mo-guides; }
+@keyframes mo-corners-up {
+  0% { -webkit-mask-size: 0 0, 0 0, 0 0, 0 0; mask-size: 0 0, 0 0, 0 0, 0 0; }
+  30% { -webkit-mask-size: 0 0, 8% 8%, 24% 24%, 46% 46%; mask-size: 0 0, 8% 8%, 24% 24%, 46% 46%; }
+  65% { -webkit-mask-size: 34% 34%, 56% 56%, 78% 78%, 100% 100%; mask-size: 34% 34%, 56% 56%, 78% 78%, 100% 100%; }
+  100% { -webkit-mask-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%; mask-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%; }
+}
+.mo .rv.rv-in[data-above][data-rv='panel'] { animation-name: mo-bands-up, mo-guides; }
+@keyframes mo-bands-up {
+  0% { -webkit-mask-size: 0 34%, 0 34%, 0 34%; mask-size: 0 34%, 0 34%, 0 34%; }
+  35% { -webkit-mask-size: 6% 34%, 34% 34%, 70% 34%; mask-size: 6% 34%, 34% 34%, 70% 34%; }
+  70% { -webkit-mask-size: 64% 34%, 92% 34%, 100% 34%; mask-size: 64% 34%, 92% 34%, 100% 34%; }
+  100% { -webkit-mask-size: 100% 34%, 100% 34%, 100% 34%; mask-size: 100% 34%, 100% 34%, 100% 34%; }
+}
+.mo .rv.rv-in[data-above][data-rv='struct'] { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+.mo .rv.rv-in[data-above]:is([data-rv='build'], [data-rv='panel'], [data-rv='struct'], [data-rv='core']) > * { animation-name: mo-layer-down; }
+@keyframes mo-layer-down { from { opacity: 0; translate: 0 -8px; } }
+
+/* buttons inside a built element: the surface forms from the middle first, then the label appears on it */
+.mo .rv.rv-in .btn { animation: mo-btn .6s var(--mo-lock) both; animation-delay: calc(var(--rv-d, 0ms) + var(--mo-build) * .5 + var(--rv-i, 2) * 40ms); }
+@keyframes mo-btn { 0% { clip-path: inset(0 50% 0 50% round 12px); color: transparent; } 55% { clip-path: inset(0 0 0 0 round 12px); color: transparent; } 100% { clip-path: inset(0 0 0 0 round 12px); } }
+
+/* heading blocks: the lines settle one after another */
 .mo .rv[data-rv='text'] > :not([data-mo-split]), .mo .rv[data-rv='text'] > div > :not([data-mo-split]) {
-  transition: opacity var(--mo-d-md) var(--mo-ease), transform .6s var(--mo-ease);
+  transition: opacity var(--mo-d-md) var(--mo-ease), transform .6s var(--mo-lock);
   transition-delay: calc(var(--rv-d, 0ms) + var(--rv-i, 0) * 70ms);
 }
 .mo .rv[data-rv='text']:not(.rv-in) > :not([data-mo-split]), .mo .rv[data-rv='text']:not(.rv-in) > div > :not([data-mo-split]) { opacity: 0; transform: translateY(14px); }
-/* headings: words rise through a mask; the highlighted keyword arrives letter by letter, emerald settling into its own colour */
+/* headings: words lock in from alternating sides (one from below, the next from above); the highlighted keyword is put
+   together letter by letter like MATEO on the launch screen, settling from emerald into its own colour; a gold rule is
+   drawn under the heading and handed back */
 .mo-w, .mo-wi, .mo-ch { display: inline-block; }
 .mo-w { vertical-align: top; }
 .mo .rv .mo-w { clip-path: inset(-.6em -.35em -.25em -.35em); }
-.mo .rv .mo-wi:not(.mo-chars) { transition: transform var(--mo-d-lg) var(--mo-ease), opacity var(--mo-d-md) var(--mo-ease); transition-delay: calc(var(--rv-d, 0ms) + var(--wi, 0) * 60ms); }
+.mo .rv .mo-wi:not(.mo-chars) { transition: transform .62s var(--mo-lock), opacity var(--mo-d-md) var(--mo-ease); transition-delay: calc(var(--rv-d, 0ms) + var(--wi, 0) * 65ms); }
 .mo .rv:not(.rv-in) .mo-wi:not(.mo-chars) { transform: translateY(105%); opacity: 0; }
-.mo .rv .mo-ch { transition: opacity .4s var(--mo-ease), transform .55s var(--mo-spring), color 1s ease; transition-delay: calc(var(--rv-d, 0ms) + 220ms + var(--ci, 0) * 28ms); }
-.mo .rv:not(.rv-in) .mo-ch { opacity: 0; transform: translateY(.45em) rotate(8deg); color: var(--accent); }
+.mo .rv:not(.rv-in) .mo-w:nth-of-type(even) > .mo-wi:not(.mo-chars) { transform: translateY(-105%); }
+.mo .rv .mo-ch { transition: opacity .35s var(--mo-ease), transform .55s var(--mo-lock), color 1s ease; transition-delay: calc(var(--rv-d, 0ms) + 220ms + var(--ci, 0) * 32ms); }
+.mo .rv:not(.rv-in) .mo-ch { opacity: 0; transform: translate(-.25em, -.5em) rotate(-18deg) scale(.6); color: var(--accent); }
+.mo .rv:not(.rv-in) .mo-ch:nth-child(even) { transform: translate(.25em, .5em) rotate(18deg) scale(.6); }
+.mo .rv.rv-in[data-rv='text'] :is(h1, h2)[data-mo-split] {
+  background: linear-gradient(var(--mo-guide), var(--mo-guide)) 0 100% / 0 2px no-repeat;
+  animation: mo-rule 1.1s var(--mo-trace) calc(var(--rv-d, 0ms) + 120ms) both;
+}
+@keyframes mo-rule { 0% { background-size: 0 2px; } 55% { background-size: 100% 2px; } 100% { background-size: 100% 0; background-position: 100% 100%; } }
 
-/* the important ones (your own row, the leader, the main mode, a live tournament): one soft emerald pulse */
-.mo .rv-emph.rv-in:not(tr) { animation: mo-emph 1.5s calc(var(--rv-d, 0ms) + .35s); }
-.mo .rv-emph.rv-in[data-rv='knight'] { animation: mo-knight .85s var(--rv-d, 0ms) both, mo-emph 1.5s calc(var(--rv-d, 0ms) + .7s); }
-.mo tr.rv-emph.rv-in > td { animation: mo-row 1.6s .3s ease both; }
+/* the important ones (your own row, the leader, the main mode, a live tournament): one soft emerald pulse when done */
+.mo .rv-emph.rv-in[data-rv='panel'] { animation: mo-bands var(--mo-build) var(--mo-trace) var(--rv-d, 0ms) both, mo-guides calc(var(--mo-build) * 1.4) ease-out var(--rv-d, 0ms) both, mo-emph 1.5s calc(var(--rv-d, 0ms) + var(--mo-build)); }
+.mo .rv-emph.rv-in[data-rv='knight'] { animation: mo-knight .85s var(--rv-d, 0ms) both, mo-guides 1.2s ease-out var(--rv-d, 0ms) both, mo-emph 1.5s calc(var(--rv-d, 0ms) + .7s); }
+:root[data-mo-tier='mobile'] .rv-emph.rv-in[data-rv='knight'] { animation: mo-lockin .55s var(--mo-lock) var(--rv-d, 0ms) both, mo-emph 1.5s calc(var(--rv-d, 0ms) + .5s); }
+.mo tr.rv-emph.rv-in > td { animation: mo-cell .42s var(--mo-lock) both, mo-row 1.6s .4s ease both; animation-delay: calc(var(--rv-d, 0ms) + var(--ci, 0) * 45ms), calc(var(--rv-d, 0ms) + .4s); }
 @keyframes mo-emph { 40% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 28px var(--mo-glow); } }
 @keyframes mo-row { 35% { background-color: color-mix(in srgb, var(--accent) 16%, transparent); } }
-/* revealed achievements and empty states: their symbol lands last */
-.mo .rv-in.ach.on .ico { animation: mo-trophy .7s calc(var(--rv-d, 0ms) + .2s) var(--mo-ease) both; }
-.mo .rv-in.empty .big { animation: mo-delta .7s calc(var(--rv-d, 0ms) + .15s) var(--mo-spring) both; }
-.mo .rv-in .lb-move { display: inline-block; animation: mo-delta .5s calc(var(--rv-d, 0ms) + .25s) var(--mo-spring) both; }
+/* achievements and empty states: their symbol locks in last, once the frame stands */
+.mo .rv-in.ach.on .ico { animation: mo-trophy .7s calc(var(--rv-d, 0ms) + var(--mo-build) * .6) var(--mo-ease) both; }
+.mo .rv-in.empty .big { animation: mo-delta .7s calc(var(--rv-d, 0ms) + var(--mo-build) * .5) var(--mo-spring) both; }
+.mo .rv-in .lb-move { display: inline-block; animation: mo-delta .5s calc(var(--rv-d, 0ms) + var(--mo-build) * .6) var(--mo-spring) both; }
 
 /* ---------- charts, bars and numbers draw when they come into view ---------- */
 .mo .ring[data-mo-draw] .fg { transition: none; }
@@ -283,9 +408,21 @@ html[data-navdir='back'] .view { animation-name: mo-view-back; }
 body:not([data-route='home']) .mo-atmo { display: none; }
 
 /* ---------- home page ---------- */
-/* the starting position on the hero board settles in, rank by rank */
-.mo .fx-board3d .mini-board > span > * { animation: mo-piece .55s var(--mo-ease) both; animation-delay: calc(.25s + var(--pi, 0) * 22ms); }
-@keyframes mo-piece { from { opacity: 0; transform: translateY(-30%) scale(.85); } }
+/* the hero board is assembled like the launch board: the squares fly in from around the board, turning a quarter and
+   locking into place corner first, then the starting position is built piece by piece from the base up */
+.mo .mini-board[data-mo-build='wait'] > span, .mo .mini-board[data-mo-build='wait'] > span > * { opacity: 0; }
+.mo .mini-board[data-mo-build='go'] > span { animation: mo-tile .6s var(--mo-lock) both; animation-delay: calc(.08s + var(--si, 0) * 34ms); }
+@keyframes mo-tile {
+  0% { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) rotate(var(--fr, 0deg)) scale(.3); }
+  30% { opacity: 1; }
+  78% { transform: translate(0, 0) rotate(0) scale(1.06); }
+  90% { transform: scale(.97); }
+  100% { opacity: 1; transform: none; }
+}
+.mo .mini-board[data-mo-build='go'] > span > * { animation: mo-piece .5s var(--mo-lock) both; animation-delay: calc(.62s + var(--pi, 0) * 16ms); }
+@keyframes mo-piece { 0% { opacity: .001; clip-path: inset(100% 0 0 0); translate: 0 12%; } 60% { opacity: 1; clip-path: inset(0 0 0 0); translate: 0 -3%; } 100% { clip-path: inset(0 0 0 0); translate: 0 0; } }
+/* phones and weak devices: the board's squares simply lock in together, the pieces still build */
+:root:is([data-mo-tier='mobile'], [data-mo-tier='lite']) .mini-board[data-mo-build] > span { animation: none; opacity: 1; }
 /* the mode cards' pieces float very gently (the picture itself moves, so its shadow is not redrawn every frame), and
    pause while off screen */
 .mo .fx-mode .art { animation: mo-float 7s ease-in-out infinite; }
@@ -322,9 +459,19 @@ body:not([data-route='home']) .mo-atmo { display: none; }
 .toast.ach-toast::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%); transform: translateX(-100%); animation: mo-sweep 1s .35s ease-out both; }
 @keyframes mo-ach { from { opacity: 0; transform: translateY(16px) scale(.9); } 60% { transform: scale(1.03); } }
 @keyframes mo-sweep { to { transform: translateX(100%); } }
-/* the profile picture and its frame are presented once, then glow softly once */
-.cp-head .avf, .cp-head > .avatar-img { animation: mo-frame .7s .1s var(--mo-ease) both, mo-frame-glow 2.4s .9s ease-in-out; }
-@keyframes mo-frame { from { opacity: 0; transform: scale(.82); } }
+/* the profile picture is set first, then its frame is joined around it in one sweep (its parts connecting), and the
+   finished frame glows softly once */
+@property --mo-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+/* (only while the profile head is being built, so it plays when seen: after the launch screen, not on a revisit) */
+.mo .cp-head.rv :is(.avf, .avatar-img) { opacity: 0; }
+.mo .cp-head.rv-in :is(.avf, .avatar-img) { opacity: 1; }
+.mo .cp-head.rv-in .avf, .mo .cp-head.rv-in > .avatar-img { animation: mo-frame .55s calc(var(--rv-d, 0ms) + .1s) var(--mo-lock) both, mo-frame-glow 1.1s calc(var(--rv-d, 0ms) + .3s) ease-in-out; }
+@keyframes mo-frame { from { opacity: 0; transform: scale(.86); } }
+.mo-prop.mo .cp-head.rv-in .avf > :is(.avf-art, .avf-pic) {
+  -webkit-mask: conic-gradient(from -90deg, #000 var(--mo-sweep), transparent 0); mask: conic-gradient(from -90deg, #000 var(--mo-sweep), transparent 0);
+  animation: mo-join .8s var(--mo-trace) calc(var(--rv-d, 0ms) + .35s) both;
+}
+@keyframes mo-join { 0% { --mo-sweep: 0deg; rotate: -24deg; } 100% { --mo-sweep: 360deg; rotate: 0deg; } }
 @keyframes mo-frame-glow { 50% { filter: drop-shadow(0 0 14px var(--mo-glow)); } }
 
 /* ---------- reduced motion, print ---------- */
@@ -332,11 +479,11 @@ body:not([data-route='home']) .mo-atmo { display: none; }
   .mo-top, .mo-nav-ind, .mo-bn-ind, .result-banner .emoji, .result-banner h2, .result-banner p, .sub > b.up, .sub > b.down, .cp-up,
   .toast.ach-toast, .toast.ach-toast::after, .cp-head .avf, .cp-head > .avatar-img, .view-loading, .nav-badge.bump, #offline-bar,
   .btn, .btn::after, .btn.is-done, .icon-btn.is-done, .sidebar .nav a, .sq::before, .sq::after, .skeleton, .mo-atmo *,
-  .fx-board3d .mini-board > span > *, .fx-mode .art, .wimg img, .home-hero > div:first-child, .fx-board3d,
+  .fx-board3d .mini-board > span > *, .mini-board > span, .cp-head .avf > *, .fx-mode .art, .wimg img, .home-hero > div:first-child, .fx-board3d,
   html[data-navdir='back'] .view { animation: none !important; transition: none !important; }
   .mo-atmo { display: none; }
   .btn.is-busy::before, .icon-btn.is-busy::before { animation: spin 1.6s linear infinite !important; }
-  .rv, .rv *, .mo-wi, .mo-ch { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .rv, .rv *, .mo-wi, .mo-ch { opacity: 1 !important; transform: none !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; animation: none !important; }
 }
 @media print {
   .mo-progress, .mo-top, .mo-atmo { display: none; }

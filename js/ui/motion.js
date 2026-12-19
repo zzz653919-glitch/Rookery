@@ -2,6 +2,12 @@
 // decides WHEN things move. It is an orchestrator, not an animation library: it only sets classes, data attributes and
 // a few custom properties, and the browser animates transform / opacity / clip-path / mask.
 //
+// Construction language (shared with the launch screen): nothing simply fades in. Each kind of element is assembled
+// from its parts with masks, outlines and clip paths, no extra elements: cards grow in from their four corners with
+// gold corner guides, list items are laid in bands, numbers get their frame built around them, pictures come together
+// from diagonal panels, rows are set cell by cell, headings lock word by word, buttons form their surface before the
+// label, sections draw a guide and fill from it, and the hero board's squares fly into place like the launch board.
+//
 // Element life cycle (data-mo-state):
 //   waiting      marked for a reveal, hidden, nothing running
 //   approaching  within about a third of a screen of the viewport: layer hint on, direction decided
@@ -22,7 +28,7 @@ export const MOTION = Object.freeze({
   maxStagger: 8,        // later elements of one batch share the last slot
   bigGap: 170,          // ms between two large blocks, so two big animations rarely run together
   maxDelay: 700,
-  cleanup: 1200,        // ms after the start when an element's marks are removed
+  cleanup: 1500,        // ms after the start when an element's marks are removed (every construction is done by then)
   approach: '35% 0px 35% 0px',
   enter: '0px 0px -7% 0px',
   draw: 0.35,           // share of a chart / bar that must be visible before it draws
@@ -38,18 +44,30 @@ const root = document.documentElement;
 const BOARD_ROUTES = new Set(['computer', 'local', 'online', 'game', 'analysis', 'puzzles', 'lesson', 'openings', 'endgames', 'test', 'welcome', 'stream']);
 const NO_REVEAL_IN = '.board-wrap, .board, .play-layout, .bb-board, .modal, [data-no-motion]';
 
-// what is revealed and how: [selector, personality, priority]. First match wins; an element inside one already marked
-// is left to its parent. Different content gets different personalities.
+// what is built and how: [selector, construction, priority]. First match wins; an element inside one already marked
+// is assembled together with its parent. Different content is built differently (css/motion.css "construction"):
+//   text     heading blocks: words lock in from alternating sides, the keyword letter by letter, a gold rule is drawn
+//   checker  the lead picture: chess squares fill in, every other square first
+//   knight   the most important card arrives along a knight's L
+//   core     numbers and achievements: the frame is built outwards from the middle, around the value
+//   row      table rows: a guide line, then the cells are set left to right
+//   shard    pictures: diagonal panels close up
+//   panel    list items and mode cards: laid in three bands from the side they sit on
+//   build    cards: grow in from the four corners along gold corner guides, then their content layers settle
+//   struct   plain sections and notices: a guide frame is drawn and the content fills in from the top
 const RULES = [
   ['.page-head, .home-hero > div:first-child, .cp-head', 'text', 4],
   ['.fx-stage, .wcard.lead', 'checker', 3],
   ['.fx-mode.gold, .lb-pod.p1', 'knight', 3],
-  ['.lb-pod, .stat, .cp-stat, .ach, .empty', 'scale', 2],
-  ['.table tbody tr', 'slide', 1],
-  ['.wimg, .card img.cover, .news-img', 'clip', 2],
-  ['.fx-mode, .t-card, .wcard, .more-item, .game-row, .gl-item', 'side', 2],
-  ['.card, .wsec, .notice, section', 'rise', 1],
+  ['.lb-pod, .stat, .cp-stat, .ach, .empty', 'core', 2],
+  ['.table tbody tr', 'row', 1],
+  ['.wimg, .card img.cover, .news-img', 'shard', 2],
+  ['.fx-mode, .t-card, .wcard, .more-item, .game-row, .gl-item', 'panel', 2],
+  ['.card, .wsec', 'build', 1],
+  ['.notice, section', 'struct', 1],
 ];
+// constructions whose direct children (the content layers) settle one after another once the frame stands
+const LAYERED = new Set(['text', 'build', 'panel', 'struct', 'core']);
 const SELECTOR = RULES.map(([s]) => s).join(', ');
 const SPLIT = '.page-head h1, .home-hero h1';
 const DRAW = '.ring, .progress, .cp-bar, .cp-days, .cp-chart';
@@ -68,6 +86,9 @@ let lastClick = { el: null, at: -1e9 };
 const SCROLL_TIMELINE = typeof CSS !== 'undefined' && !!CSS.supports?.('animation-timeline: scroll()');
 
 const on = () => tier !== 'reduced';
+// the launch screen is still up (first load): constructions wait for it, so the visitor sees them and they do not run
+// unseen underneath
+const splashUp = () => { const sp = document.getElementById('splash'); return !!sp && !sp.classList.contains('done'); };
 const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
 
 function decideTier() {
@@ -78,6 +99,7 @@ function decideTier() {
   return mid.matches ? 'tablet' : 'mobile';
 }
 function applyTier() {
+  root.classList.toggle('mo-prop', typeof CSS !== 'undefined' && typeof CSS.registerProperty === 'function');
   tier = decideTier();
   root.dataset.moTier = tier;
   root.classList.toggle('mo', on());
@@ -114,7 +136,7 @@ export function startMotion() {
 // ---- page changes ------------------------------------------------------------------------------------------------
 // A page is about to be replaced: stop everything that belongs to the old one.
 export function leaveView() {
-  mo?.disconnect(); mo = null; pending.clear(); queue.length = 0; scanQueued = false;
+  mo?.disconnect(); mo = null; pending.clear(); queue.length = 0; scanQueued = false; queueQueued = false;
   for (const id of timers) clearTimeout(id);
   timers.clear();
   for (const io of [enterIO, nearIO, drawIO, countIO, decoIO]) io?.disconnect();
@@ -134,7 +156,7 @@ export function enterView(el, name) {
   else document.querySelector('.mo-atmo')?.remove();
   onScroll();
   if (board || !on()) return;
-  if (name === 'home' && !quick) el.querySelectorAll('.fx-board3d .mini-board > span > *').forEach((p, i) => p.style.setProperty('--pi', i));
+  if (name === 'home' && !quick) buildBoard(el.querySelector('.fx-board3d .mini-board'));
   scan(el, true);
   watchFrames();
   if ('MutationObserver' in window) {
@@ -144,6 +166,23 @@ export function enterView(el, name) {
     });
     mo.observe(el, { childList: true, subtree: true });
   }
+}
+
+// The hero board is put together like the launch board: each square flies in from outside the board towards its place
+// (further out the further it sits from the centre, turned a quarter), then the pieces are built from the base up.
+function buildBoard(b) {
+  if (!b) return;
+  [...b.children].forEach((sq, i) => {
+    const r = i >> 3, c = i & 7;
+    sq.style.setProperty('--si', r + c);
+    sq.style.setProperty('--fx', ((c - 3.5) * 9).toFixed(1) + 'px');
+    sq.style.setProperty('--fy', ((r - 3.5) * 9).toFixed(1) + 'px');
+    sq.style.setProperty('--fr', ((r + c) % 2 ? 90 : -90) + 'deg');
+  });
+  b.querySelectorAll(':scope > span > *').forEach((p, i) => p.style.setProperty('--pi', i));
+  b.dataset.moBuild = 'wait';
+  const go = () => { if (splashUp()) later(go, 120); else b.dataset.moBuild = 'go'; };
+  go();
 }
 
 function flush() {
@@ -187,13 +226,13 @@ function scan(scope, first) {
     const { el, kind } = p;
     el.dataset.rv = kind; el.dataset.moState = 'waiting'; el.classList.add('rv');
     el._mo = p;
-    if (kind === 'side') el.dataset.from = p.rect.left + p.rect.width / 2 < vw / 2 ? 'left' : 'right';
-    if (kind === 'text') {
+    if (kind === 'panel') el.dataset.from = p.rect.left + p.rect.width / 2 < vw / 2 ? 'left' : 'right';
+    if (LAYERED.has(kind)) {
       let i = 0;
-      for (const c of el.querySelectorAll(':scope > *, :scope > div > *')) { if (i > 5) break; c.style.setProperty('--rv-i', i++); }
-      el.querySelectorAll(SPLIT).forEach((h) => { p.extra = Math.max(p.extra || 0, splitHeading(h)); });
+      for (const c of el.querySelectorAll(kind === 'text' ? ':scope > *, :scope > div > *' : ':scope > *')) { if (i > 5) break; c.style.setProperty('--rv-i', i++); }
     }
-    if (el.matches('tr.me, tr.rk1, .fx-mode.gold, .t-card.s-live, .lb-pod.p1')) el.classList.add('rv-emph');
+    if (kind === 'text') el.querySelectorAll(SPLIT).forEach((h) => { p.extra = Math.max(p.extra || 0, splitHeading(h)); });
+    if (el.matches('tr.me, tr.rk1, .fx-mode.gold, .t-card.s-live, .lb-pod.p1')) { el.classList.add('rv-emph'); p.extra = Math.max(p.extra || 0, 900); } // the pulse ends first
     nearIO.observe(el); enterIO.observe(el);
   }
   // 3) data: charts and bars draw, numbers count, decorations pause off screen, pictures fade in when loaded
@@ -269,6 +308,7 @@ function onEnter(entries) {
 // One batch per frame: the most important visible element first, then top to bottom, left to right. Small things
 // share a short stagger; large blocks wait for each other so two big animations rarely overlap.
 function runQueue() {
+  if (splashUp()) { later(() => requestAnimationFrame(runQueue), 120); return; }
   queueQueued = false;
   const batch = queue.splice(0).filter((q) => q.el.isConnected && q.el.classList.contains('rv'));
   batch.sort((a, b) => (b.el._mo?.prio || 0) - (a.el._mo?.prio || 0) || a.rect.top - b.rect.top || a.rect.left - b.rect.left);

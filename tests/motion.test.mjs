@@ -47,18 +47,37 @@ test('motion: element states and device tiers', () => {
 
 test('motion: reduced motion and print show everything at once', () => {
   const rm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.match(rm, /\.rv, \.rv \*, \.mo-wi, \.mo-ch \{ opacity: 1 !important; transform: none !important; clip-path: none !important; \}/);
+  assert.match(rm, /\.rv, \.rv \*, \.mo-wi, \.mo-ch \{ opacity: 1 !important; transform: none !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; animation: none !important; \}/);
   assert.match(rm, /animation: none !important/);
   assert.match(css, /@media print/);
   // a hidden reveal state only exists while the script has switched motion on (".mo"), or for a device tier the
   // script never sets with reduced motion
   const hidden = [...css.matchAll(/^([^{}@/\n]*\.rv(?:\[[^\]]*\])?:not\(\.rv-in\)[^{\n]*)\{/gm)].map((m) => m[1]);
   assert.ok(hidden.length >= 8);
-  for (const sel of hidden) for (const part of sel.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^(\.mo |:root:is\(\[data-mo-tier='mobile'\])/, part);
+  for (const sel of hidden) for (const part of sel.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^(\.mo |\.mo-prop\.mo |\.mo:not\(\.mo-prop\) |:root\[data-mo-tier='lite'\] )/, part);
+  // the hero board waits hidden only while motion is on
+  assert.match(css, /^\.mo \.mini-board\[data-mo-build='wait'\]/m);
   // never clipped to nothing: IntersectionObserver must still see the element to reveal it
   assert.doesNotMatch(css, /:not\(\.rv-in\)[^{]*\{[^}]*inset\((0 0 100%|100% 0 0 0|0 100% 0 0)/);
   // layer hints only while something is about to move
   for (const m of css.matchAll(/^([^{\n]*)\{[^}]*will-change/gm)) assert.match(m[1], /data-mo-state/);
+});
+
+test('motion: every kind of element is assembled, not just faded in', () => {
+  const kinds = [...js.matchAll(/^  \['[^']+', '(\w+)', \d\],$/gm)].map((m) => m[1]);
+  assert.deepEqual(kinds, ['text', 'checker', 'knight', 'core', 'row', 'shard', 'panel', 'build', 'struct']);
+  // each construction has its hidden state and its assembly, and nothing is built by a plain fade (only content the
+  // visitor opens in place fades)
+  for (const k of kinds) {
+    assert.match(css, new RegExp(`\\.rv:not\\(\\.rv-in\\)\\[data-rv='${k}'\\]|data-rv='${k}'\\]:not\\(\\.rv-in\\)|\\.rv\\[data-rv='${k}'\\]`), k);
+    if (k !== 'text') assert.match(css, new RegExp(`\\.rv\\.rv-in\\[data-rv='${k}'\\]`), k);
+  }
+  for (const k of ['rise', 'side', 'scale', 'slide', 'clip']) assert.doesNotMatch(css, new RegExp(`data-rv='${k}'`), k);
+  // constructions wait for the launch screen, and everything is finished before the marks are removed
+  assert.match(js, /if \(splashUp\(\)\) \{ later\(\(\) => requestAnimationFrame\(runQueue\), 120\); return; \}/);
+  assert.match(js, /cleanup: 1500/);
+  // no element is added for the constructions: masks, outlines and clip paths only
+  assert.doesNotMatch(js, /createElement\('(i|div|span)'\)[^;]*mo-build/);
 });
 
 test('motion: the playing board and exercise pages are left alone', () => {
