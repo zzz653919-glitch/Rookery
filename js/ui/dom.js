@@ -13,6 +13,7 @@ export function toast(msg, kind = '') {
   el.className = 'toast ' + kind + (String(msg).startsWith('🏆') ? ' ach-toast' : '');
   el.textContent = msg;
   box.appendChild(el);
+  dispatchEvent(new CustomEvent('mateo:toast', { detail: { kind } })); // css/motion.css: the pressed button confirms
   setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 2600);
   setTimeout(() => el.remove(), 3000);
 }

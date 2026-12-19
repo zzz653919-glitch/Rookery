@@ -1,92 +1,146 @@
-// Motion: how pages come alive while browsing (css/motion.css has the looks).
-// - Scroll reveals: after a page is drawn, its sections, cards, headings, table rows and pictures are marked with a
-//   reveal style (rise, fade, scale, slide, clip, text) and shown as they enter the screen, a few at a time in a short
-//   sequence. One IntersectionObserver for the whole app; the marks are removed again once an element has appeared,
-//   so its own hover and transition styles are untouched afterwards.
-// - Scroll progress (a thin emerald line at the top), a back-to-top button, smooth scrolling to in-page sections and a
-//   light parallax on the home page's board (desktop with a mouse only). All from one passive scroll listener, at most
-//   once per frame. Scrolling itself is never taken over: no wheel / touch handlers, no preventDefault.
-// - Numbers in statistics count up the first time they are seen.
-// - Page transitions: the new page fades in at once (never delayed); going Back slides it in from the other side.
-// Pages with a playing board are left as they are (no reveals, no parallax), so moves, drag-and-drop and clocks are
-// never touched. With reduced motion nothing moves: everything is simply shown.
+// Mateo motion system. css/motion.css holds the looks and the shared tokens (durations, easings, stagger); this file
+// decides WHEN things move. It is an orchestrator, not an animation library: it only sets classes, data attributes and
+// a few custom properties, and the browser animates transform / opacity / clip-path / mask.
+//
+// Element life cycle (data-mo-state):
+//   waiting      marked for a reveal, hidden, nothing running
+//   approaching  within about a third of a screen of the viewport: layer hint on, direction decided
+//   entering     in the viewport: queued by priority and started with a short stagger (big blocks one after another)
+//   (done)       every mark removed again, so the element's own hover and transition styles apply untouched
+//   active / suspended   looping decoration inside / outside the viewport (paused outside)
+// Tiers (html[data-mo-tier]): full (desktop with a mouse) · tablet · mobile · lite (weak device, data saver or slow
+// frames) · reduced (prefers-reduced-motion: nothing moves, everything is simply shown).
+//
+// Rules the system keeps: scrolling is never taken over (no wheel / touch handlers, passive listeners only);
+// navigation and clicks are never delayed; the playing board is never touched (board pages get no reveals, no
+// parallax, and the seasonal particles pause there); a page already seen in this visit is shown at once, not replayed.
 import { t } from '../i18n/core.js';
 
+// ---- tokens ----------------------------------------------------------------------------------------------------
+export const MOTION = Object.freeze({
+  stagger: 55,          // ms between related elements
+  maxStagger: 8,        // later elements of one batch share the last slot
+  bigGap: 170,          // ms between two large blocks, so two big animations rarely run together
+  maxDelay: 700,
+  cleanup: 1200,        // ms after the start when an element's marks are removed
+  approach: '35% 0px 35% 0px',
+  enter: '0px 0px -7% 0px',
+  draw: 0.35,           // share of a chart / bar that must be visible before it draws
+});
+
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const desktop = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
-// pages built around a live board or an exercise: no reveals there
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
+const wide = matchMedia('(min-width: 1024px)');
+const mid = matchMedia('(min-width: 700px)');
+const root = document.documentElement;
+
+// pages built around a live board or an exercise
 const BOARD_ROUTES = new Set(['computer', 'local', 'online', 'game', 'analysis', 'puzzles', 'lesson', 'openings', 'endgames', 'test', 'welcome', 'stream']);
 const NO_REVEAL_IN = '.board-wrap, .board, .play-layout, .bb-board, .modal, [data-no-motion]';
 
-// what gets revealed, and how (first match wins; an element inside one already marked is left to its parent)
+// what is revealed and how: [selector, personality, priority]. First match wins; an element inside one already marked
+// is left to its parent. Different content gets different personalities.
 const RULES = [
-  ['.page-head, .home-hero > div:first-child, .cp-head', 'text'],
-  ['.fx-stage, .stat, .cp-stat, .ach', 'scale'],
-  ['.table tbody tr', 'slide'],
-  ['.wimg, .card img.cover, .news-img', 'clip'],
-  ['.fx-mode, .t-card, .wcard, .more-item, .game-row', 'rise'],
-  ['.card, .wsec, .notice, .empty, section', 'rise'],
+  ['.page-head, .home-hero > div:first-child, .cp-head', 'text', 4],
+  ['.fx-stage, .wcard.lead', 'checker', 3],
+  ['.fx-mode.gold, .lb-pod.p1', 'knight', 3],
+  ['.lb-pod, .stat, .cp-stat, .ach, .empty', 'scale', 2],
+  ['.table tbody tr', 'slide', 1],
+  ['.wimg, .card img.cover, .news-img', 'clip', 2],
+  ['.fx-mode, .t-card, .wcard, .more-item, .game-row, .gl-item', 'side', 2],
+  ['.card, .wsec, .notice, section', 'rise', 1],
 ];
 const SELECTOR = RULES.map(([s]) => s).join(', ');
-const MAX_ROWS = 40;        // long tables: only the first rows take part, the rest just appear
-const STEP = 55;            // ms between elements that appear together
-const MAX_STAGGER = 8;
+const SPLIT = '.page-head h1, .home-hero h1';
+const DRAW = '.ring, .progress, .cp-bar, .cp-days, .cp-chart';
+const COUNT = '.stat b, .cp-stat b, .cp-rating b, .lb-pod .val, [data-count]';
+const DECO = '.fx-mode .art';
+const TILT = '.fx-mode, .t-card, .wcard, .lb-pod, .ach, .cp-stat, .more-item, .card.hover';
+const MAX_ROWS = 40;
 
-let io = null, mo = null, cio = null;
-let route = '', view = null, mountedAt = 0, pending = new Set(), scanQueued = false;
-let navBack = false;
+let tier = 'reduced', slowFrames = false;
+let enterIO = null, nearIO = null, drawIO = null, countIO = null, decoIO = null, mo = null;
+let route = '', view = null, mountedAt = 0, quick = false;
+const pending = new Set(), queue = [], timers = new Set(), seen = new Set();
+let scanQueued = false, queueQueued = false, lastBigStart = 0;
+let navBack = false, scrollDir = 'down', lastY = 0;
+let lastClick = { el: null, at: -1e9 };
+const SCROLL_TIMELINE = typeof CSS !== 'undefined' && !!CSS.supports?.('animation-timeline: scroll()');
 
-const on = () => !reduce.matches && 'IntersectionObserver' in window;
+const on = () => tier !== 'reduced';
+const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
+
+function decideTier() {
+  if (reduce.matches || !('IntersectionObserver' in window)) return 'reduced';
+  const c = navigator.connection;
+  if (slowFrames || c?.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) return 'lite';
+  if (fine.matches && wide.matches) return 'full';
+  return mid.matches ? 'tablet' : 'mobile';
+}
+function applyTier() {
+  tier = decideTier();
+  root.dataset.moTier = tier;
+  root.classList.toggle('mo', on());
+  if (!on()) revealAll();
+  if (tier !== 'full') endTilt();
+}
 
 export function startMotion() {
-  const root = document.documentElement;
-  root.classList.toggle('mo', on());
-  reduce.addEventListener?.('change', () => { root.classList.toggle('mo', on()); if (!on()) revealAll(); });
+  applyTier();
+  for (const q of [reduce, fine, wide, mid]) q.addEventListener?.('change', applyTier);
   if ('IntersectionObserver' in window) {
-    io = new IntersectionObserver(onSeen, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
-    cio = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { cio.unobserve(e.target); countUp(e.target); } }), { threshold: .6 });
+    nearIO = new IntersectionObserver(onNear, { rootMargin: MOTION.approach });
+    enterIO = new IntersectionObserver(onEnter, { rootMargin: MOTION.enter });
+    drawIO = new IntersectionObserver(onDraw, { threshold: MOTION.draw });
+    countIO = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { countIO.unobserve(e.target); countUp(e.target); } }), { threshold: .6 });
+    decoIO = new IntersectionObserver((list) => list.forEach((e) => { e.target.dataset.moState = e.isIntersecting ? 'active' : 'suspended'; }));
   }
   addEventListener('beforeprint', revealAll);
-  // Back / Forward: the next page slides in from the left instead of rising
+  // Back / Forward: the next page comes in from the side it was left on
   addEventListener('popstate', () => { navBack = true; });
   addEventListener('mateo:route', () => { root.dataset.navdir = navBack ? 'back' : 'fwd'; navBack = false; });
   buildChrome();
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll, { passive: true });
-  // in-page links (#section) scroll smoothly instead of jumping; app links (#/page) are the router's
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest?.('a[href^="#"]:not([href^="#/"])');
-    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const id = decodeURIComponent(a.getAttribute('href').slice(1)); const el = id && document.getElementById(id);
-    if (!el) return;
-    e.preventDefault();
-    el.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
-    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-    el.focus({ preventScroll: true });
-  });
+  addEventListener('resize', () => { onScroll(); placeNavIndicators(); }, { passive: true });
+  document.addEventListener('click', onClick);
+  document.addEventListener('pointerdown', (e) => { lastClick = { el: e.target.closest?.('button, .btn, a') || null, at: performance.now() }; }, { passive: true, capture: true });
+  startTilt();
+  watchBusyButtons();
+  addEventListener('mateo:toast', (e) => { if (e.detail?.kind === 'good') flashDone(); });
+  // the drawer's links arrive one after another when it opens (phones)
+  document.querySelectorAll('.sidebar .nav a').forEach((a, i) => a.style.setProperty('--ni', i));
 }
 
-// A page is about to be replaced: stop watching the old one.
+// ---- page changes ------------------------------------------------------------------------------------------------
+// A page is about to be replaced: stop everything that belongs to the old one.
 export function leaveView() {
-  mo?.disconnect(); mo = null; pending.clear();
-  io?.disconnect(); cio?.disconnect();
-  view = null;
+  mo?.disconnect(); mo = null; pending.clear(); queue.length = 0; scanQueued = false;
+  for (const id of timers) clearTimeout(id);
+  timers.clear();
+  for (const io of [enterIO, nearIO, drawIO, countIO, decoIO]) io?.disconnect();
+  view = null; tiltEl = null; tiltRect = null;
 }
 
-// A page has been drawn in `el` (route name `name`): mark what should be revealed, and keep watching for content that
-// arrives later (lists loaded from the server).
+// A page has been drawn in `el` (route `name`).
 export function enterView(el, name) {
   route = name; view = el; mountedAt = performance.now();
-  document.documentElement.dataset.boardRoute = String(BOARD_ROUTES.has(name));
-  parallaxEls = desktop.matches && !reduce.matches ? [...el.querySelectorAll('.home-hero .fx-stage')] : [];
+  const key = location.pathname + location.search;
+  quick = seen.has(key); seen.add(key);
+  const board = BOARD_ROUTES.has(name);
+  root.dataset.boardRoute = String(board);
+  placeNavIndicators();
+  parallaxEls = !SCROLL_TIMELINE && tier === 'full' ? [...el.querySelectorAll('.home-hero .fx-stage')] : [];
+  if (name === 'home' && (tier === 'full' || tier === 'tablet')) buildAtmosphere();
+  else document.querySelector('.mo-atmo')?.remove();
   onScroll();
-  if (BOARD_ROUTES.has(name)) return;
-  if (name === 'home') el.querySelectorAll('.fx-board3d .mini-board > span > *').forEach((p, i) => p.style.setProperty('--pi', i));
+  if (board || !on()) return;
+  if (name === 'home' && !quick) el.querySelectorAll('.fx-board3d .mini-board > span > *').forEach((p, i) => p.style.setProperty('--pi', i));
   scan(el, true);
+  watchFrames();
   if ('MutationObserver' in window) {
     mo = new MutationObserver((list) => {
       for (const m of list) m.addedNodes.forEach((n) => { if (n.nodeType === 1) pending.add(n); });
-      if (pending.size && !scanQueued) { scanQueued = true; setTimeout(flush, 80); }
+      if (pending.size && !scanQueued) { scanQueued = true; later(flush, 80); }
     });
     mo.observe(el, { childList: true, subtree: true });
   }
@@ -100,70 +154,176 @@ function flush() {
   onScroll(); // the page may have grown
 }
 
-// Mark the elements under `root`. On the first pass everything takes part; content that arrives later is only revealed
-// when it is not on screen yet, so lists that refresh in place (live games, clocks) never flicker.
-function scan(root, first) {
-  if (!on() || !io) return;
-  const settled = !first && performance.now() - mountedAt > 1500;
+// ---- marking -------------------------------------------------------------------------------------------------------
+function scan(scope, first) {
+  if (!on() || !enterIO) return;
+  const fresh = performance.now() - mountedAt < 1500;
+  const userOpened = performance.now() - lastClick.at < 900; // a tab or section the visitor just opened
   const found = [];
-  if (root.matches?.(SELECTOR)) found.push(root);
-  root.querySelectorAll?.(SELECTOR).forEach((x) => found.push(x));
-  // 1) choose (reads only: no style is changed while the layout is being measured)
-  const picked = new Set(); let rows = 0;
+  if (!quick) {
+    if (scope.matches?.(SELECTOR)) found.push(scope);
+    scope.querySelectorAll?.(SELECTOR).forEach((x) => found.push(x));
+  }
+  // 1) choose and measure (reads only: nothing is written while the layout is being measured)
+  const picked = []; let rows = 0;
+  const vw = innerWidth, vh = innerHeight;
   for (const el of found) {
-    if (el.classList.contains('rv') || el.classList.contains('fade-in') || el.closest(NO_REVEAL_IN)) continue;
-    let up = el.parentElement, inside = false;                          // its parent is revealed already
-    while (up && up !== view) { if (picked.has(up) || up.classList.contains('rv')) { inside = true; break; } up = up.parentElement; }
-    if (inside) continue;
+    if (el.dataset.moState || el.classList.contains('fade-in') || el.closest(NO_REVEAL_IN)) continue;
+    if (el.parentElement?.closest('.rv') || picked.some((p) => p.el.contains(el))) continue;
     if (el.matches('.card') && el.querySelector('.table')) continue;   // a table card: its rows are revealed instead
     if (el.tagName === 'TR' && ++rows > MAX_ROWS) continue;
-    if (el.tagName === 'IMG' && el.getBoundingClientRect().width < 120) continue;
-    if (settled) { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) continue; }
-    picked.add(el);
+    const r = el.getBoundingClientRect();
+    if (el.tagName === 'IMG' && r.width < 120) continue;
+    const onScreen = r.top < vh && r.bottom > 0;
+    let [, kind, prio] = RULES.find(([s]) => el.matches(s));
+    if (!first && !fresh && onScreen) {
+      if (!userOpened) continue;          // refreshed in place (live lists, clocks): no flicker
+      kind = 'fade'; prio = 2;            // just opened by the visitor: a light fade
+    }
+    picked.push({ el, kind, prio, rect: r, big: r.width * r.height > vw * vh * .18 });
   }
   // 2) mark
-  for (const el of picked) {
-    const kind = RULES.find(([s]) => el.matches(s))[1];
-    el.classList.add('rv'); el.dataset.rv = kind;
-    if (kind === 'text') [...el.querySelectorAll(':scope > *, :scope > div > *')].slice(0, 6).forEach((c, i) => c.style.setProperty('--rv-i', i));
-    if (el.matches('tr.me, tr.rk1, .fx-mode.gold, .t-card.s-live')) el.classList.add('rv-emph');
-    io.observe(el);
+  for (const p of picked) {
+    const { el, kind } = p;
+    el.dataset.rv = kind; el.dataset.moState = 'waiting'; el.classList.add('rv');
+    el._mo = p;
+    if (kind === 'side') el.dataset.from = p.rect.left + p.rect.width / 2 < vw / 2 ? 'left' : 'right';
+    if (kind === 'text') {
+      let i = 0;
+      for (const c of el.querySelectorAll(':scope > *, :scope > div > *')) { if (i > 5) break; c.style.setProperty('--rv-i', i++); }
+      el.querySelectorAll(SPLIT).forEach((h) => { p.extra = Math.max(p.extra || 0, splitHeading(h)); });
+    }
+    if (el.matches('tr.me, tr.rk1, .fx-mode.gold, .t-card.s-live, .lb-pod.p1')) el.classList.add('rv-emph');
+    nearIO.observe(el); enterIO.observe(el);
   }
-  // statistics that count up when first seen
-  root.querySelectorAll?.('.stat b, .cp-stat b, .cp-rating b, [data-count]').forEach((b) => { if (!b.dataset.counted && !b.closest(NO_REVEAL_IN)) cio?.observe(b); });
+  // 3) data: charts and bars draw, numbers count, decorations pause off screen, pictures fade in when loaded
+  if (quick) return;
+  const draws = [...(scope.querySelectorAll?.(DRAW) || [])];
+  if (scope.matches?.(DRAW)) draws.push(scope);
+  for (const d of draws) {
+    if (d.dataset.moDraw || d.closest(NO_REVEAL_IN)) continue;
+    if (d.matches('.cp-days')) { if (!d.children.length) continue; [...d.children].forEach((b, i) => b.style.setProperty('--i', i)); }
+    if (d.matches('.cp-chart')) d.querySelectorAll('path.line').forEach((l) => l.setAttribute('pathLength', '1'));
+    d.dataset.moDraw = 'wait'; drawIO.observe(d);
+  }
+  scope.querySelectorAll?.(COUNT).forEach((b) => { if (!b.dataset.counted && !b.closest(NO_REVEAL_IN)) countIO.observe(b); });
+  scope.querySelectorAll?.(DECO).forEach((d) => decoIO.observe(d));
+  scope.querySelectorAll?.('.wimg img, img.cover, .news-img').forEach(smoothImage);
 }
 
-function onSeen(entries) {
-  const show = entries.filter((e) => e.isIntersecting).map((e) => e.target)
-    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-  show.forEach((el, i) => {
-    io.unobserve(el);
-    const delay = Math.min(i, MAX_STAGGER) * STEP;
+// Headings: words rise through a mask one after another; a highlighted keyword (<em>) arrives letter by letter and
+// settles from emerald into its own colour. Screen readers get the plain text.
+function splitHeading(h) {
+  if (h.dataset.moSplit || h.textContent.length > 90 || tier === 'lite') return 0;
+  h.dataset.moSplit = '1';
+  let wi = 0, ci = 0;
+  const words = (text, chars) => {
+    const frag = document.createDocumentFragment();
+    for (const part of text.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) { frag.append(part); continue; }
+      const w = document.createElement('span'); w.className = 'mo-w';
+      const inner = document.createElement('span'); inner.className = chars ? 'mo-wi mo-chars' : 'mo-wi';
+      inner.style.setProperty('--wi', wi++);
+      if (chars) for (const ch of part) { const c = document.createElement('span'); c.className = 'mo-ch'; c.textContent = ch; c.style.setProperty('--ci', ci++); inner.append(c); }
+      else inner.textContent = part;
+      w.append(inner); frag.append(w);
+    }
+    return frag;
+  };
+  const walk = (node, chars) => {
+    for (const n of [...node.childNodes]) {
+      if (n.nodeType === 3 && n.textContent.trim()) {
+        if (chars) {
+          const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = n.textContent;
+          const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true'); vis.append(words(n.textContent, true));
+          n.replaceWith(sr, vis);
+        } else n.replaceWith(words(n.textContent, false));
+      } else if (n.nodeType === 1 && !n.matches('svg, img, .mo-w, .sr-only')) walk(n, chars || n.tagName === 'EM');
+    }
+  };
+  walk(h, false);
+  return wi * 60 + ci * 28;
+}
+
+// ---- life cycle --------------------------------------------------------------------------------------------------
+function onNear(entries) {
+  for (const e of entries) {
+    const el = e.target;
+    if (!e.isIntersecting || el.dataset.moState !== 'waiting') continue;
+    el.dataset.moState = 'approaching';
+    // coming into view from above (scrolling back up): it arrives from the top instead
+    if (e.boundingClientRect.bottom <= 0 || (scrollDir === 'up' && e.boundingClientRect.top < 0)) el.dataset.above = '1';
+  }
+}
+function onEnter(entries) {
+  for (const e of entries) {
+    const el = e.target;
+    if (!e.isIntersecting || el.dataset.moState === 'entering') continue;
+    enterIO.unobserve(el); nearIO.unobserve(el);
+    el.dataset.moState = 'approaching';
+    queue.push({ el, rect: e.boundingClientRect });
+  }
+  if (queue.length && !queueQueued) { queueQueued = true; requestAnimationFrame(runQueue); }
+}
+// One batch per frame: the most important visible element first, then top to bottom, left to right. Small things
+// share a short stagger; large blocks wait for each other so two big animations rarely overlap.
+function runQueue() {
+  queueQueued = false;
+  const batch = queue.splice(0).filter((q) => q.el.isConnected && q.el.classList.contains('rv'));
+  batch.sort((a, b) => (b.el._mo?.prio || 0) - (a.el._mo?.prio || 0) || a.rect.top - b.rect.top || a.rect.left - b.rect.left);
+  const now = performance.now();
+  batch.forEach(({ el }, i) => {
+    let delay = Math.min(i, MOTION.maxStagger) * MOTION.stagger;
+    if (el._mo?.big) { const start = Math.max(now + delay, lastBigStart + MOTION.bigGap); delay = Math.round(Math.min(MOTION.maxDelay, start - now)); lastBigStart = now + delay; }
     el.style.setProperty('--rv-d', delay + 'ms');
-    el.classList.add('rv-in'); // the hidden state has been drawn already (the observer runs after layout)
-    // once it has arrived, remove every trace so the element's own styles (hover, transitions) apply again
-    setTimeout(() => { el.classList.remove('rv', 'rv-in', 'rv-emph'); delete el.dataset.rv; el.style.removeProperty('--rv-d'); }, delay + 1100);
+    el.dataset.moState = 'entering';
+    el.classList.add('rv-in');
+    later(() => finish(el), delay + MOTION.cleanup + (el._mo?.extra || 0));
   });
 }
-
+function finish(el) {
+  el.classList.remove('rv', 'rv-in', 'rv-emph');
+  for (const k of ['rv', 'moState', 'from', 'above']) delete el.dataset[k];
+  el.style.removeProperty('--rv-d');
+  delete el._mo;
+}
 function revealAll() {
-  document.querySelectorAll('.rv').forEach((el) => { el.classList.add('rv-in'); });
-  document.documentElement.classList.remove('mo');
+  document.querySelectorAll('.rv').forEach(finish);
+  document.querySelectorAll('[data-mo-draw]').forEach((d) => delete d.dataset.moDraw);
 }
 
-// "1 234", "12,345", "1500" → counts up to it (same digit count all the way, so the width barely moves)
+function onDraw(entries) {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    const d = e.target; drawIO.unobserve(d);
+    d.dataset.moDraw = 'go';
+    later(() => { delete d.dataset.moDraw; d.querySelectorAll('path.line[pathLength]').forEach((l) => l.removeAttribute('pathLength')); }, 1900);
+  }
+}
+
+// a picture fades in once it has loaded, instead of popping in line by line
+function smoothImage(img) {
+  if (img.complete || img.dataset.moImg) return;
+  img.dataset.moImg = 'wait';
+  const done = () => { img.dataset.moImg = 'in'; };
+  img.addEventListener('load', done, { once: true });
+  img.addEventListener('error', done, { once: true });
+}
+
+// "1 234", "12,345", "1500", "70%" → counts up to it and ends on exactly the original text
 function countUp(el) {
   el.dataset.counted = '1';
-  if (reduce.matches) return;
+  if (!on() || el.children.length) return;
   const text = el.textContent.trim();
-  const m = /^([+\-−]?)(\d{1,3}(?:([ ,.\u00a0\u202f])\d{3})+|\d{2,6})$/.exec(text);
+  const m = /^([+\-−]?)(\d{1,3}(?:([ ,.\u00a0\u202f])\d{3})+|\d{2,6})(%?)$/.exec(text);
   if (!m) return;
-  const sep = m[3] || '', sign = m[1];
+  const sep = m[3] || '', sign = m[1], pct = m[4];
   const target = parseInt(m[2].replace(/\D/g, ''), 10);
   if (!(target >= 10)) return;
-  const floor = 10 ** (String(target).length - 1);
+  const floor = pct ? 0 : 10 ** (String(target).length - 1);
   const from = Math.max(floor, Math.round(target * .55));
-  const fmt = (n) => sign + (sep ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(n));
+  const fmt = (n) => sign + (sep ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(n)) + pct;
   const t0 = performance.now(), dur = 900;
   const step = (now) => {
     if (!el.isConnected) return;
@@ -174,18 +334,138 @@ function countUp(el) {
   requestAnimationFrame(step);
 }
 
-// ---- scroll progress, back-to-top, parallax ------------------------------------------------------------------------
-let bar = null, topBtn = null, parallaxEls = [], ticking = false;
+// ---- performance guard: slow frames while things animate → the decorative layer steps down for this visit -------
+let frameWatch = 0;
+function watchFrames() {
+  if (slowFrames || frameWatch > 2 || tier === 'lite' || document.visibilityState !== 'visible') return;
+  frameWatch++;
+  const deltas = []; let prev = 0; const t0 = performance.now();
+  const step = (now) => {
+    if (prev && now - prev < 250) deltas.push(now - prev); // longer gaps: the tab was hidden or throttled, not slow
+    prev = now;
+    if (now - t0 < 2500) { requestAnimationFrame(step); return; }
+    if (deltas.length < 40) return;
+    deltas.sort((a, b) => a - b);
+    if (deltas[Math.floor(deltas.length * .75)] > 30) { slowFrames = true; applyTier(); }
+  };
+  requestAnimationFrame(step);
+}
+
+// ---- in-page links, button feedback ---------------------------------------------------------------------------
+function onClick(e) {
+  const a = e.target.closest?.('a[href^="#"]:not([href^="#/"])');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const id = decodeURIComponent(a.getAttribute('href').slice(1)); const el = id && document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  el.scrollIntoView({ behavior: on() ? 'smooth' : 'auto', block: 'start' });
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+}
+// A button the visitor just pressed that the page disables while it works shows a small spinner, only if the work
+// takes longer than a moment, so quick actions do not flash.
+function watchBusyButtons() {
+  if (!('MutationObserver' in window)) return;
+  new MutationObserver((list) => {
+    for (const m of list) {
+      const b = m.target;
+      if (!b.matches?.('.btn, .icon-btn')) continue;
+      if (b.disabled && b === lastClick.el?.closest?.('.btn, .icon-btn') && performance.now() - lastClick.at < 1000) {
+        setTimeout(() => { if (b.disabled && b.isConnected) b.classList.add('is-busy'); }, 260);
+      } else if (!b.disabled) b.classList.remove('is-busy');
+    }
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['disabled'] });
+}
+// A success message right after a button press (copied, saved, sent): that button confirms with a short emerald flash.
+function flashDone() {
+  const b = lastClick.el?.closest?.('.btn, .icon-btn');
+  if (!b || !b.isConnected || performance.now() - lastClick.at > 2500 || !on()) return;
+  b.classList.remove('is-done'); void b.offsetWidth; b.classList.add('is-done');
+  setTimeout(() => b.classList.remove('is-done'), 900);
+}
+
+// ---- cards that follow the mouse (desktop only) ------------------------------------------------------------------
+let tiltEl = null, tiltRect = null, tiltEv = null, tiltRaf = 0;
+function startTilt() {
+  document.addEventListener('pointermove', (e) => {
+    if (tier !== 'full' || e.pointerType !== 'mouse') return;
+    tiltEv = e;
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltFrame);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', endTilt, { passive: true });
+  addEventListener('scroll', () => { tiltRect = null; }, { passive: true });
+}
+function tiltFrame() {
+  tiltRaf = 0;
+  const e = tiltEv; if (!e || tier !== 'full') return;
+  const card = e.target.closest?.(TILT) || null;
+  if (card !== tiltEl) {
+    endTilt();
+    if (!card || card.classList.contains('rv') || card.closest(NO_REVEAL_IN)) return;
+    tiltEl = card; card.classList.add('mo-tilt');
+  }
+  if (!tiltEl) return;
+  if (!tiltRect) tiltRect = tiltEl.getBoundingClientRect();
+  if (!tiltRect.width || !tiltRect.height) return;
+  const x = Math.min(1, Math.max(0, (e.clientX - tiltRect.left) / tiltRect.width)), y = Math.min(1, Math.max(0, (e.clientY - tiltRect.top) / tiltRect.height));
+  const max = tiltRect.width > 420 ? 1.2 : 3; // big blocks barely lean
+  const s = tiltEl.style;
+  s.setProperty('--mo-ry', ((x - .5) * 2 * max).toFixed(2) + 'deg');
+  s.setProperty('--mo-rx', ((.5 - y) * 2 * max).toFixed(2) + 'deg');
+  s.setProperty('--mo-mx', (x * 100).toFixed(1) + '%');
+  s.setProperty('--mo-my', (y * 100).toFixed(1) + '%');
+}
+function endTilt() {
+  if (!tiltEl) return;
+  tiltEl.classList.remove('mo-tilt');
+  for (const p of ['--mo-rx', '--mo-ry', '--mo-mx', '--mo-my']) tiltEl.style.removeProperty(p);
+  tiltEl = null; tiltRect = null;
+}
+
+// ---- chrome: scroll progress, back to top, navigation indicators, home atmosphere --------------------------------
+let bar = null, topBtn = null, navInd = null, bnInd = null, parallaxEls = [], ticking = false;
 function buildChrome() {
   bar = document.createElement('div'); bar.className = 'mo-progress'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i></i>';
   topBtn = document.createElement('button'); topBtn.type = 'button'; topBtn.className = 'mo-top';
   topBtn.setAttribute('aria-label', t('Back to top')); topBtn.title = t('Back to top');
   topBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   topBtn.onclick = () => {
-    scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+    scrollTo({ top: 0, behavior: on() ? 'smooth' : 'auto' });
     document.getElementById('view')?.focus({ preventScroll: true });
   };
   document.body.append(bar, topBtn);
+  const nav = document.querySelector('.sidebar .nav');
+  if (nav) { navInd = document.createElement('i'); navInd.className = 'mo-nav-ind'; navInd.setAttribute('aria-hidden', 'true'); nav.append(navInd); }
+  const bn = document.querySelector('.bottomnav');
+  if (bn) { bnInd = document.createElement('i'); bnInd.className = 'mo-bn-ind'; bnInd.setAttribute('aria-hidden', 'true'); bn.append(bnInd); }
+}
+// the active-page marker glides to the new page's link
+function placeNavIndicators() {
+  if (navInd) {
+    const a = navInd.parentElement.querySelector('a.active');
+    const show = !!a && a.offsetParent !== null;
+    navInd.classList.toggle('on', show);
+    if (show) { navInd.style.transform = `translateY(${a.offsetTop}px)`; navInd.style.height = a.offsetHeight + 'px'; }
+  }
+  if (bnInd) {
+    const a = bnInd.parentElement.querySelector('a.active, button.active');
+    const show = !!a && a.offsetParent !== null;
+    bnInd.classList.toggle('on', show);
+    if (show) bnInd.style.transform = `translate(${a.offsetLeft + a.offsetWidth / 2 - 3}px, ${a.offsetTop + a.offsetHeight - 7}px)`;
+  }
+}
+// Home only, desktop and tablet: two original pieces and soft emerald light drift behind the page at different speeds
+// while it scrolls, and a few emerald squares assemble into a small checkerboard (CSS scroll timelines: no script runs
+// per frame). Browsers without scroll timelines simply do not get this layer.
+function buildAtmosphere() {
+  if (!SCROLL_TIMELINE || document.querySelector('.mo-atmo')) return;
+  const box = document.createElement('div'); box.className = 'mo-atmo'; box.setAttribute('aria-hidden', 'true');
+  const sq = Array.from({ length: 6 }, (_, i) => `<i class="mo-sq" style="--k:${i}"></i>`).join('');
+  box.innerHTML = `<b class="mo-glow a"></b><b class="mo-glow b"></b><div class="mo-squares">${sq}</div>`;
+  import('./pieces.js').then(({ pieceSvg }) => {
+    if (box.isConnected) box.insertAdjacentHTML('beforeend', `<span class="mo-pc n">${pieceSvg('n', 'w')}</span><span class="mo-pc r">${pieceSvg('r', 'b')}</span>`);
+  }).catch(() => {});
+  document.body.prepend(box);
 }
 function onScroll() {
   if (ticking) return;
@@ -193,16 +473,13 @@ function onScroll() {
   requestAnimationFrame(() => {
     ticking = false;
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    if (y !== lastY) { scrollDir = y > lastY ? 'down' : 'up'; lastY = y; }
     const board = BOARD_ROUTES.has(route);
     const long = max > innerHeight * .35 && !board;
-    bar.classList.toggle('on', long);
-    if (long) bar.firstChild.style.transform = `scaleX(${Math.min(1, Math.max(0, y / max)).toFixed(4)})`;
+    if (bar.classList.contains('on') !== long) bar.classList.toggle('on', long);
+    if (long && !SCROLL_TIMELINE) bar.firstChild.style.transform = `scaleX(${Math.min(1, Math.max(0, y / max)).toFixed(4)})`;
     const showTop = !board && y > innerHeight * 1.2;
     if (topBtn.classList.contains('on') !== showTop) topBtn.classList.toggle('on', showTop);
-    for (const el of parallaxEls) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) continue;
-      el.style.translate = `0 ${(-y * .06).toFixed(1)}px`;
-    }
+    for (const el of parallaxEls) el.style.translate = `0 ${(-Math.min(y, innerHeight) * .06).toFixed(1)}px`;
   });
 }

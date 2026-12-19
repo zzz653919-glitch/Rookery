@@ -1,62 +1,204 @@
-/* Motion: scroll reveals, hover feedback, page transitions and small chess moments (js/ui/motion.js drives them).
-   Only opacity, transform, clip-path and colours change, so nothing moves the layout. The hidden state of a reveal
-   exists only while <html> has the "mo" class (set by the script when motion is allowed), so without the script, when
-   printing, or with reduced motion everything is simply visible. */
-:root { --mo-ease: cubic-bezier(.22, .9, .28, 1); --mo-glow: color-mix(in srgb, var(--accent) 22%, transparent); }
+/* Mateo motion language. js/ui/motion.js decides WHEN things move (states, queue, priority, device tier); this file
+   decides HOW. Only opacity, transform / translate / scale, clip-path, masks and colours change, so nothing moves the
+   layout. Hidden reveal states exist only while <html> has the "mo" class (set by the script when motion is allowed),
+   so without the script, when printing, or with reduced motion everything is simply visible.
+
+   Personalities: text (words through a mask, keywords letter by letter) · rise (sections) · side (cards from the side
+   they sit on) · scale (statistics, achievements) · slide (table rows) · clip (pictures through a mask) · checker
+   (chess squares assemble into the card) · knight (an L-shaped entrance for the most important card) · fade. */
+
+/* ---------- tokens ---------- */
+@property --mo-fill { syntax: '<number>'; inherits: false; initial-value: 1; }
+:root {
+  --mo-d-xs: .16s; --mo-d-sm: .26s; --mo-d-md: .45s; --mo-d-lg: .7s; --mo-d-xl: .95s;
+  --mo-ease: cubic-bezier(.22, .9, .28, 1);       /* arrivals: quick start, long soft landing */
+  --mo-ease-io: cubic-bezier(.65, 0, .35, 1);     /* things that travel (lines, paths) */
+  --mo-spring: cubic-bezier(.34, 1.45, .55, 1);   /* confirmations: a small overshoot */
+  --mo-stagger: 55ms;
+  --mo-dist: 24px;                                 /* how far things travel when they arrive */
+  --mo-par: 1;                                     /* parallax strength */
+  --mo-glow: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+:root[data-mo-tier='tablet'] { --mo-par: .5; --mo-dist: 20px; }
+:root[data-mo-tier='mobile'], :root[data-mo-tier='lite'] { --mo-par: 0; --mo-dist: 14px; --mo-d-lg: .5s; --mo-d-xl: .6s; }
 
 /* ---------- scroll reveals ---------- */
 .mo .rv {
-  transition: opacity .55s var(--mo-ease), transform .7s var(--mo-ease), clip-path .8s var(--mo-ease);
+  transition: opacity var(--mo-d-md) var(--mo-ease), transform var(--mo-d-lg) var(--mo-ease), clip-path var(--mo-d-xl) var(--mo-ease);
   transition-delay: var(--rv-d, 0ms);
 }
-.mo .rv:not(.rv-in)[data-rv='rise'] { opacity: 0; transform: translateY(24px); }
-.mo .rv:not(.rv-in)[data-rv='scale'] { opacity: 0; transform: scale(.94); }
+.mo .rv:not(tr):is([data-mo-state='approaching'], [data-mo-state='entering']) { will-change: transform, opacity; }
+.mo .rv:not(.rv-in)[data-rv='rise'] { opacity: 0; transform: translateY(var(--mo-dist)); }
+.mo .rv:not(.rv-in)[data-rv='side'][data-from='left'] { opacity: 0; transform: translate(calc(var(--mo-dist) * -1), calc(var(--mo-dist) * .6)); }
+.mo .rv:not(.rv-in)[data-rv='side'][data-from='right'] { opacity: 0; transform: translate(var(--mo-dist), calc(var(--mo-dist) * .6)); }
+.mo .rv:not(.rv-in)[data-rv='scale'] { opacity: 0; transform: scale(.93); }
 .mo .rv:not(.rv-in)[data-rv='slide'] { opacity: 0; transform: translateX(-16px); }
-.mo .rv:not(.rv-in)[data-rv='clip'] { opacity: .001; clip-path: inset(0 0 100% 0 round 14px); }
-.mo .rv[data-rv='slide'] { transition-duration: .4s, .5s; }
+.mo .rv:not(.rv-in)[data-rv='fade'] { opacity: 0; }
+/* never clipped to nothing: the visibility check has to see a sliver of it */
+.mo .rv:not(.rv-in)[data-rv='clip'] { opacity: .001; clip-path: inset(0 0 94% 0 round 14px); }
+/* scrolling back up: things arrive from above */
+.mo .rv:not(.rv-in)[data-above]:is([data-rv='rise'], [data-rv='side']) { transform: translateY(calc(var(--mo-dist) * -1)); }
+.mo .rv:not(.rv-in)[data-above][data-rv='clip'] { clip-path: inset(94% 0 0 0 round 14px); }
 .mo .rv.rv-in[data-rv='clip'] { clip-path: inset(0 0 0 0 round 0); }
-/* headings and intros: the lines arrive one after another */
-.mo .rv[data-rv='text'] > *, .mo .rv[data-rv='text'] > div > * {
-  transition: opacity .5s var(--mo-ease), transform .6s var(--mo-ease);
+.mo .rv[data-rv='slide'] { transition-duration: .35s, .5s; }
+.mo .rv[data-rv='fade'] { transition-duration: .28s; }
+
+/* chess squares assemble into the card: every other square first, then the rest */
+.mo .rv:not(.rv-in)[data-rv='checker'] { opacity: 0; }
+.mo .rv.rv-in[data-rv='checker'] {
+  animation: mo-checker var(--mo-d-xl) var(--mo-ease) var(--rv-d, 0ms) both;
+  -webkit-mask: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 64px 64px, linear-gradient(rgb(0 0 0 / var(--mo-fill)) 0 0);
+  mask: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 64px 64px, linear-gradient(rgb(0 0 0 / var(--mo-fill)) 0 0);
+}
+@keyframes mo-checker { 0% { opacity: 0; --mo-fill: 0; } 35% { opacity: 1; --mo-fill: 0; } 100% { opacity: 1; --mo-fill: 1; } }
+/* the most important card arrives along a knight's L */
+.mo .rv:not(.rv-in)[data-rv='knight'] { opacity: 0; }
+.mo .rv.rv-in[data-rv='knight'] { animation: mo-knight .85s var(--rv-d, 0ms) both; }
+@keyframes mo-knight {
+  0% { opacity: 0; translate: -30px 34px; animation-timing-function: cubic-bezier(.3, .8, .4, 1); }
+  45% { opacity: 1; translate: -30px 0; animation-timing-function: var(--mo-ease-io); }
+  100% { opacity: 1; translate: 0 0; }
+}
+/* phones and weak devices: the mask and the L become a plain scale-in */
+:root:is([data-mo-tier='mobile'], [data-mo-tier='lite']) .rv[data-rv='checker'].rv-in,
+:root:is([data-mo-tier='mobile'], [data-mo-tier='lite']) .rv[data-rv='knight'].rv-in { animation: none; -webkit-mask: none; mask: none; }
+:root:is([data-mo-tier='mobile'], [data-mo-tier='lite']) .rv:not(.rv-in):is([data-rv='checker'], [data-rv='knight']) { transform: scale(.95); }
+
+/* intros: the lines of a heading block arrive one after another */
+.mo .rv[data-rv='text'] > :not([data-mo-split]), .mo .rv[data-rv='text'] > div > :not([data-mo-split]) {
+  transition: opacity var(--mo-d-md) var(--mo-ease), transform .6s var(--mo-ease);
   transition-delay: calc(var(--rv-d, 0ms) + var(--rv-i, 0) * 70ms);
 }
-.mo .rv[data-rv='text']:not(.rv-in) > *, .mo .rv[data-rv='text']:not(.rv-in) > div > * { opacity: 0; transform: translateY(14px); }
+.mo .rv[data-rv='text']:not(.rv-in) > :not([data-mo-split]), .mo .rv[data-rv='text']:not(.rv-in) > div > :not([data-mo-split]) { opacity: 0; transform: translateY(14px); }
+/* headings: words rise through a mask; the highlighted keyword arrives letter by letter, emerald settling into its own colour */
+.mo-w, .mo-wi, .mo-ch { display: inline-block; }
+.mo-w { vertical-align: top; }
+.mo .rv .mo-w { clip-path: inset(-.6em -.35em -.25em -.35em); }
+.mo .rv .mo-wi:not(.mo-chars) { transition: transform var(--mo-d-lg) var(--mo-ease), opacity var(--mo-d-md) var(--mo-ease); transition-delay: calc(var(--rv-d, 0ms) + var(--wi, 0) * 60ms); }
+.mo .rv:not(.rv-in) .mo-wi:not(.mo-chars) { transform: translateY(105%); opacity: 0; }
+.mo .rv .mo-ch { transition: opacity .4s var(--mo-ease), transform .55s var(--mo-spring), color 1s ease; transition-delay: calc(var(--rv-d, 0ms) + 220ms + var(--ci, 0) * 28ms); }
+.mo .rv:not(.rv-in) .mo-ch { opacity: 0; transform: translateY(.45em) rotate(8deg); color: var(--accent); }
+
 /* the important ones (your own row, the leader, the main mode, a live tournament): one soft emerald pulse */
-.mo .rv-emph.rv-in:not(tr) { animation: mo-emph 1.5s .35s var(--mo-ease) both; }
+.mo .rv-emph.rv-in:not(tr) { animation: mo-emph 1.5s calc(var(--rv-d, 0ms) + .35s); }
+.mo .rv-emph.rv-in[data-rv='knight'] { animation: mo-knight .85s var(--rv-d, 0ms) both, mo-emph 1.5s calc(var(--rv-d, 0ms) + .7s); }
 .mo tr.rv-emph.rv-in > td { animation: mo-row 1.6s .3s ease both; }
 @keyframes mo-emph { 40% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 28px var(--mo-glow); } }
 @keyframes mo-row { 35% { background-color: color-mix(in srgb, var(--accent) 16%, transparent); } }
+/* revealed achievements and empty states: their symbol lands last */
+.mo .rv-in.ach.on .ico { animation: mo-trophy .7s calc(var(--rv-d, 0ms) + .2s) var(--mo-ease) both; }
+.mo .rv-in.empty .big { animation: mo-delta .7s calc(var(--rv-d, 0ms) + .15s) var(--mo-spring) both; }
+.mo .rv-in .lb-move { display: inline-block; animation: mo-delta .5s calc(var(--rv-d, 0ms) + .25s) var(--mo-spring) both; }
 
-/* ---------- page transitions ---------- */
-/* the new page fades up at once (styles.css); after Back / Forward it comes in from the side it was left on */
+/* ---------- charts, bars and numbers draw when they come into view ---------- */
+.mo .ring[data-mo-draw] .fg { transition: none; }
+.mo .ring[data-mo-draw='wait'] .fg { stroke-dashoffset: 289; }
+.mo .ring[data-mo-draw='go'] .fg { animation: mo-ring 1.2s var(--mo-ease) both; }
+@keyframes mo-ring { from { stroke-dashoffset: 289; } }
+.mo .progress[data-mo-draw] > i { transform-origin: 0 50%; }
+.mo .progress[data-mo-draw='wait'] > i { transform: scaleX(0); }
+.mo .progress[data-mo-draw='go'] > i { animation: mo-grow-x .9s var(--mo-ease) both; }
+@keyframes mo-grow-x { from { transform: scaleX(0); } }
+/* (the bar itself is never clipped: the visibility check must still see it) segments fill one after another */
+.mo .cp-bar[data-mo-draw] > i { transform-origin: 0 50%; }
+.mo .cp-bar[data-mo-draw='wait'] > i { transform: scaleX(0); }
+.mo .cp-bar[data-mo-draw='go'] > i { animation: mo-grow-x .7s var(--mo-ease) both; }
+.mo .cp-bar[data-mo-draw='go'] > i:nth-child(2) { animation-delay: .25s; }
+.mo .cp-bar[data-mo-draw='go'] > i:nth-child(3) { animation-delay: .5s; }
+.mo .cp-days[data-mo-draw='wait'] > i { transform: scaleY(0); }
+.mo .cp-days[data-mo-draw='go'] > i { animation: mo-grow-y .5s var(--mo-ease) both; animation-delay: calc(var(--i, 0) * 18ms); }
+@keyframes mo-grow-y { from { transform: scaleY(0); } }
+.mo .cp-chart[data-mo-draw] path.line { stroke-dasharray: 1; }
+.mo .cp-chart[data-mo-draw='wait'] path.line { stroke-dashoffset: 1; }
+.mo .cp-chart[data-mo-draw='go'] path.line { animation: mo-line 1.5s var(--mo-ease-io) both; }
+.mo .cp-chart[data-mo-draw='wait'] path[fill^='url'] { opacity: 0; }
+.mo .cp-chart[data-mo-draw='go'] path[fill^='url'] { animation: fade .9s .5s both; }
+@keyframes mo-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* pictures fade in once loaded */
+.mo img[data-mo-img] { transition: opacity .5s var(--mo-ease), transform .6s var(--ease); }
+.mo img[data-mo-img='wait'] { opacity: 0; }
+
+/* ---------- page transitions and loading ---------- */
 html[data-navdir='back'] .view { animation-name: mo-view-back; }
 @keyframes mo-view-back { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-/* the loading line appears only if loading takes a moment, so quick pages do not flash it */
+/* the placeholder appears only if loading takes a moment, so quick pages do not flash it */
 .view-loading { animation: fade .25s .18s both; }
+.sk-page { display: grid; gap: 14px; }
+.sk-title { height: 40px; width: min(420px, 70%); border-radius: 10px; }
+.sk-line { height: 14px; width: min(620px, 90%); border-radius: 7px; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 10px; }
+.sk-grid .skeleton { height: 150px; border-radius: var(--radius, 16px); }
+/* connection bar slides in; the modal backdrop and the drawer already fade (styles.css, fusion.css) */
+#offline-bar:not([hidden]) { animation: mo-drop .4s var(--mo-ease) both; }
+@keyframes mo-drop { from { translate: 0 -100%; } }
 
 /* ---------- scroll progress and back to top ---------- */
 .mo-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 35; pointer-events: none; opacity: 0; transition: opacity .3s; }
 .mo-progress.on { opacity: 1; }
-.mo-progress i { display: block; height: 100%; transform: scaleX(0); transform-origin: 0 50%; will-change: transform;
+.mo-progress i { display: block; height: 100%; transform: scaleX(0); transform-origin: 0 50%;
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, transparent), var(--accent)); box-shadow: 0 0 10px var(--mo-glow); }
+@supports (animation-timeline: scroll()) {
+  /* driven by the scroll position itself: no script runs while scrolling */
+  .mo-progress i { animation: mo-progress linear both; animation-timeline: scroll(root block); }
+  @keyframes mo-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
 .mo-top {
   position: fixed; right: 22px; bottom: 22px; z-index: 35; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
   background: var(--card-2); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); cursor: pointer;
   opacity: 0; visibility: hidden; transform: translateY(12px) scale(.9);
-  transition: opacity .25s, transform .3s var(--mo-ease), visibility 0s .3s, border-color .2s, background .2s, box-shadow .2s;
+  transition: opacity .25s, transform .35s var(--mo-spring), visibility 0s .35s, border-color .2s, background .2s, box-shadow .2s;
 }
 .mo-top.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.mo-top:active { transform: scale(.92); }
 .mo-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* above the toasts' corner when a toast is showing would be a clash: toasts sit higher (z-index 80) and are short-lived */
 @media (max-width: 900px) { .mo-top { right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 44px; height: 44px; } }
 @media (max-width: 900px) and (orientation: landscape) and (max-height: 540px) { .mo-top { right: 106px; bottom: 14px; } }
 
-/* ---------- hover feedback (devices with a real pointer only, so taps never leave things stuck) ---------- */
+/* ---------- navigation ---------- */
+/* the active-page marker glides from link to link */
+.sidebar .nav { position: relative; }
+.mo-nav-ind { position: absolute; left: -9px; top: 0; width: 3px; height: 0; border-radius: 3px; pointer-events: none; opacity: 0;
+  background: var(--gold-hi, var(--accent)); box-shadow: 0 0 10px color-mix(in srgb, var(--gold-hi, var(--accent)) 50%, transparent);
+  transition: transform .5s var(--mo-spring), height .3s var(--mo-ease), opacity .3s; }
+.mo-nav-ind.on { opacity: 1; }
+.mo-bn-ind { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: var(--gold-hi, var(--accent)); transition: transform .45s var(--mo-spring), opacity .3s; }
+.mo-bn-ind.on { opacity: 1; }
+:root[data-theme='light'] .mo-bn-ind { background: var(--accent); }
+.nav a .icon, .nav a svg { transition: transform .25s var(--mo-ease); }
+/* the drawer's links arrive one after another (phones) */
+@media (max-width: 900px) {
+  .mo body.nav-open .sidebar .nav a { animation: mo-nav-in .38s var(--mo-ease) both; animation-delay: calc(80ms + var(--ni, 0) * 22ms); }
+}
+@keyframes mo-nav-in { from { opacity: 0; transform: translateX(-14px); } }
+/* a new friend request or challenge: the badge bounces once */
+.nav-badge.bump { animation: mo-bump .6s var(--mo-spring); }
+@keyframes mo-bump { 0% { scale: .3; } 60% { scale: 1.25; } 100% { scale: 1; } }
+
+/* ---------- buttons ---------- */
+.btn { transition: transform .15s var(--mo-ease), background .25s, border-color .25s, box-shadow .25s, color .2s, opacity .2s, filter .2s; }
+.btn:active:not(:disabled) { transform: translateY(0) scale(.97); transition-duration: .08s; }
+/* working: a small spinner replaces the label (only after a moment; the button keeps its size) */
+.btn.is-busy, .icon-btn.is-busy { position: relative; cursor: progress; -webkit-text-fill-color: transparent; }
+.btn.is-busy:disabled { opacity: .85; }
+.btn.is-busy > :is(svg, .icon, img), .icon-btn.is-busy > :is(svg, .icon, img) { opacity: 0; }
+.btn.is-busy::before, .icon-btn.is-busy::before { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+  border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite, fade .2s both; }
+/* done (copied, saved, sent): a short emerald ring */
+.btn.is-done, .icon-btn.is-done { animation: mo-done .9s var(--mo-ease); }
+@keyframes mo-done { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good, var(--accent)) 65%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+
+/* ---------- cards: press feedback everywhere (touch included) ---------- */
+:where(.card.hover, .t-card, .wcard, .fx-mode, .lb-pod, .more-item, .game-row):active { transform: scale(.985); transition-duration: .08s; }
+
+/* ---------- hover (devices with a real pointer only, so taps never leave things raised) ---------- */
 @media (hover: hover) and (pointer: fine) {
-  .btn:active:not(:disabled) { transform: translateY(0) scale(.98); }
+  .btn.primary { position: relative; overflow: hidden; isolation: isolate; }
+  .btn.primary::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .26) 50%, transparent 70%); transform: translateX(-120%); transition: transform .7s var(--mo-ease); }
+  .btn.primary:hover:not(:disabled)::after { transform: translateX(120%); }
   .btn.primary:hover:not(:disabled) { box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--accent) 55%, transparent); }
   .nav a { transition: background .2s, color .2s, border-color .2s; }
-  .nav a svg, .nav a .icon { transition: transform .25s var(--mo-ease); }
   .nav a:hover svg, .nav a:hover .icon { transform: translateX(2px); }
   .card.hover:hover, .t-card:hover { box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), 0 12px 32px -12px var(--mo-glow); }
   .fx-mode { transition: transform .3s var(--mo-ease), box-shadow .3s; }
@@ -65,6 +207,8 @@ html[data-navdir='back'] .view { animation-name: mo-view-back; }
   .fx-mode.green:hover, .fx-mode.teal:hover { box-shadow: 0 16px 34px -12px rgba(20, 90, 60, .6); }
   .wcard { transition: transform .3s var(--mo-ease), border-color .25s, box-shadow .3s; }
   .wcard:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 35%, var(--glass-line)); box-shadow: 0 14px 32px -14px var(--mo-glow); }
+  .lb-pod { transition: transform .3s var(--mo-ease), border-color .25s, box-shadow .3s; }
+  .lb-pod:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
   .more-item { transition: transform .25s var(--mo-ease), border-color .2s, background .2s; }
   .more-item:hover { transform: translateY(-2px); }
   .game-row { transition: background .2s, transform .25s var(--mo-ease); }
@@ -74,20 +218,96 @@ html[data-navdir='back'] .view { animation-name: mo-view-back; }
   .ach, .stat, .cp-stat { transition: transform .25s var(--mo-ease), border-color .2s, box-shadow .25s; }
   .ach:hover, .cp-stat:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
   .avf, .avatar-img { transition: transform .3s var(--mo-ease), filter .3s; }
-  .cp-head .avf:hover, .table .avf:hover, .ulink:hover .avf { transform: scale(1.06); filter: drop-shadow(0 4px 12px var(--mo-glow)); }
+  .cp-head .avf:hover, .table .avf:hover, .ulink:hover .avf, .lb-pod:hover .avf { transform: scale(1.06); filter: drop-shadow(0 4px 12px var(--mo-glow)); }
   .mo-top:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); box-shadow: var(--shadow), 0 0 18px var(--mo-glow); }
+
+  /* desktop: cards lean gently towards the mouse, with a soft light where it points */
+  :root[data-mo-tier='full'] .mo-tilt { transform: perspective(900px) rotateX(var(--mo-rx, 0deg)) rotateY(var(--mo-ry, 0deg)) translateY(-4px); transition: transform .2s ease-out, box-shadow .35s, border-color .3s; }
+  :root[data-mo-tier='full'] .mo-tilt:active { transform: perspective(900px) rotateX(var(--mo-rx, 0deg)) rotateY(var(--mo-ry, 0deg)) scale(.985); }
+  :root[data-mo-tier='full'] .mo-tilt:not(.fx-mode) { box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent), 0 18px 40px -16px var(--mo-glow); }
+  :root[data-mo-tier='full'] :is(.wcard, .lb-pod, .fx-mode).mo-tilt::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+    background: radial-gradient(240px circle at var(--mo-mx, 50%) var(--mo-my, 50%), rgba(255, 255, 255, .08), transparent 65%);
+  }
 }
+
+/* ---------- forms ---------- */
+:where(input, select, textarea) { transition: border-color .2s, box-shadow .25s, background-color .2s; }
+.switch span::after { transition-duration: .32s; transition-timing-function: var(--mo-spring); }
+
+/* ---------- scroll-linked depth (desktop full, tablet half, phones none; browsers with scroll timelines) ---------- */
+@supports (animation-timeline: view()) {
+  :root:is([data-mo-tier='full'], [data-mo-tier='tablet']) .wimg img { animation: mo-img-par linear both; animation-timeline: view(); animation-range: cover; }
+  @keyframes mo-img-par { from { translate: 0 calc(-5% * var(--mo-par)); scale: 1.1; } to { translate: 0 calc(5% * var(--mo-par)); scale: 1.1; } }
+  /* home: the intro gently gives way as the next section arrives; the board and the mode pieces float at other speeds */
+  :root:is([data-mo-tier='full'], [data-mo-tier='tablet']) .home-hero > div:first-child { animation: mo-hero-exit linear both; animation-timeline: view(); animation-range: exit 5% exit 95%; }
+  @keyframes mo-hero-exit { to { opacity: .3; translate: 0 calc(-36px * var(--mo-par)); } }
+  :root:is([data-mo-tier='full'], [data-mo-tier='tablet']) .home-hero .fx-board3d { animation: mo-par-board linear both; animation-timeline: scroll(root block); animation-range: 0 100vh; }
+  @keyframes mo-par-board { to { translate: 0 calc(-44px * var(--mo-par)); } }
+  /* the gentle float (first) and the scroll depth (second) add up on the same element */
+  :root.mo:is([data-mo-tier='full'], [data-mo-tier='tablet']) .fx-mode .art {
+    animation: mo-float 7s ease-in-out infinite, mo-par-art linear both; animation-timeline: auto, view(); animation-range: normal, cover; animation-composition: replace, add;
+  }
+  @keyframes mo-par-art { from { translate: 0 calc(14px * var(--mo-par)); } to { translate: 0 calc(-14px * var(--mo-par)); } }
+}
+/* home atmosphere: soft emerald light, two original pieces and a few squares drifting behind the page at different speeds */
+.mo-atmo { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+.mo-glow { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent); }
+.mo-glow.a { left: -22vmax; top: -12vmax; }
+.mo-glow.b { right: -26vmax; top: 45vh; }
+.mo-pc { position: absolute; width: clamp(120px, 14vw, 200px); opacity: .07; }
+.mo-pc svg { display: block; width: 100%; height: auto; }
+.mo-pc.n { right: 5vw; top: 62vh; }
+.mo-pc.r { left: 16vw; top: 92vh; }
+.mo-squares { position: absolute; right: 3vw; bottom: 6vh; width: 84px; height: 56px; opacity: .22; }
+.mo-sq { position: absolute; width: 28px; height: 28px; border: 1px solid var(--accent); }
+.mo-sq:nth-child(odd) { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.mo-sq:nth-child(1) { left: 0; top: 0; } .mo-sq:nth-child(2) { left: 28px; top: 0; } .mo-sq:nth-child(3) { left: 56px; top: 0; }
+.mo-sq:nth-child(4) { left: 0; top: 28px; } .mo-sq:nth-child(5) { left: 28px; top: 28px; } .mo-sq:nth-child(6) { left: 56px; top: 28px; }
+@supports (animation-timeline: scroll()) {
+  .mo-glow.a { animation: mo-glow-a linear both; animation-timeline: scroll(root block); }
+  .mo-glow.b { animation: mo-glow-b linear both; animation-timeline: scroll(root block); }
+  @keyframes mo-glow-a { to { translate: calc(18vw * var(--mo-par)) 30vh; opacity: .45; } }
+  @keyframes mo-glow-b { from { opacity: .35; } to { translate: calc(-14vw * var(--mo-par)) -35vh; opacity: 1; } }
+  .mo-pc.n { animation: mo-pc-n linear both; animation-timeline: scroll(root block); }
+  .mo-pc.r { animation: mo-pc-r linear both; animation-timeline: scroll(root block); }
+  @keyframes mo-pc-n { from { rotate: -8deg; } to { translate: -6vw -70vh; rotate: 6deg; } }
+  @keyframes mo-pc-r { from { rotate: 6deg; } to { translate: 4vw -110vh; rotate: -4deg; } }
+  /* scattered at the top of the page, a small board by the end */
+  .mo-sq { animation: mo-sq linear both; animation-timeline: scroll(root block); animation-range: 0 70%; }
+  .mo-sq:nth-child(1) { --sx: -60px; --sy: -90px; --sr: -40deg; } .mo-sq:nth-child(2) { --sx: 30px; --sy: -140px; --sr: 25deg; }
+  .mo-sq:nth-child(3) { --sx: 70px; --sy: -60px; --sr: 60deg; } .mo-sq:nth-child(4) { --sx: -90px; --sy: 20px; --sr: -20deg; }
+  .mo-sq:nth-child(5) { --sx: -20px; --sy: -40px; --sr: 45deg; } .mo-sq:nth-child(6) { --sx: 50px; --sy: 30px; --sr: -55deg; }
+  @keyframes mo-sq { from { translate: var(--sx) var(--sy); rotate: var(--sr); opacity: .2; } to { translate: 0 0; rotate: 0deg; opacity: 1; } }
+}
+body:not([data-route='home']) .mo-atmo { display: none; }
 
 /* ---------- home page ---------- */
 /* the starting position on the hero board settles in, rank by rank */
 .mo .fx-board3d .mini-board > span > * { animation: mo-piece .55s var(--mo-ease) both; animation-delay: calc(.25s + var(--pi, 0) * 22ms); }
 @keyframes mo-piece { from { opacity: 0; transform: translateY(-30%) scale(.85); } }
-/* the mode cards' pieces float very gently */
-.mo .fx-mode .art > * { animation: mo-float 7s ease-in-out infinite; }
-.mo .fx-mode:nth-child(2) .art > * { animation-delay: -1.8s; }
-.mo .fx-mode:nth-child(3) .art > * { animation-delay: -3.6s; }
-.mo .fx-mode:nth-child(4) .art > * { animation-delay: -5.2s; }
-@keyframes mo-float { 50% { transform: translateY(-5px); } }
+/* the mode cards' pieces float very gently (the picture itself moves, so its shadow is not redrawn every frame), and
+   pause while off screen */
+.mo .fx-mode .art { animation: mo-float 7s ease-in-out infinite; }
+:root.mo .fx-mode:nth-child(2) .art { animation-delay: -1.8s, 0s; }
+:root.mo .fx-mode:nth-child(3) .art { animation-delay: -3.6s, 0s; }
+:root.mo .fx-mode:nth-child(4) .art { animation-delay: -5.2s, 0s; }
+@keyframes mo-float { 50% { translate: 0 -5px; } }
+:root.mo .fx-mode .art[data-mo-state='suspended'] { animation-play-state: paused; }
+:root[data-mo-tier='lite'] .fx-mode .art { animation: none; }
+/* while a board is being played, seasonal decorations hold still */
+:root[data-board-route='true'] .sdp { animation-play-state: paused !important; }
+
+/* ---------- the board (only light, short effects on the few squares that change; moves are never delayed) ---------- */
+.sq.target::after { animation: mo-dot var(--mo-d-xs) var(--mo-ease) both; }
+@keyframes mo-dot { from { transform: translate(-50%, -50%) scale(0); opacity: 0; } }
+.sq.capture::after { animation: mo-cap var(--mo-d-sm) var(--mo-ease) both; }
+@keyframes mo-cap { from { transform: scale(.7); opacity: 0; } }
+.sq.selected::before { animation: mo-sel .3s var(--mo-ease); }
+@keyframes mo-sel { from { opacity: .35; } }
+.sq.check::before { animation: mo-check .9s ease-out 2; }
+@keyframes mo-check { 0% { opacity: .35; } 30% { opacity: 1; } 65% { opacity: .7; } 100% { opacity: 1; } }
+.board.no-anim .sq::before, .board.no-anim .sq::after { animation: none; }
 
 /* ---------- chess moments ---------- */
 .result-banner .emoji { display: inline-block; animation: mo-trophy .7s .08s var(--mo-ease) both; }
@@ -95,26 +315,30 @@ html[data-navdir='back'] .view { animation-name: mo-view-back; }
 .result-banner p { animation: fade .45s .32s both; }
 @keyframes mo-trophy { 0% { opacity: 0; transform: scale(.4) rotate(-14deg); } 60% { opacity: 1; transform: scale(1.12) rotate(4deg); } 100% { transform: none; } }
 /* rating change after a game */
-.sub > b.up, .sub > b.down, .cp-up { display: inline-block; animation: mo-delta .6s .15s var(--mo-ease) both; }
+.sub > b.up, .sub > b.down, .cp-up { display: inline-block; animation: mo-delta .6s .15s var(--mo-spring) both; }
 @keyframes mo-delta { from { opacity: 0; transform: translateY(6px) scale(.7); } }
 /* achievement unlocked: the toast arrives with a short light sweep */
 .toast.ach-toast { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--gold, #c9a54a) 55%, var(--border)); animation: mo-ach .5s var(--mo-ease) both; }
 .toast.ach-toast::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%); transform: translateX(-100%); animation: mo-sweep 1s .35s ease-out both; }
 @keyframes mo-ach { from { opacity: 0; transform: translateY(16px) scale(.9); } 60% { transform: scale(1.03); } }
 @keyframes mo-sweep { to { transform: translateX(100%); } }
-/* the profile picture and its frame are presented once when the profile opens */
-.cp-head .avf, .cp-head > .avatar-img { animation: mo-frame .7s .1s var(--mo-ease) both; }
+/* the profile picture and its frame are presented once, then glow softly once */
+.cp-head .avf, .cp-head > .avatar-img { animation: mo-frame .7s .1s var(--mo-ease) both, mo-frame-glow 2.4s .9s ease-in-out; }
 @keyframes mo-frame { from { opacity: 0; transform: scale(.82); } }
+@keyframes mo-frame-glow { 50% { filter: drop-shadow(0 0 14px var(--mo-glow)); } }
 
 /* ---------- reduced motion, print ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .mo-progress i { transition: none; }
-  .mo-top, .result-banner .emoji, .result-banner h2, .result-banner p, .sub > b.up, .sub > b.down, .cp-up,
-  .toast.ach-toast, .toast.ach-toast::after, .cp-head .avf, .cp-head > .avatar-img, .view-loading,
-  .fx-board3d .mini-board > span > *, .fx-mode .art > *, html[data-navdir='back'] .view { animation: none !important; transition: none !important; }
-  .rv, .rv > *, .rv > div > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .mo-top, .mo-nav-ind, .mo-bn-ind, .result-banner .emoji, .result-banner h2, .result-banner p, .sub > b.up, .sub > b.down, .cp-up,
+  .toast.ach-toast, .toast.ach-toast::after, .cp-head .avf, .cp-head > .avatar-img, .view-loading, .nav-badge.bump, #offline-bar,
+  .btn, .btn::after, .btn.is-done, .icon-btn.is-done, .sidebar .nav a, .sq::before, .sq::after, .skeleton, .mo-atmo *,
+  .fx-board3d .mini-board > span > *, .fx-mode .art, .wimg img, .home-hero > div:first-child, .fx-board3d,
+  html[data-navdir='back'] .view { animation: none !important; transition: none !important; }
+  .mo-atmo { display: none; }
+  .btn.is-busy::before, .icon-btn.is-busy::before { animation: spin 1.6s linear infinite !important; }
+  .rv, .rv *, .mo-wi, .mo-ch { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
 @media print {
-  .mo-progress, .mo-top { display: none; }
-  .rv, .rv > *, .rv > div > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .mo-progress, .mo-top, .mo-atmo { display: none; }
+  .rv, .rv *, .mo-wi, .mo-ch { opacity: 1 !important; transform: none !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; }
 }

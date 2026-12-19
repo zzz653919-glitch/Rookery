@@ -121,7 +121,12 @@ async function pollBadges() {
   updateBadges();
 }
 function updateBadges() {
-  $$('[data-badge]').forEach((el) => { const n = badges[el.dataset.badge] || 0; el.textContent = n > 9 ? '9+' : String(n); el.hidden = !n; });
+  $$('[data-badge]').forEach((el) => {
+    const n = badges[el.dataset.badge] || 0, before = +el.dataset.n || 0;
+    el.textContent = n > 9 ? '9+' : String(n); el.hidden = !n; el.dataset.n = n;
+    // a new request or challenge arrived: the badge gives one small bounce
+    if (n > before) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  });
 }
 
 function moreSheet() {
@@ -368,7 +373,8 @@ async function route() {
   const mount = $('#view');
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   leaveView();
-  mount.innerHTML = `<div class="view"><div class="row view-loading" style="justify-content:center;padding:80px;color:var(--muted)"><span class="spinner"></span><span>${t('Loading')}<span class="dots"></span></span></div></div>`;
+  // placeholder while the page's code loads: shown only if that takes a moment (css/motion.css), shaped like a page
+  mount.innerHTML = `<div class="view"><div class="view-loading" role="status"><div class="row" style="justify-content:center;padding:28px 0 18px;color:var(--muted)"><span class="spinner"></span><span>${t('Loading')}<span class="dots"></span></span></div><div class="sk-page" aria-hidden="true"><div class="skeleton sk-title"></div><div class="skeleton sk-line"></div><div class="sk-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div></div></div>`;
   $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === r.nav));
   const navLabel = NAV.find((n) => n.id === r.nav)?.label;
   routeMeta(r.name, appPath(), navLabel && t(navLabel));
