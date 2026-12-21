@@ -186,6 +186,7 @@ export function startMotion() {
 // ---- page changes ------------------------------------------------------------------------------------------------
 // A page is about to be replaced: stop everything that belongs to the old one.
 export function leaveView() {
+  endMoments(); bigUntil = 0;
   mo?.disconnect(); mo = null; pending.clear(); queue.length = 0; scanQueued = false; queueQueued = false;
   for (const id of timers) clearTimeout(id);
   timers.clear();
@@ -214,6 +215,7 @@ export function enterView(el, name) {
   if (name === 'home' && !quick) buildBoard(el.querySelector('.fx-board3d .mini-board'));
   scan(el, true);
   matchCut(el);
+  startMoment(name, el);
   watchFrames();
   if ('MutationObserver' in window) {
     mo = new MutationObserver((list) => {
@@ -279,20 +281,38 @@ function travel(target, from, width) {
 const PART_FROM = [['0px', '20px', '0deg'], ['-24px', '2px', '-9deg'], ['18px', '-22px', '7deg']];
 const SVGNS = 'http://www.w3.org/2000/svg';
 let boardBusyUntil = 0; // the hero board is being built: one big construction at a time, so pieces seen then stay whole
-function assemblePiece(svg) {
-  const art = svg?.parentElement;
-  if (!art || svg.dataset.moPiece || tier !== 'full' || performance.now() < boardBusyUntil) return; // computers only
-  svg.dataset.moPiece = '1';
+// one big moment at a time: a second one waits until the first is over
+let bigUntil = 0;
+// (a device that has stepped down to lite meanwhile gets none: `skip` runs instead)
+function whenFree(run, dur, skip) {
+  const go = () => {
+    if (tier === 'lite') { skip?.(); return; }
+    const wait = bigUntil - performance.now(); if (wait > 0) { later(go, wait + 80); return; }
+    bigUntil = performance.now() + dur; run();
+  };
+  go();
+}
+// An exact copy of a piece picture; a piece drawn from the shared set (<use> of a symbol) is expanded into a copy of the
+// symbol's own parts. The picture on the page is never changed.
+function pieceCopy(svg) {
   const tpl = svg.cloneNode(true);
-  // a piece drawn from the shared set (<use> of a symbol) is expanded into a copy of the symbol's parts
+  tpl.removeAttribute('style'); tpl.removeAttribute('data-mo-piece');
   const use = tpl.querySelector(':scope > use');
   if (use) {
     const sym = document.getElementById((use.getAttribute('href') || use.getAttribute('xlink:href') || '').slice(1));
-    if (!sym || (sym.getAttribute('viewBox') || '') !== (svg.getAttribute('viewBox') || '')) return;
+    if (!sym || (sym.getAttribute('viewBox') || '') !== (svg.getAttribute('viewBox') || '')) return null;
     const g = document.createElementNS(SVGNS, 'g');
     for (const c of sym.children) if (c.tagName.toLowerCase() !== 'defs') g.append(c.cloneNode(true));
     use.replaceWith(g);
   }
+  return tpl;
+}
+function assemblePiece(svg) {
+  const art = svg?.parentElement;
+  if (!art || svg.dataset.moPiece || tier !== 'full' || performance.now() < boardBusyUntil) return; // computers only
+  svg.dataset.moPiece = '1';
+  const tpl = pieceCopy(svg);
+  if (!tpl) return;
   const box = document.createElement('span');
   box.className = 'mo-asm'; box.setAttribute('aria-hidden', 'true');
   box.append(tpl); art.append(box);
@@ -316,10 +336,225 @@ function assemblePiece(svg) {
   tpl.remove();
   svg.dataset.moPiece = 'wait';
 }
+// The main mode card's piece is drawn by light instead: its outline is traced in thin construction lines, then the
+// picture fills in from the base up and the lines go out. It waits for the hero board, so the two never run together.
+function drawPiece(svg) {
+  const art = svg?.parentElement;
+  if (!art || svg.dataset.moPiece || (tier !== 'full' && tier !== 'tablet')) return;
+  svg.dataset.moPiece = 'draw';
+  const show = () => { if (svg.dataset.moPiece === 'draw') svg.dataset.moPiece = 'done'; };
+  later(show, 9000); // whatever happens, the piece is never left hidden
+  const go = () => whenFree(() => {
+    const tpl = svg.isConnected && pieceCopy(svg);
+    if (!tpl) { svg.dataset.moPiece = 'done'; return; }
+    const box = document.createElement('span');
+    box.className = 'mo-draw'; box.setAttribute('aria-hidden', 'true');
+    const fill = tpl.cloneNode(true); fill.classList.add('mo-fill');
+    tpl.classList.add('mo-lines');
+    box.append(tpl, fill); art.append(box);
+    const shapes = [...tpl.querySelectorAll('path, ellipse, circle, rect, polygon')].map((p) => { let a = 0; try { const b = p.getBBox(); a = b.width * b.height; } catch { /* not drawn */ } return [p, a]; });
+    const keep = new Set(shapes.slice().sort((a, b) => b[1] - a[1]).slice(0, 16).map(([p]) => p));
+    let i = 0;
+    for (const [p] of shapes) {
+      if (!keep.has(p)) { p.setAttribute('visibility', 'hidden'); continue; }
+      p.setAttribute('pathLength', '1');
+      p.style.setProperty('--li', i++);
+    }
+    later(() => { box.remove(); svg.dataset.moPiece = 'done'; }, 2100);
+  }, 1750, show);
+  later(go, Math.max(0, boardBusyUntil - performance.now()) + 120);
+}
+
 // the copies go and the original picture is shown again once its card is built (finish below)
 function unassemble(el) {
   el.querySelectorAll?.('.mo-asm').forEach((b) => b.remove());
   el.querySelectorAll?.("svg[data-mo-piece='wait']").forEach((s) => { s.dataset.moPiece = 'done'; });
+}
+
+// ---- wow moments ----------------------------------------------------------------------------------------------------
+// Each of these pages has one moment of its own, a different idea every time: on the home page a piece rises out of the
+// small board as a giant and sinks back into its square; on Learn a board bursts into its squares, which rain onto the
+// lessons; on Tournaments a bracket is drawn in light from the heading to every event; on the leaderboard a spotlight
+// searches the stage and finds the champion; on World the headline is decoded out of chess notation.
+// A moment plays once per visit of a page (never on a quick return), only where the device carries it, takes no clicks,
+// and never changes the real board, pieces or text for good: copies are laid over them and removed. Scrolling or leaving
+// the page ends it at once.
+const MOMENTS = { home: [momentGiant, 'big'], learn: [momentShatter, 'big'], tournaments: [momentBracket, 'any'], leaderboard: [momentSpotlight, 'any'], world: [momentDecode, 'any'] };
+let stage = null, endings = [];
+function startMoment(name, el) {
+  const m = MOMENTS[name];
+  if (!m || quick || tier === 'lite' || (m[1] === 'big' && tier !== 'full' && tier !== 'tablet')) return;
+  m[0](el);
+}
+function momentStage() {
+  if (!stage) {
+    stage = document.createElement('div'); stage.className = 'mo-moment'; stage.setAttribute('aria-hidden', 'true');
+    document.body.append(stage);
+    const y0 = scrollY, onS = () => { if (Math.abs(scrollY - y0) > 6) endMoments(); };
+    addEventListener('scroll', onS, { passive: true });
+    endings.push(() => removeEventListener('scroll', onS));
+  }
+  return stage;
+}
+function endMoments() {
+  const list = endings; endings = [];
+  for (const f of list) { try { f(); } catch { /* already gone */ } }
+  stage?.remove(); stage = null;
+}
+// the content a moment needs may still be loading: look again for a few seconds, then let it go
+function whenReady(test, run, tries = 30) {
+  const v = view;
+  const step = (n) => { if (view !== v || tier === 'lite') return; const got = !splashUp() && test(); if (got) run(got); else if (n > 0) later(() => step(n - 1), 120); };
+  step(tries);
+}
+const inView = (el) => { const r = el?.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? r : null; };
+const el$ = (tag, cls, css) => { const e = document.createElement(tag); e.className = cls; if (css) e.style.cssText = css; return e; };
+
+function momentGiant(el) {
+  whenReady(() => performance.now() > boardBusyUntil + 150 && el.querySelector(".mini-board[data-mo-build='go']"), (board) => whenFree(() => {
+    const whites = [...board.querySelectorAll('span > svg.piece-svg.w')];
+    const src = whites.find((s) => /#pz-q$/.test(s.querySelector('use')?.getAttribute('href') || '')) || whites[whites.length - 1];
+    const r = inView(src), st = inView(el.querySelector('.fx-stage'));
+    if (!r || !st || r.height < 8) return;
+    const big = Math.round(Math.min(st.height * .74, 400)), cx = r.left + r.width / 2;
+    const g = el$('div', 'mo-giant', `left:${Math.round(cx - big / 2)}px;top:${Math.round(r.bottom - big)}px;width:${big}px;height:${big}px;--s0:${(r.height / big).toFixed(4)};--gx:${Math.round(st.left + st.width / 2 - cx)}px;--gy:${Math.round(st.top + st.height / 2 + big / 2 - r.bottom)}px`);
+    g.append(src.cloneNode(true));
+    const ring = el$('div', 'mo-ring', `left:${Math.round(cx - r.height)}px;top:${Math.round(r.top + r.height / 2 - r.height)}px;width:${Math.round(r.height * 2)}px;height:${Math.round(r.height * 2)}px`);
+    momentStage().append(g, ring);
+    src.style.visibility = 'hidden';
+    endings.push(() => { src.style.visibility = ''; });
+    later(endMoments, 2700);
+  }, 2600), 100);
+}
+
+function momentShatter(el) {
+  whenReady(() => {
+    const head = inView(el.querySelector('.page-head')), cards = [...el.querySelectorAll('.lesson-card')].map(inView).filter(Boolean);
+    return head && cards.length >= 2 ? { head, cards } : null;
+  }, ({ head, cards }) => {
+    const sq = Math.max(12, Math.min(18, Math.round(head.height / 8))), size = sq * 8;
+    const x0 = Math.round(Math.min(head.right - size - 24, innerWidth - size - 16)), y0 = Math.round(head.top + (head.height - size) / 2);
+    if (x0 < head.left + head.width * .45) return; // no free room beside the heading: no board over the text
+    const box = el$('div', 'mo-shatter', `left:${x0}px;top:${y0}px;width:${size}px;height:${size}px`);
+    for (let i = 0; i < 64; i++) {
+      const r = i >> 3, c = i & 7, card = cards[(r * 3 + c) % cards.length];
+      const tx = card.left + 12 + ((i * 37) % 100) / 100 * (card.width - 24) - (x0 + c * sq + sq / 2);
+      const ty = card.top + 12 + ((i * 53) % 100) / 100 * (card.height - 24) - (y0 + r * sq + sq / 2);
+      const d = Math.hypot(c - 3.5, r - 3.5);
+      box.append(el$('i', (r + c) % 2 ? 'd' : 'l', `left:${c * sq}px;top:${r * sq}px;width:${sq}px;height:${sq}px;--tx:${Math.round(tx)}px;--ty:${Math.round(ty)}px;--tr:${((i * 97) % 540) - 270}deg;--fd:${Math.round(d * 22)}ms`));
+    }
+    momentStage().append(box);
+    later(endMoments, 2000);
+  });
+}
+
+function momentBracket(el) {
+  whenReady(() => {
+    const head = inView(el.querySelector('.page-head h1')), cards = [...el.querySelectorAll('.t-card')].map(inView).filter(Boolean);
+    return head && cards.length >= 2 ? { head, cards } : null;
+  }, ({ head, cards }) => {
+    const rows = [];
+    for (const c of cards) { const row = rows.find((r) => Math.abs(r.top - c.top) < 8); if (row) row.cards.push(c); else rows.push({ top: c.top, cards: [c] }); }
+    rows.sort((a, b) => a.top - b.top);
+    const first = rows[0].cards.sort((a, b) => a.left - b.left);
+    const tx = first.length > 1 ? Math.round((first[0].right + first[1].left) / 2) : Math.round(first[0].left - 8);
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'mo-bracket'); svg.setAttribute('width', innerWidth); svg.setAttribute('height', innerHeight);
+    const V = 1.5; // px per ms: one speed, so the light reads as one current through the whole bracket
+    let end = 0;
+    const line = (d, len, at) => {
+      for (const k of ['glow', 'core']) {
+        const p = document.createElementNS(SVGNS, 'path');
+        p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.setAttribute('class', k);
+        p.style.cssText = `animation-delay:${Math.round(at)}ms;animation-duration:${Math.max(120, Math.round(len / V))}ms`;
+        svg.append(p);
+      }
+      end = Math.max(end, at + len / V);
+    };
+    const y0 = Math.round(head.bottom + 6), last = rows[rows.length - 1], yEnd = Math.round(Math.min(last.top - 10, innerHeight - 4));
+    line(`M${tx} ${y0}V${yEnd}`, yEnd - y0, 0);
+    for (const row of rows) {
+      const y = Math.round(row.top - 10); if (y > innerHeight) break;
+      const at = (y - y0) / V, xs = row.cards.map((c) => Math.round(c.left + c.width / 2));
+      const lo = Math.min(tx, ...xs), hi = Math.max(tx, ...xs);
+      if (lo < tx) line(`M${tx} ${y}H${lo}`, tx - lo, at);
+      if (hi > tx) line(`M${tx} ${y}H${hi}`, hi - tx, at);
+      for (const x of xs) {
+        const t = at + Math.abs(x - tx) / V;
+        line(`M${x} ${y}V${y + 9}`, 9, t);
+        const n = document.createElementNS(SVGNS, 'circle');
+        n.setAttribute('cx', x); n.setAttribute('cy', y + 10); n.setAttribute('r', 3.5); n.setAttribute('class', 'node');
+        n.style.animationDelay = Math.round(t + 6 / V) + 'ms';
+        svg.append(n);
+      }
+    }
+    svg.style.setProperty('--out', Math.round(end + 380) + 'ms');
+    momentStage().append(svg);
+    later(endMoments, end + 900);
+  });
+}
+
+function momentSpotlight(el) {
+  whenReady(() => {
+    const p1 = inView(el.querySelector('.lb-pod.p1')), pod = inView(el.querySelector('.lb-podium'));
+    return p1 && pod ? { p1, pod } : null;
+  }, ({ p1, pod }) => {
+    const sx = pod.left + pod.width / 2, sy = Math.max(4, pod.top - 60), px = p1.left + p1.width / 2, py = p1.top + p1.height * .45;
+    const len = Math.hypot(px - sx, py - sy) + p1.height * .6, ang = Math.atan2(sx - px, py - sy) * 180 / Math.PI;
+    const veil = el$('div', 'mo-veil', `left:${pod.left - 16}px;top:${pod.top - 16}px;width:${pod.width + 32}px;height:${pod.height + 32}px;--hx:${Math.round(px - pod.left + 16)}px;--hy:${Math.round(py - pod.top + 16)}px;--hr:${Math.round(p1.width * .62)}px`);
+    const beam = el$('div', 'mo-beam', `left:${Math.round(sx - p1.width * .6)}px;top:${Math.round(sy)}px;width:${Math.round(p1.width * 1.2)}px;height:${Math.round(len)}px;--ang:${ang.toFixed(1)}deg`);
+    const flare = el$('div', 'mo-flare', `left:${Math.round(px - p1.width * .7)}px;top:${Math.round(py - p1.width * .7)}px;width:${Math.round(p1.width * 1.4)}px;height:${Math.round(p1.width * 1.4)}px`);
+    momentStage().append(veil, beam, flare);
+    later(endMoments, 2300);
+  });
+}
+
+// The headline is "decoded": every letter starts as a square name, a piece letter or a capture sign and settles into
+// the real text from left to right. Screen readers get the real headline throughout; nothing moves the layout.
+const NOTATION = 'abcdefgh12345678KQRBNx+#=';
+function momentDecode(el) {
+  whenReady(() => { const h = el.querySelector('.whero h1, .page-head h1'); return h && inView(h) && h.textContent.length < 90 ? h : null; }, (h) => {
+    // a headline that is not split into words yet gets word wrappers for the moment; its own nodes are put back after
+    let own = null;
+    if (!h.querySelector('.mo-wi')) {
+      own = [...h.childNodes];
+      const walk = (n) => {
+        for (const c of [...n.childNodes]) {
+          if (c.nodeType === 3 && c.textContent.trim()) {
+            const frag = document.createDocumentFragment();
+            for (const part of c.textContent.split(/(\s+)/)) { if (!part) continue; if (/^\s+$/.test(part)) frag.append(part); else { const w = document.createElement('span'); w.className = 'mo-wi'; w.textContent = part; frag.append(w); } }
+            c.replaceWith(frag);
+          } else if (c.nodeType === 1 && !c.matches('svg, img, .sr-only')) walk(c);
+        }
+      };
+      const copy = h.cloneNode(true); walk(copy); h.replaceChildren(...copy.childNodes);
+    }
+    const words = [...h.querySelectorAll('.mo-wi')].filter((w) => !w.children.length && w.textContent.trim());
+    if (!words.length) { if (own) h.replaceChildren(...own); return; }
+    const real = h.getAttribute('aria-label');
+    h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+    const items = words.map((w, wi) => { const b = w.getBoundingClientRect(); const it = { w, text: w.textContent, at: wi * 110, css: w.style.cssText }; w.style.display = 'inline-block'; w.style.width = b.width + 'px'; w.style.whiteSpace = 'nowrap'; w.classList.add('mo-dec'); return it; });
+    const t0 = performance.now(); let tm = 0;
+    const done = () => {
+      clearTimeout(tm);
+      for (const it of items) { it.w.textContent = it.text; it.w.style.cssText = it.css; it.w.classList.remove('mo-dec', 'mo-dec-done'); }
+      if (own) { h.replaceChildren(...own); own = null; }
+      if (real == null) h.removeAttribute('aria-label'); else h.setAttribute('aria-label', real);
+    };
+    const tick = () => {
+      const t = performance.now() - t0; let busy = false;
+      for (const it of items) {
+        let s = '', open = 0;
+        for (let i = 0; i < it.text.length; i++) { if (t >= it.at + 180 + i * 42) s += it.text[i]; else { open++; s += NOTATION[(Math.random() * NOTATION.length) | 0]; } }
+        if (it.w.textContent !== s) it.w.textContent = s;
+        if (!open && it.w.classList.contains('mo-dec')) { it.w.classList.remove('mo-dec'); it.w.classList.add('mo-dec-done'); }
+        busy ||= open > 0;
+      }
+      if (busy) tm = setTimeout(tick, 55); else tm = setTimeout(() => { done(); endings = endings.filter((f) => f !== done); }, 450);
+    };
+    endings.push(done);
+    tick();
+  }, 70);
 }
 
 // A study board is set up once when it first comes into view: the squares and pieces appear in a diagonal wave from
@@ -556,7 +791,7 @@ function runQueue() {
     if (el._mo?.big) { const start = Math.max(now + delay, lastBigStart + MOTION.bigGap); delay = Math.round(Math.min(MOTION.maxDelay, start - now)); lastBigStart = now + delay; }
     el.style.setProperty('--rv-d', delay + 'ms');
     el.dataset.moState = 'entering';
-    if (el.matches('.fx-mode')) assemblePiece(el.querySelector('.art svg'));
+    if (el.matches('.fx-mode')) (el.matches('.gold') ? drawPiece : assemblePiece)(el.querySelector('.art svg'));
     el.classList.add('rv-in');
     later(() => finish(el), delay + MOTION.cleanup + (el._mo?.extra || 0));
   });

@@ -149,7 +149,7 @@ test('motion: every page arrives with its own cut, pieces are built from copies,
   for (const m of css.matchAll(/body\[data-route='[\w-]+'\] \.view \{ animation: [\w-]+ ([\d.]+)s/g)) assert.ok(+m[1] <= .6, m[0]);
   assert.match(css, /prefers-reduced-motion[\s\S]*body\[data-route\] \.view[^{]*\{ animation: none !important/);
   // the piece drawing is never edited: copies are laid over it and removed, the original only waits hidden
-  const asm = js.slice(js.indexOf('function assemblePiece'), js.indexOf('// A study board is set up once'));
+  const asm = js.slice(js.indexOf('function pieceCopy'), js.indexOf('// the copies go and the original picture'));
   assert.match(asm, /svg\.cloneNode\(true\)/);
   assert.doesNotMatch(asm, /svg\.(append|replaceChildren|insertBefore|removeChild|innerHTML|setAttribute)\b/);
   assert.match(asm, /tier !== 'full'/);
@@ -159,4 +159,30 @@ test('motion: every page arrives with its own cut, pieces are built from copies,
   assert.match(dom, /back\.classList\.add\('closing'\); setTimeout\(\(\) => back\.remove\(\), 2\d\d\)/);
   assert.match(dom, /const onRoute = \(\) => close\(ROUTE\)/);
   assert.match(css, /\.modal-back\.closing \{ pointer-events: none;/);
+});
+
+test('motion: each page has its own wow moment, played once, never in the way and never left behind', () => {
+  const m = js.match(/const MOMENTS = \{([^}]*)\}/);
+  assert.ok(m, 'MOMENTS table');
+  const entries = [...m[1].matchAll(/(\w+): \[(\w+), '(big|any)'\]/g)].map((x) => [x[1], x[2], x[3]]);
+  assert.deepEqual(entries.map(([p]) => p), ['home', 'learn', 'tournaments', 'leaderboard', 'world']);
+  assert.equal(new Set(entries.map(([, f]) => f)).size, entries.length, 'two pages share one moment');
+  for (const [, f] of entries) assert.match(js, new RegExp('function ' + f + '\\('));
+  // not on a quick return, not on weak devices, the big ones only where the device carries them
+  assert.match(js, /function startMoment[\s\S]*?if \(!m \|\| quick \|\| tier === 'lite' \|\| \(m\[1\] === 'big' && tier !== 'full' && tier !== 'tablet'\)\) return;/);
+  assert.match(js, /const step = \(n\) => \{ if \(view !== v \|\| tier === 'lite'\) return;/);
+  // the stage takes no clicks and is hidden from assistive tech; scrolling or leaving the page ends a moment
+  assert.match(css, /\.mo-moment \{ position: fixed; inset: 0; pointer-events: none;/);
+  assert.match(js, /stage\.setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(js, /onS = \(\) => \{ if \(Math\.abs\(scrollY - y0\) > 6\) endMoments\(\); \}/);
+  assert.match(js, /export function leaveView\(\) \{\s*endMoments\(\);/);
+  // one big moment at a time; a piece waiting to be drawn is never left hidden
+  assert.match(js, /function whenFree\(run, dur, skip\)/);
+  assert.match(js, /later\(show, 9000\)/);
+  // the headline keeps its real text for screen readers and gets its own nodes back
+  const dec = js.slice(js.indexOf('function momentDecode'), js.indexOf('// A study board is set up once'));
+  assert.match(dec, /h\.setAttribute\('aria-label'/);
+  assert.match(dec, /h\.replaceChildren\(\.\.\.own\)/);
+  // reduced motion: none of it moves
+  assert.match(css, /prefers-reduced-motion[\s\S]*\.mo-moment, \.mo-moment \*, \.mo-draw, \.mo-draw \* \{ animation: none !important/);
 });

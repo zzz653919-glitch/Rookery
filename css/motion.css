@@ -584,6 +584,80 @@ html:not([data-navdir='back']) body[data-route='settings'] .view { animation: mo
 .mo .modal-back.closing .modal { animation: mo-modal-out .23s var(--mo-trace) both; }
 @keyframes mo-modal-out { to { opacity: 0; clip-path: inset(48% 0 48% 0 round 22px); } }
 
+/* ---------- wow moments (js/ui/motion.js "wow moments"): one per page, each its own idea; copies only, no clicks ---------- */
+.mo-moment { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+.mo-moment > * { position: absolute; }
+
+/* home — the giant: a piece rises out of its square, grows over the board to giant size, then sinks back into place */
+.mo-giant { transform-origin: 50% 100%; animation: mo-giant 2.5s var(--mo-ease-io) both; }
+.mo-giant > svg { position: relative; display: block; width: 100%; height: 100%; }
+.mo-giant::before { content: ''; position: absolute; inset: -14% -34% -6%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--mo-line) 34%, transparent), transparent 72%); animation: mo-giant-halo 2.5s ease both; }
+@keyframes mo-giant {
+  0% { transform: translate(0, 0) scale(var(--s0)); }
+  13% { transform: translate(0, -16px) scale(calc(var(--s0) * 1.3)); animation-timing-function: cubic-bezier(.55, 0, .15, 1); }
+  46% { transform: translate(var(--gx), var(--gy)) scale(1); animation-timing-function: ease-in-out; }
+  62% { transform: translate(var(--gx), calc(var(--gy) - 8px)) scale(1.015); animation-timing-function: cubic-bezier(.6, 0, .3, 1); }
+  93% { transform: translate(0, -3px) scale(var(--s0)); }
+  100% { transform: translate(0, 0) scale(var(--s0)); }
+}
+@keyframes mo-giant-halo { 0%, 18% { opacity: 0; } 46%, 62% { opacity: 1; } 88%, 100% { opacity: 0; } }
+.mo-ring { border-radius: 50%; border: 1.5px solid var(--mo-line); opacity: 0; animation: mo-ring .7s var(--mo-lock) 2.25s both; }
+@keyframes mo-ring { from { opacity: .9; transform: scale(.35); } to { opacity: 0; transform: scale(1.6); } }
+
+/* learn — the shatter: a board forms beside the heading, bursts into its 64 squares, and they tumble onto the lessons */
+.mo-shatter { perspective: 700px; }
+.mo-shatter > i { position: absolute; border-radius: 2px; animation: mo-frag 1.55s var(--fd, 0ms) both; }
+.mo-shatter > i.l { background: var(--mb-l, #e9e2c8); }
+.mo-shatter > i.d { background: var(--mb-d, #2f7a5c); }
+@keyframes mo-frag {
+  0% { opacity: 0; transform: scale(0); }
+  16% { opacity: 1; transform: scale(1); animation-timing-function: steps(1, end); }
+  36% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate3d(1, .6, .2, var(--tr)) scale(.3); }
+}
+
+/* tournaments — the bracket: one current of light runs from the heading down a trunk, along each row, into every event */
+.mo-bracket { inset: 0; overflow: visible; animation: mo-bracket-out .45s ease var(--out, 1.4s) both; }
+.mo-bracket path { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round; animation-name: mo-trace-line; animation-timing-function: linear; animation-fill-mode: both; }
+.mo-bracket path.core { stroke: var(--mo-line); stroke-width: 1.6; }
+.mo-bracket path.glow { stroke: color-mix(in srgb, var(--mo-line) 30%, transparent); stroke-width: 7; }
+.mo-bracket .node { fill: var(--mo-guide); transform-box: fill-box; transform-origin: center; animation: mo-node .5s var(--mo-spring) both; }
+@keyframes mo-trace-line { to { stroke-dashoffset: 0; } }
+@keyframes mo-node { 0% { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.8); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes mo-bracket-out { to { opacity: 0; } }
+
+/* leaderboard — the spotlight: the stage dims, a beam searches across it and settles on the champion, then the light comes up */
+.mo-veil { border-radius: 26px; background: rgba(3, 10, 7, .58); -webkit-mask: radial-gradient(circle at var(--hx) var(--hy), transparent 0 calc(var(--hr) * .7), #000 var(--hr)); mask: radial-gradient(circle at var(--hx) var(--hy), transparent 0 calc(var(--hr) * .7), #000 var(--hr)); animation: mo-veil 2.2s ease both; }
+@keyframes mo-veil { 0% { opacity: 0; } 12%, 62% { opacity: 1; } 100% { opacity: 0; } }
+.mo-beam { transform-origin: 50% 0; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); background: linear-gradient(to bottom, color-mix(in srgb, #fff4d6 55%, transparent), color-mix(in srgb, var(--mo-guide) 16%, transparent) 80%, transparent); opacity: 0; animation: mo-beam 1.9s both; }
+@keyframes mo-beam {
+  0% { opacity: 0; transform: rotate(calc(var(--ang) - 38deg)); }
+  10% { opacity: .9; animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  42% { transform: rotate(calc(var(--ang) + 16deg)); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  60% { transform: rotate(calc(var(--ang) - 5deg)); animation-timing-function: var(--mo-lock); }
+  72% { opacity: .9; transform: rotate(var(--ang)); }
+  100% { opacity: 0; transform: rotate(var(--ang)); }
+}
+.mo-flare { border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, #fff4d6 60%, transparent), color-mix(in srgb, var(--mo-guide) 22%, transparent) 55%, transparent); opacity: 0; animation: mo-flare .9s var(--mo-lock) 1.25s both; }
+@keyframes mo-flare { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+
+/* world — the decode: letters still being decoded are notation in the construction-line colour */
+.mo-dec { color: var(--mo-line); }
+.mo-dec-done { animation: mo-dec-done .45s ease both; }
+@keyframes mo-dec-done { from { color: var(--mo-guide); } }
+
+/* the main mode card — drawn by light: outline traced, then the picture fills from the base up, then the lines go out */
+.mo .art svg[data-mo-piece='draw'] { visibility: hidden; }
+.mo .art .mo-draw { position: absolute; inset: 0; pointer-events: none; }
+.mo .art .mo-draw > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mo .art .mo-draw .mo-lines * { fill: none !important; stroke: var(--mo-line) !important; stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; filter: none !important; }
+.mo .fx-mode.gold .art .mo-draw .mo-lines * { stroke: #1d5c45 !important; stroke-width: 1; }
+.mo .art .mo-draw .mo-lines [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mo-trace-line .75s var(--mo-ease-io) calc(var(--li, 0) * 32ms) both; }
+.mo .art .mo-draw .mo-lines { animation: mo-lines-out .5s ease 1.45s both; }
+.mo .art .mo-draw .mo-fill { clip-path: inset(100% 0 0 0); animation: mo-fill .7s var(--mo-lock) .95s both; }
+@keyframes mo-fill { to { clip-path: inset(0 0 0 0); } }
+@keyframes mo-lines-out { to { opacity: 0; } }
+
 /* weak devices: every construction becomes a short plain appearance */
 :root[data-mo-tier='lite'] .rv.rv-in[data-rv] { animation: none !important; -webkit-mask: none !important; mask: none !important; outline: 0; clip-path: none !important; transform: none !important; translate: none !important; }
 :root[data-mo-tier='lite'] .rv.rv-in[data-rv] > * { animation: none; }
@@ -916,7 +990,7 @@ body:not([data-route='home']) .mo-atmo { display: none; }
   .toast.ach-toast, .toast.ach-toast::after, .cp-head .avf, .cp-head > .avatar-img, .view-loading, .nav-badge.bump, #offline-bar,
   .btn, .btn::after, .btn.is-done, .icon-btn.is-done, .sidebar .nav a, .sq::before, .sq::after, .skeleton, .mo-atmo *,
   .fx-board3d .mini-board > span > *, .mini-board > span, .cp-head .avf > *, .fx-mode .art, .wimg img, .home-hero > div:first-child, .fx-board3d,
-  html[data-navdir='back'] .view, body[data-route] .view, .modal, .modal > *, .modal-back.closing, .board[data-mo-set], input[type='search'], [data-mo-cut], .mo-asm > svg, .rv::before { animation: none !important; transition: none !important; }
+  html[data-navdir='back'] .view, body[data-route] .view, .modal, .modal > *, .modal-back.closing, .board[data-mo-set], input[type='search'], [data-mo-cut], .mo-asm > svg, .rv::before, .mo-moment, .mo-moment *, .mo-draw, .mo-draw * { animation: none !important; transition: none !important; }
   .board[data-mo-set] { -webkit-mask: none !important; mask: none !important; }
   .mo-atmo { display: none; }
   .btn.is-busy::before, .icon-btn.is-busy::before { animation: spin 1.6s linear infinite !important; }
