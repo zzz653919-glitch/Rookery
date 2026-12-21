@@ -18,6 +18,7 @@ export function toast(msg, kind = '') {
   setTimeout(() => el.remove(), 3000);
 }
 
+const ROUTE = Symbol('route');
 // Modal dialog. Returns { close, el }. content is an HTML string.
 export function modal(content, { dismissible = true, onClose } = {}) {
   const root = document.getElementById('modal-root');
@@ -29,15 +30,18 @@ export function modal(content, { dismissible = true, onClose } = {}) {
   const close = (val) => {
     if (closed) return;
     closed = true;
-    back.remove();
+    // the dialog folds back into a line before it goes (css/motion.css); it no longer takes clicks meanwhile, and leaving
+    // the page removes it at once
+    if (document.documentElement.classList.contains('mo') && val !== ROUTE) { back.classList.add('closing'); setTimeout(() => back.remove(), 230); }
+    else back.remove();
     document.removeEventListener('keydown', onKey);
     window.removeEventListener('mateo:route', onRoute); window.removeEventListener('popstate', onRoute);
     prevFocus?.focus?.();
-    onClose?.(val);
+    onClose?.(val === ROUTE ? null : val);
   };
   const onKey = (e) => { if (e.key === 'Escape' && dismissible) close(null); };
   // leaving the page (Back button, a link) closes a dialog that can be dismissed, so it never sits over the next page
-  const onRoute = () => close(null);
+  const onRoute = () => close(ROUTE);
   document.addEventListener('keydown', onKey);
   if (dismissible) { window.addEventListener('mateo:route', onRoute); window.addEventListener('popstate', onRoute); }
   if (dismissible) back.addEventListener('pointerdown', (e) => { if (e.target === back) close(null); });

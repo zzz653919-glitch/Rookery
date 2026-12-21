@@ -41,9 +41,12 @@ test('frame motion: the supplied pictures are only revealed, never redrawn, reco
       assert.match(prop, allowed, `${sel.trim()} → ${prop}`);
     }
   }
-  // no stretching: a scale is uniform everywhere except in the lock icon's own keyframes
+  // no stretching: a scale is uniform everywhere except in the lock icon's own keyframes and the liquid badge (a profile
+  // badge, never frame artwork)
   const stretched = [...css.matchAll(/@keyframes ([\w-]+) \{[^\n]*?scale: ([\d.]+) ([\d.]+)/g)].filter((m) => m[2] !== m[3]).map((m) => m[1]);
-  assert.deepEqual(stretched, ['fm-body-in']);
+  assert.deepEqual(stretched, ['fm-body-in', 'fm-liquid']);
+  assert.doesNotMatch(css.slice(css.indexOf('@keyframes fm-liquid'), css.indexOf('}', css.indexOf('@keyframes fm-liquid') + 200)), /avf/);
+  assert.match(css, /^\.mo \.rv\.rv-in \.cp-badge \{ animation: fm-liquid/m);
   // the copies used for a crown or a banner are exact clones of the picture and are removed afterwards
   assert.match(js, /pic\?\.cloneNode\(true\)/);
   assert.match(js, /clones\.forEach\(\(c\) => c\.remove\(\)\)/);
@@ -141,7 +144,7 @@ test('frame motion: the same motions on every page', () => {
   assert.match(css, /\.toast\.fm-note:not\(\.ach-toast\) \{ animation: fm-toast-in/);
   // lock icons, status chips, tooltips, tab rows and empty states
   assert.match(read('js/ui/icons.js'), /class="icon i-\$\{name\} \$\{cls\}"/);
-  for (const sel of ['.mo .rv.rv-in svg.i-lock > path', '.mo .rv.rv-in :is(.chip, .cp-badge, .tag)', '.cp-tip:not([hidden])', '.mo-seg-ind', '.mo .rv.rv-in.empty .big::before'])
+  for (const sel of ['.mo .rv.rv-in svg.i-lock > path', '.mo .rv.rv-in .chip', '.mo .rv.rv-in .cp-badge', '.mo .rv.rv-in .tag', '.cp-tip:not([hidden])', '.mo-seg-ind', '.mo .rv.rv-in.empty .big::before'])
     assert.ok(css.includes(sel), sel);
   assert.match(mo, /function segments\(scope\)/);
   assert.match(mo, /\.observe\(g, \{ subtree: true, childList: true, attributes: true, attributeFilter: \['aria-pressed', 'class', 'aria-current'\] \}\)/);

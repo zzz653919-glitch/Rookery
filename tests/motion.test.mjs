@@ -57,15 +57,20 @@ test('motion: reduced motion and print show everything at once', () => {
   for (const sel of hidden) for (const part of sel.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^(\.mo |\.mo-prop\.mo |\.mo:not\(\.mo-prop\) |:root\[data-mo-tier='lite'\] )/, part);
   // the hero board waits hidden only while motion is on
   assert.match(css, /^\.mo \.mini-board\[data-mo-build='wait'\]/m);
-  // never clipped to nothing: IntersectionObserver must still see the element to reveal it
-  assert.doesNotMatch(css, /:not\(\.rv-in\)[^{]*\{[^}]*inset\((0 0 100%|100% 0 0 0|0 100% 0 0)/);
+  // never clipped to nothing: IntersectionObserver must still see the element to reveal it (the observed element is
+  // the .rv block itself; text lines inside it may wait clipped, the block stays visible to the observer)
+  for (const m of css.matchAll(/^([^{}\n]*:not\(\.rv-in\)[^{\n]*)\{([^}]*)\}/gm)) {
+    if (!/inset\((0 0 100%|100% 0 0 0|0 100% 0 0)/.test(m[2])) continue;
+    // every hidden state here applies to something inside the block (a descendant), never to the block itself
+    for (const n of m[1].matchAll(/:not\(\.rv-in\)(\[[^\]]*\])*/g)) assert.match(m[1].slice(n.index + n[0].length), /^\s+\S/, 'the observed block itself would be clipped: ' + m[1]);
+  }
   // layer hints only while something is about to move
   for (const m of css.matchAll(/^([^{\n]*)\{[^}]*will-change/gm)) assert.match(m[1], /data-mo-state/);
 });
 
 test('motion: every kind of element is assembled, not just faded in', () => {
   const kinds = [...js.matchAll(/^  \['[^']+', '(\w+)', \d\],$/gm)].map((m) => m[1]);
-  assert.deepEqual(kinds, ['text', 'checker', 'knight', 'medal', 'core', 'row', 'shard', 'panel', 'build', 'struct']);
+  assert.deepEqual(kinds, ['text', 'checker', 'knight', 'medal', 'spiral', 'core', 'row', 'shard', 'panel', 'build', 'struct']);
   // each construction has its hidden state and its assembly, and nothing is built by a plain fade (only content the
   // visitor opens in place fades)
   for (const k of kinds) {
@@ -128,4 +133,30 @@ test('motion: every page has its own identity, and neighbours are never built th
   assert.match(js, /for \(const k of \['rv', 'rvv', 'moState', 'from', 'above', 'moH'\]\) delete el\.dataset\[k\]/);
   // weak devices: every construction, variants included, becomes a plain appearance
   assert.match(css, /:root\[data-mo-tier='lite'\] \.rv\.rv-in\[data-rv\] \{ animation: none !important; -webkit-mask: none !important; mask: none !important;/);
+});
+
+test('motion: every page arrives with its own cut, pieces are built from copies, dialogs fold away without blocking', () => {
+  const css = readFileSync(new URL('../css/motion.css', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../js/ui/motion.js', import.meta.url), 'utf8');
+  const dom = readFileSync(new URL('../js/ui/dom.js', import.meta.url), 'utf8');
+  // one arrival per page, each a different keyframe with a different body; Back keeps its own slide
+  const cuts = [...css.matchAll(/^html:not\(\[data-navdir='back'\]\) body\[data-route='([\w-]+)'\] \.view \{ animation: ([\w-]+) /gm)].map((m) => [m[1], m[2]]);
+  assert.ok(cuts.length >= 12, 'pages with their own arrival: ' + cuts.length);
+  assert.equal(new Set(cuts.map(([r]) => r)).size, cuts.length, 'a page is given two arrivals');
+  const bodies = cuts.map(([, k]) => { const m = css.match(new RegExp('@keyframes ' + k + ' \\{(.*)\\}\\s*$', 'm')); assert.ok(m, 'missing @keyframes ' + k); return m[1].replace(/\s+/g, ''); });
+  assert.equal(new Set(bodies).size, bodies.length, 'two pages arrive the same way');
+  // arrivals are short and never hold the page back
+  for (const m of css.matchAll(/body\[data-route='[\w-]+'\] \.view \{ animation: [\w-]+ ([\d.]+)s/g)) assert.ok(+m[1] <= .6, m[0]);
+  assert.match(css, /prefers-reduced-motion[\s\S]*body\[data-route\] \.view[^{]*\{ animation: none !important/);
+  // the piece drawing is never edited: copies are laid over it and removed, the original only waits hidden
+  const asm = js.slice(js.indexOf('function assemblePiece'), js.indexOf('// A study board is set up once'));
+  assert.match(asm, /svg\.cloneNode\(true\)/);
+  assert.doesNotMatch(asm, /svg\.(append|replaceChildren|insertBefore|removeChild|innerHTML|setAttribute)\b/);
+  assert.match(asm, /tier !== 'full'/);
+  assert.match(asm, /boardBusyUntil/);
+  assert.match(css, /\.mo \.art svg\[data-mo-piece='wait'\] \{ visibility: hidden; \}/);
+  // a closing dialog takes no clicks and goes within a quarter of a second; leaving the page removes it at once
+  assert.match(dom, /back\.classList\.add\('closing'\); setTimeout\(\(\) => back\.remove\(\), 2\d\d\)/);
+  assert.match(dom, /const onRoute = \(\) => close\(ROUTE\)/);
+  assert.match(css, /\.modal-back\.closing \{ pointer-events: none;/);
 });

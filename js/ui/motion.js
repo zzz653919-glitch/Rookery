@@ -61,7 +61,8 @@ const RULES = [
   ['.fx-stage, .wcard.lead', 'checker', 3],
   ['.fx-mode.gold, .lb-pod.p1', 'knight', 3],
   ['.ach', 'medal', 2],
-  ['.lb-pod, .stat, .cp-stat, .empty', 'core', 2],
+  ['.empty', 'spiral', 2],
+  ['.lb-pod, .stat, .cp-stat', 'core', 2],
   ['.table tbody tr', 'row', 1],
   ['.wimg, .card img.cover, .news-img', 'shard', 2],
   ['.fx-mode, .t-card, .wcard, .more-item, .game-row, .gl-item', 'panel', 2],
@@ -103,7 +104,7 @@ const PAGE_RULES = {
 // containers left as they are on a page, so the components inside them are built one by one
 const PAGE_SKIP = { friends: '.social-panel, .player-grid' };
 // how many variants a construction has: neighbours (by their place among their siblings) never get the same one
-const VARIANTS = { build: 4, panel: 2, core: 2, struct: 2, move: 4, signal: 2, unfold: 2, press: 2, bracket: 2, notation: 2, link: 2, flip: 2, deal: 2, rack: 2, graph: 2 };
+const VARIANTS = { build: 4, panel: 2, core: 2, struct: 2, row: 2, move: 4, signal: 3, unfold: 2, press: 2, bracket: 2, notation: 2, link: 2, flip: 2, deal: 2, rack: 2, graph: 2 };
 // each page's headings have their own typography motion (css/motion.css "headings")
 const HEADINGS = { home: 'lock', play: 'march', watch: 'tune', world: 'press', news: 'press', tournaments: 'meet', leaderboard: 'rise',
   library: 'type', analysis: 'type', friends: 'link', learn: 'deal', progress: 'deal', settings: 'rack' };
@@ -129,7 +130,7 @@ let route = '', view = null, mountedAt = 0, quick = false;
 const pending = new Set(), queue = [], timers = new Set(), seen = new Set();
 let scanQueued = false, queueQueued = false, lastBigStart = 0;
 let navBack = false, scrollDir = 'down', lastY = 0;
-let lastClick = { el: null, at: -1e9 };
+let lastClick = { el: null, at: -1e9, cut: null };
 const SCROLL_TIMELINE = typeof CSS !== 'undefined' && !!CSS.supports?.('animation-timeline: scroll()');
 
 const on = () => tier !== 'reduced';
@@ -174,7 +175,7 @@ export function startMotion() {
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { onScroll(); placeNavIndicators(); segs.forEach((g) => (g.isConnected ? g._moSeg(false) : segs.delete(g))); }, { passive: true });
   document.addEventListener('click', onClick);
-  document.addEventListener('pointerdown', (e) => { lastClick = { el: e.target.closest?.('button, .btn, a') || null, at: performance.now() }; }, { passive: true, capture: true });
+  document.addEventListener('pointerdown', (e) => { const el = e.target.closest?.('button, .btn, a') || null; lastClick = { el, at: performance.now(), cut: cutSource(el) }; }, { passive: true, capture: true });
   startTilt();
   watchBusyButtons();
   addEventListener('mateo:toast', (e) => { if (e.detail?.kind === 'good') flashDone(); });
@@ -212,6 +213,7 @@ export function enterView(el, name) {
   }
   if (name === 'home' && !quick) buildBoard(el.querySelector('.fx-board3d .mini-board'));
   scan(el, true);
+  matchCut(el);
   watchFrames();
   if ('MutationObserver' in window) {
     mo = new MutationObserver((list) => {
@@ -235,8 +237,89 @@ function buildBoard(b) {
   });
   b.querySelectorAll(':scope > span > *').forEach((p, i) => p.style.setProperty('--pi', i));
   b.dataset.moBuild = 'wait';
-  const go = () => { if (splashUp()) later(go, 120); else b.dataset.moBuild = 'go'; };
+  boardBusyUntil = Infinity;
+  const go = () => { if (splashUp()) later(go, 120); else { b.dataset.moBuild = 'go'; boardBusyUntil = performance.now() + 1800; } };
   go();
+}
+
+// ---- match cuts ------------------------------------------------------------------------------------------------------
+// The link the visitor presses is remembered with its picture and its title. When the next page shows the same person
+// (a profile opened from a list) or the same title (a card opened into its own page), that picture or heading starts
+// exactly where it was and travels into its new place, so the two pages are joined by one continuous movement.
+function cutSource(el) {
+  if (!el?.matches?.('a[href]')) return null;
+  const av = el.querySelector('.avf, .avatar-img'), ti = el.querySelector('h3, h2, .ulink b, b');
+  return { av: av ? av.getBoundingClientRect() : null, title: ti ? { r: ti.getBoundingClientRect(), text: ti.textContent.trim().toLowerCase() } : null };
+}
+function matchCut(el) {
+  const c = lastClick.cut;
+  if (!c) return;
+  if (performance.now() - lastClick.at > 2500 || tier === 'lite' || quick) { lastClick.cut = null; return; }
+  const av = c.av?.width && el.querySelector('.cp-head .avf, .cp-head .avatar-img');
+  if (av) { lastClick.cut = null; travel(av, c.av, c.av.width); return; }
+  const h = c.title?.r.width && el.querySelector('.page-head h1');
+  const name = h?.textContent.trim().toLowerCase();
+  if (h && name && (name === c.title.text || (c.title.text.length > 8 && name.startsWith(c.title.text.slice(0, 24))))) { lastClick.cut = null; travel(h, c.title.r, 0); }
+}
+function travel(target, from, width) {
+  const r = target.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const s = width ? width / r.width : from.height / r.height;
+  target.style.setProperty('--mc-x', Math.round(from.left - r.left + (width ? (from.width - r.width) / 2 : 0)) + 'px');
+  target.style.setProperty('--mc-y', Math.round(from.top - r.top + (width ? (from.height - r.height) / 2 : 0)) + 'px');
+  target.style.setProperty('--mc-s', Math.max(.2, Math.min(4, s)).toFixed(3));
+  target.dataset.moCut = width ? 'picture' : 'title';
+  later(() => { delete target.dataset.moCut; for (const k of ['--mc-x', '--mc-y', '--mc-s']) target.style.removeProperty(k); }, 1400);
+}
+
+// The pieces on the home page's mode cards are assembled from their own parts: the base is set first, then the body
+// from one side, then the head from the other, each locking into place. The drawing itself is never changed: each
+// height band of the piece is an exact copy of the picture showing only that band's parts, laid over the original
+// (which waits hidden), so the browser draws every band once and only moves it. Afterwards the copies are removed.
+const PART_FROM = [['0px', '20px', '0deg'], ['-24px', '2px', '-9deg'], ['18px', '-22px', '7deg']];
+const SVGNS = 'http://www.w3.org/2000/svg';
+let boardBusyUntil = 0; // the hero board is being built: one big construction at a time, so pieces seen then stay whole
+function assemblePiece(svg) {
+  const art = svg?.parentElement;
+  if (!art || svg.dataset.moPiece || tier !== 'full' || performance.now() < boardBusyUntil) return; // computers only
+  svg.dataset.moPiece = '1';
+  const tpl = svg.cloneNode(true);
+  // a piece drawn from the shared set (<use> of a symbol) is expanded into a copy of the symbol's parts
+  const use = tpl.querySelector(':scope > use');
+  if (use) {
+    const sym = document.getElementById((use.getAttribute('href') || use.getAttribute('xlink:href') || '').slice(1));
+    if (!sym || (sym.getAttribute('viewBox') || '') !== (svg.getAttribute('viewBox') || '')) return;
+    const g = document.createElementNS(SVGNS, 'g');
+    for (const c of sym.children) if (c.tagName.toLowerCase() !== 'defs') g.append(c.cloneNode(true));
+    use.replaceWith(g);
+  }
+  const box = document.createElement('span');
+  box.className = 'mo-asm'; box.setAttribute('aria-hidden', 'true');
+  box.append(tpl); art.append(box);
+  let parts = [...tpl.children].filter((c) => c.tagName.toLowerCase() !== 'defs');
+  while (parts.length === 1 && parts[0].tagName.toLowerCase() === 'g') parts = [...parts[0].children];
+  const bands = new Set();
+  parts.forEach((p) => {
+    let k = 0;
+    try { const b = p.getBBox(), mid = b.y + b.height / 2; k = mid > 74 ? 0 : mid > 42 ? 1 : 2; } catch { /* not drawn */ }
+    p.dataset.moB = k; bands.add(k);
+  });
+  if (bands.size < 2) { box.remove(); return; }
+  for (const k of [...bands].sort()) {
+    const layer = tpl.cloneNode(true);
+    layer.querySelectorAll('[data-mo-b]').forEach((p) => { if (p.dataset.moB !== String(k)) p.setAttribute('visibility', 'hidden'); });
+    const [x, y, r] = PART_FROM[k];
+    layer.classList.add('mo-part');
+    layer.style.cssText = `--pk:${k};--px:${x};--py:${y};--pr:${r}`;
+    box.append(layer);
+  }
+  tpl.remove();
+  svg.dataset.moPiece = 'wait';
+}
+// the copies go and the original picture is shown again once its card is built (finish below)
+function unassemble(el) {
+  el.querySelectorAll?.('.mo-asm').forEach((b) => b.remove());
+  el.querySelectorAll?.("svg[data-mo-piece='wait']").forEach((s) => { s.dataset.moPiece = 'done'; });
 }
 
 // A study board is set up once when it first comes into view: the squares and pieces appear in a diagonal wave from
@@ -262,6 +345,7 @@ function flush() {
   if (!view) { pending.clear(); return; }
   const nodes = [...pending]; pending.clear();
   for (const n of nodes) if (n.isConnected && view.contains(n)) scan(n, false);
+  if (lastClick.cut) matchCut(view); // a page whose contents arrive after it opens (a profile) still gets its cut
   onScroll(); // the page may have grown
 }
 
@@ -472,6 +556,7 @@ function runQueue() {
     if (el._mo?.big) { const start = Math.max(now + delay, lastBigStart + MOTION.bigGap); delay = Math.round(Math.min(MOTION.maxDelay, start - now)); lastBigStart = now + delay; }
     el.style.setProperty('--rv-d', delay + 'ms');
     el.dataset.moState = 'entering';
+    if (el.matches('.fx-mode')) assemblePiece(el.querySelector('.art svg'));
     el.classList.add('rv-in');
     later(() => finish(el), delay + MOTION.cleanup + (el._mo?.extra || 0));
   });
@@ -480,6 +565,7 @@ function finish(el) {
   el.classList.remove('rv', 'rv-in', 'rv-emph');
   for (const k of ['rv', 'rvv', 'moState', 'from', 'above', 'moH']) delete el.dataset[k];
   el.style.removeProperty('--rv-d');
+  unassemble(el);
   delete el._mo;
 }
 function revealAll() {

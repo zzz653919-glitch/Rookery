@@ -437,10 +437,159 @@
   .mode-card:hover .icon { transform: translate(2px, -2px); }
 }
 
+/* ---------- inside each construction the contents settle in their own way, never the same settle everywhere ---------- */
+/* panel: from the side the card was laid from · bracket: along the bracket · move: in two steps, like a piece crossing
+   squares · signal: flickering on like a tuned picture · rack: dropping onto the rail with a small catch · graph: rising
+   out of the base line · link: reaching out from the person · iris: focusing in · podium: climbing */
+.mo .rv.rv-in[data-rv='panel'] > * { --mo-lx: -14px; --mo-ly: 0px; }
+.mo .rv.rv-in[data-rv='panel'][data-from='right'] > * { --mo-lx: 14px; }
+.mo .rv.rv-in[data-rv='move'] > * { animation-name: mo-layer-step; animation-timing-function: steps(2, jump-none), ease; }
+@keyframes mo-layer-step { from { opacity: 0; translate: var(--mo-lx, 0px) var(--mo-ly, 0px); } }
+.mo .rv.rv-in[data-rv='signal'] > * { animation-name: mo-layer-tune; animation-timing-function: linear; }
+@keyframes mo-layer-tune { 0% { opacity: 0; } 18% { opacity: .75; } 26% { opacity: .15; } 44% { opacity: 1; } 52% { opacity: .55; } 100% { opacity: 1; } }
+.mo .rv.rv-in[data-rv='rack'] > * { animation-name: mo-layer-drop; }
+@keyframes mo-layer-drop { 0% { opacity: 0; translate: 0 -10px; } 70% { opacity: 1; translate: 0 2px; } 100% { opacity: 1; translate: 0 0; } }
+.mo .rv.rv-in[data-rv='graph'] > * { animation-name: mo-layer-base; }
+@keyframes mo-layer-base { 0% { opacity: 0; clip-path: inset(100% 0 0 0); } 30% { opacity: 1; } 100% { opacity: 1; clip-path: inset(0 0 0 0); } }
+.mo .rv.rv-in[data-rv='link'] > * { animation-name: mo-layer-reach; transform-origin: 0 50%; }
+.mo .rv.rv-in[data-rv='link'][data-rvv='1'] > * { transform-origin: 100% 50%; }
+@keyframes mo-layer-reach { from { opacity: 0; scale: .9; } }
+.mo .rv.rv-in[data-rv='iris'] > * { animation-name: mo-layer-focus; }
+@keyframes mo-layer-focus { from { opacity: 0; scale: 1.07; } }
+
+/* table rows: every other row has its cells dropped in from the right instead of set from the left */
+.mo .rv.rv-in[data-rv='row'][data-rvv='1']:not(.rv-emph) > * { animation-name: mo-cell-drop; animation-delay: calc(var(--rv-d, 0ms) + (4 - var(--ci, 0)) * 45ms); }
+@keyframes mo-cell-drop { 0% { opacity: .001; clip-path: inset(0 0 100% 0); translate: 0 -6px; box-shadow: inset 0 1px 0 var(--mo-line); } 70% { opacity: 1; clip-path: inset(0 0 0 0); translate: 0 0; } 100% { clip-path: inset(0 0 0 0); } }
+
+/* icons inside a construction answer it: traced in move / bracket / graph cards, a quarter turn in settings panels (a
+   dial clicking into place), switched on in broadcasts */
+.mo .rv.rv-in:is([data-rv='move'], [data-rv='bracket'], [data-rv='graph']) svg.icon > * { stroke-dasharray: 100; animation: mo-trace-icon .9s var(--mo-ease-io) calc(var(--rv-d, 0ms) + .3s) both; }
+@keyframes mo-trace-icon { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.mo .rv.rv-in[data-rv='rack'] svg.icon { animation: mo-dial .5s steps(3, end) calc(var(--rv-d, 0ms) + .45s) both; }
+@keyframes mo-dial { from { rotate: -90deg; } }
+.mo .rv.rv-in[data-rv='signal'] svg.icon { animation: mo-layer-tune .5s linear calc(var(--rv-d, 0ms) + .35s) both; }
+
+/* watch: a third broadcast variant, a short restrained digital break-up before the picture settles */
+.mo .rv.rv-in[data-rv='signal'][data-rvv='2'] { animation: mo-glitch .52s var(--rv-d, 0ms) both; }
+@keyframes mo-glitch {
+  0% { opacity: 1; clip-path: inset(0 0 72% 0 round 16px); translate: -6px 0; animation-timing-function: steps(1, end); }
+  14% { clip-path: inset(28% 0 40% 0 round 16px); translate: 5px 0; animation-timing-function: steps(1, end); }
+  28% { clip-path: inset(10% 0 55% 0 round 16px); translate: -3px 0; animation-timing-function: steps(1, end); }
+  42% { clip-path: inset(0 0 30% 0 round 16px); translate: 2px 0; animation-timing-function: var(--mo-lock); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0 round 16px); translate: 0 0; }
+}
+
+/* empty states — spiral: the panel is swept open by a turning arm that grows outwards as it turns */
+@property --mo-sw { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+@property --mo-sr { syntax: '<percentage>'; inherits: false; initial-value: 120%; }
+.mo .rv:not(.rv-in)[data-rv='spiral'] { -webkit-mask: linear-gradient(#000 0 0) 50% 50% / 0 0 no-repeat; mask: linear-gradient(#000 0 0) 50% 50% / 0 0 no-repeat; }
+.mo-prop.mo .rv.rv-in[data-rv='spiral'] {
+  -webkit-mask: conic-gradient(from -90deg at 50% 38%, #000 var(--mo-sw), transparent 0), radial-gradient(circle at 50% 38%, #000 var(--mo-sr), transparent calc(var(--mo-sr) + 10%));
+  -webkit-mask-composite: source-in;
+  mask: conic-gradient(from -90deg at 50% 38%, #000 var(--mo-sw), transparent 0), radial-gradient(circle at 50% 38%, #000 var(--mo-sr), transparent calc(var(--mo-sr) + 10%));
+  mask-composite: intersect;
+  animation: mo-spiral 1.05s var(--mo-ease-io) var(--rv-d, 0ms) both;
+}
+@keyframes mo-spiral { 0% { --mo-sw: 0deg; --mo-sr: 6%; } 100% { --mo-sw: 360deg; --mo-sr: 120%; } }
+.mo:not(.mo-prop) .rv.rv-in[data-rv='spiral'] { animation: fade .5s var(--rv-d, 0ms) both; }
+.mo .rv-in[data-rv='spiral'] .big { animation: mo-delta .7s calc(var(--rv-d, 0ms) + .55s) var(--mo-spring) both; }
+
+/* particles: gold specks gather into an earned achievement and onto the leader's podium, then go out */
+.mo .rv.rv-in.ach.on { position: relative; }
+.mo .rv.rv-in:is(.ach.on, .lb-pod.p1)::before {
+  content: ''; position: absolute; left: 50%; top: 42%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; pointer-events: none; z-index: 3;
+  color: var(--mo-guide); animation: mo-particles 1.15s var(--mo-trace) calc(var(--rv-d, 0ms) + .2s) both;
+}
+.mo .rv.rv-in.ach.on::before { left: 35px; top: 50%; }
+@keyframes mo-particles {
+  0% { opacity: 0; box-shadow: -74px -38px 0 0 currentColor, 66px -50px 0 -1px currentColor, 90px 12px 0 0 currentColor, -88px 22px 0 -1px currentColor, -30px -64px 0 0 currentColor, 34px 58px 0 -1px currentColor, -52px 50px 0 0 currentColor, 58px 40px 0 0 currentColor, 8px -76px 0 -1px currentColor, -96px -8px 0 0 currentColor, 100px -22px 0 -1px currentColor, -10px 70px 0 0 currentColor; }
+  18% { opacity: 1; }
+  72% { opacity: 1; box-shadow: 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor; }
+  100% { opacity: 0; box-shadow: 0 0 0 10px transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 0 transparent; }
+}
+
+/* light trail: once the main mode card and a live tournament stand, a light runs once round their edge */
+@property --mo-trail { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.mo-prop.mo .rv.rv-in:is(.fx-mode.gold, .t-card.s-live)::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--mo-trail), transparent 0 68%, color-mix(in srgb, #fff 55%, var(--mo-guide)) 86%, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: mo-trail 1.25s linear calc(var(--rv-d, 0ms) + .85s) both;
+}
+@keyframes mo-trail { 0% { --mo-trail: 0deg; opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { --mo-trail: 360deg; opacity: 0; } }
+
+/* pieces on the home mode cards: assembled from their parts, base first, head last (js/ui/motion.js lays exact copies
+   of the picture over it, one per height band; the original waits hidden and is shown again afterwards) */
+.mo .art svg[data-mo-piece='wait'] { visibility: hidden; }
+.mo .art .mo-asm { position: absolute; inset: 0; pointer-events: none; }
+.mo .art .mo-asm > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 100%; }
+.mo .rv:not(.rv-in) .art .mo-asm > svg { opacity: 0; }
+.mo .rv.rv-in .art .mo-asm > svg { animation: mo-part .55s var(--mo-lock) both; animation-delay: calc(var(--rv-d, 0ms) + .35s + var(--pk, 0) * 120ms); }
+@keyframes mo-part { 0% { opacity: 0; translate: var(--px, 0px) var(--py, 0px); rotate: var(--pr, 0deg); } 55% { opacity: 1; } 100% { opacity: 1; translate: 0 0; rotate: 0deg; } }
+
+/* match cuts: the picture or the title the visitor pressed travels from where it was into its place on the new page */
+.mo [data-mo-cut] { animation: mo-cut .72s var(--mo-lock) both !important; transform-origin: 0 0; }
+.mo [data-mo-cut='picture'] { transform-origin: 50% 50%; }
+@keyframes mo-cut { from { transform: translate(var(--mc-x, 0px), var(--mc-y, 0px)) scale(var(--mc-s, 1)); } to { transform: none; } }
+.mo .cp-head.rv :is(.avf, .avatar-img)[data-mo-cut] { opacity: 1 !important; }
+.mo .rv [data-mo-cut] .mo-wi, .mo .rv [data-mo-cut] .mo-ch { transform: none !important; opacity: 1 !important; transition: none !important; }
+
+/* ---------- page transitions: every page arrives as its own kind of cut ---------- */
+/* (only the arrival: leaving a page is instant, so navigation is never slowed; Back keeps its slide from the left) */
+html:not([data-navdir='back']) body[data-route='home'] .view { animation: mo-cut-aperture .5s var(--mo-lock) backwards; }
+@keyframes mo-cut-aperture { from { opacity: 0; clip-path: inset(5% 7% 5% 7% round 28px); } to { clip-path: inset(0 0 0 0 round 0); } }
+html:not([data-navdir='back']) body[data-route='play'] .view { animation: mo-cut-pan .4s var(--mo-ease) backwards; }
+@keyframes mo-cut-pan { from { opacity: 0; transform: translateX(26px); } }
+html:not([data-navdir='back']) body[data-route='watch'] .view { animation: mo-cut-on .32s steps(4, end) backwards; }
+@keyframes mo-cut-on { 0% { opacity: 0; } 40% { opacity: .6; } 60% { opacity: .2; } 100% { opacity: 1; } }
+html:not([data-navdir='back']) body[data-route='world'] .view { animation: mo-cut-tilt .55s var(--mo-lock) backwards; transform-origin: 50% 0; }
+@keyframes mo-cut-tilt { from { opacity: 0; transform: perspective(1400px) rotateX(7deg); } }
+html:not([data-navdir='back']) body[data-route='news'] .view { animation: mo-cut-drop .42s var(--mo-ease) backwards; }
+@keyframes mo-cut-drop { from { opacity: 0; transform: translateY(-14px); } }
+html:not([data-navdir='back']) body[data-route='tournaments'] .view { animation: mo-cut-split .5s var(--mo-trace) backwards; }
+@keyframes mo-cut-split { from { clip-path: inset(0 50% 0 50%); } }
+html:not([data-navdir='back']) body[data-route='leaderboard'] .view { animation: mo-cut-crane .55s var(--mo-lock) backwards; }
+@keyframes mo-cut-crane { from { opacity: 0; transform: translateY(34px) scale(.985); } }
+html:not([data-navdir='back']) body[data-route='library'] .view { animation: mo-cut-wipe .45s steps(8, jump-start) backwards; }
+@keyframes mo-cut-wipe { from { clip-path: inset(0 100% 0 0); } }
+html:not([data-navdir='back']) body[data-route='friends'] .view { animation: mo-cut-iris .55s var(--mo-lock) backwards; }
+@keyframes mo-cut-iris { from { clip-path: circle(0 at 50% 18%); } to { clip-path: circle(150% at 50% 18%); } }
+html:not([data-navdir='back']) body[data-route='profile'] .view { animation: mo-cut-orbit .6s var(--mo-lock) backwards; transform-origin: 0 30%; }
+@keyframes mo-cut-orbit { from { opacity: 0; transform: perspective(1400px) rotateY(-7deg); } }
+html:not([data-navdir='back']) body[data-route='learn'] .view { animation: mo-cut-deal .5s var(--mo-lock) backwards; transform-origin: 0 0; }
+@keyframes mo-cut-deal { from { opacity: 0; transform: translate(-12px, 8px) rotate(-1deg); } }
+html:not([data-navdir='back']) body[data-route='progress'] .view { animation: mo-cut-rise .5s var(--mo-ease) backwards; transform-origin: 50% 100%; }
+@keyframes mo-cut-rise { from { opacity: 0; transform: scaleY(.96); } }
+html:not([data-navdir='back']) body[data-route='settings'] .view { animation: mo-cut-slot .45s var(--mo-lock) backwards; }
+@keyframes mo-cut-slot { 0% { opacity: 0; transform: translateY(-12px); } 75% { opacity: 1; transform: translateY(2px); } 100% { transform: none; } }
+
+/* ---------- page subtitles (the eyebrow and the line under the heading) follow each page's heading motion ---------- */
+.mo .rv[data-rv='text'][data-mo-h] > :not([data-mo-split]), .mo .rv[data-rv='text'][data-mo-h] > div > :not([data-mo-split]) { transition-property: opacity, transform, clip-path; }
+.mo .rv[data-rv='text'][data-mo-h='rise']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: translateY(24px); }
+.mo .rv[data-rv='text'][data-mo-h='march']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: translateX(-24px); }
+.mo .rv[data-rv='text'][data-mo-h='tune'] :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transition-timing-function: steps(4, end), ease; }
+.mo .rv[data-rv='text'][data-mo-h='tune']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: none; }
+.mo .rv[data-rv='text'][data-mo-h='press']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: translateY(-14px); }
+.mo .rv[data-rv='text'][data-mo-h='meet']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: none; clip-path: inset(0 50% 0 50%); }
+.mo .rv[data-rv='text'][data-mo-h='type'] :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transition-timing-function: ease, ease, steps(14, end); transition-duration: .3s, .3s, .7s; }
+.mo .rv[data-rv='text'][data-mo-h='type']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: none; opacity: 1; clip-path: inset(0 100% 0 0); }
+.mo .rv[data-rv='text'][data-mo-h='link']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: translateX(14px) scale(.97); }
+.mo .rv[data-rv='text'][data-mo-h='deal'] :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform-origin: 0 100%; }
+.mo .rv[data-rv='text'][data-mo-h='deal']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: translateY(10px) rotate(-2deg); }
+.mo .rv[data-rv='text'][data-mo-h='rack']:not(.rv-in) :is(> :not([data-mo-split]), > div > :not([data-mo-split])) { transform: translateX(22px); }
+
+/* ---------- closing a dialog: it folds back into a line ---------- */
+.modal-back.closing { pointer-events: none; animation: viewOut .23s ease both; }
+.mo .modal-back.closing .modal { animation: mo-modal-out .23s var(--mo-trace) both; }
+@keyframes mo-modal-out { to { opacity: 0; clip-path: inset(48% 0 48% 0 round 22px); } }
+
 /* weak devices: every construction becomes a short plain appearance */
 :root[data-mo-tier='lite'] .rv.rv-in[data-rv] { animation: none !important; -webkit-mask: none !important; mask: none !important; outline: 0; clip-path: none !important; transform: none !important; translate: none !important; }
 :root[data-mo-tier='lite'] .rv.rv-in[data-rv] > * { animation: none; }
 :root[data-mo-tier='lite'] .modal, :root[data-mo-tier='lite'] .modal > * { animation: fade .2s both; }
+:root[data-mo-tier='lite'] .rv::before, :root[data-mo-tier='lite'] .rv .mo-asm > svg, :root[data-mo-tier='lite'] .rv svg.icon, :root[data-mo-tier='lite'] .rv svg.icon > *, :root[data-mo-tier='lite'] [data-mo-cut] { animation: none !important; }
+:root[data-mo-tier='lite'] body[data-route] .view { animation: viewIn .25s ease both; }
 :root[data-mo-tier='lite'] .rv:not(.rv-in)[data-rv] { -webkit-mask: none; mask: none; opacity: 0; }
 :root[data-mo-tier='lite'] .rv:not(.rv-in)[data-rv] > * { opacity: 1; }
 /* phones: the L becomes a short lock-in */
@@ -767,7 +916,7 @@ body:not([data-route='home']) .mo-atmo { display: none; }
   .toast.ach-toast, .toast.ach-toast::after, .cp-head .avf, .cp-head > .avatar-img, .view-loading, .nav-badge.bump, #offline-bar,
   .btn, .btn::after, .btn.is-done, .icon-btn.is-done, .sidebar .nav a, .sq::before, .sq::after, .skeleton, .mo-atmo *,
   .fx-board3d .mini-board > span > *, .mini-board > span, .cp-head .avf > *, .fx-mode .art, .wimg img, .home-hero > div:first-child, .fx-board3d,
-  html[data-navdir='back'] .view, .modal, .modal > *, .board[data-mo-set], input[type='search'] { animation: none !important; transition: none !important; }
+  html[data-navdir='back'] .view, body[data-route] .view, .modal, .modal > *, .modal-back.closing, .board[data-mo-set], input[type='search'], [data-mo-cut], .mo-asm > svg, .rv::before { animation: none !important; transition: none !important; }
   .board[data-mo-set] { -webkit-mask: none !important; mask: none !important; }
   .mo-atmo { display: none; }
   .btn.is-busy::before, .icon-btn.is-busy::before { animation: spin 1.6s linear infinite !important; }

@@ -465,8 +465,13 @@
 svg.i-lock > * { transform-box: fill-box; }
 .mo .rv.rv-in svg.i-lock > rect { transform-origin: 50% 100%; animation: fm-body-in .3s var(--fm-lock) calc(var(--rv-d, 0ms) + .4s) both; }
 .mo .rv.rv-in svg.i-lock > path { animation: fm-shackle-in .38s var(--fm-click) calc(var(--rv-d, 0ms) + .5s) both; }
-/* status chips and badges (G): a rhombus opens into the pill */
-.mo .rv.rv-in :is(.chip, .cp-badge, .tag) { animation: fm-rhombus .45s var(--fm-lock) calc(var(--rv-d, 0ms) + .35s) both; }
+/* status chips (G): a rhombus opens into the pill · profile badges: a drop of liquid that settles into its pill ·
+   tags: stamped on, a little turned, then pressed flat */
+.mo .rv.rv-in .chip { animation: fm-rhombus .45s var(--fm-lock) calc(var(--rv-d, 0ms) + .35s) both; }
+.mo .rv.rv-in .cp-badge { animation: fm-liquid .7s var(--fm-lock) calc(var(--rv-d, 0ms) + .3s) backwards; }
+@keyframes fm-liquid { 0% { opacity: 0; scale: .3; border-radius: 45% 55% 60% 40% / 60% 40% 55% 45%; } 45% { opacity: 1; scale: 1.06 .94; border-radius: 60% 40% 45% 55% / 40% 60% 45% 55%; } 75% { scale: .98 1.02; } 100% { opacity: 1; scale: 1; border-radius: 99px; } }
+.mo .rv.rv-in .tag { animation: fm-stamp .5s var(--fm-lock) calc(var(--rv-d, 0ms) + .4s) backwards; }
+@keyframes fm-stamp { 0% { opacity: 0; scale: 1.5; rotate: -8deg; } 55% { opacity: 1; scale: .95; rotate: 1deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
 /* tooltips (E): unfold downwards from a gold edge each time they appear */
 .cp-tip:not([hidden]) { animation: fm-tip .28s var(--fm-lock) both; }
 @keyframes fm-tip { from { clip-path: inset(0 0 100% 0 round 10px); box-shadow: inset 0 2px 0 var(--fm-gold); } to { clip-path: inset(0 0 0 0 round 10px); } }
