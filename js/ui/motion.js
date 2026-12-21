@@ -60,16 +60,61 @@ const RULES = [
   ['.page-head, .home-hero > div:first-child, .cp-head', 'text', 4],
   ['.fx-stage, .wcard.lead', 'checker', 3],
   ['.fx-mode.gold, .lb-pod.p1', 'knight', 3],
-  ['.lb-pod, .stat, .cp-stat, .ach, .empty', 'core', 2],
+  ['.ach', 'medal', 2],
+  ['.lb-pod, .stat, .cp-stat, .empty', 'core', 2],
   ['.table tbody tr', 'row', 1],
   ['.wimg, .card img.cover, .news-img', 'shard', 2],
   ['.fx-mode, .t-card, .wcard, .more-item, .game-row, .gl-item', 'panel', 2],
   ['.card, .wsec', 'build', 1],
   ['.notice, section', 'struct', 1],
 ];
+// Every page has its own motion identity, and each of its main components its own construction (css/motion.css,
+// "page identities"); they are looked up before the shared rules above. [selector, construction, priority, variant?]
+//   move      play modes arrive the way pieces move: rook (straight), bishop (diagonal), knight (an L), queen (a corner)
+//   signal    live broadcasts switch on: a bright line opens into the picture, or the picture is interlaced in
+//   unfold    editorial sections and questions open fold by fold, like a folded sheet (or sideways)
+//   press     news cards are printed by a soft roller passing over them
+//   bracket   tournament cards: the bracket stem is drawn, then the card is pulled out of it (pairs face each other)
+//   podium    the podium places and your rank rise from the floor
+//   notation  game history: each game is written square by square, white's from the left, black's from the right
+//   link      friends: the card grows out of the person's picture (or from the other side, as connections meet)
+//   flip      collectible cards (ratings, the daily puzzle) are turned over
+//   deal      lessons are dealt like cards from a deck
+//   rack      settings panels: a rail is laid, then the panel drops into it
+//   graph     analysis and progress: a measuring grid is drawn, then the data fills up from its base line
+//   iris      personal cards open from their middle; medal achievements are struck like a medal
+//   file      feature cards: pieces run down the files, one column after another
+const PAGE_RULES = {
+  home: [['.fx-world', 'unfold', 2, 'x'], ['.fx-player', 'iris', 2], ['.card.daily', 'flip', 2, 'x'], ['.card.feat', 'file', 2]],
+  play: [['.mode-card', 'move', 2]],
+  watch: [['.live-card', 'signal', 2]],
+  world: [['.wsec', 'unfold', 1]],
+  news: [['.wcard.news:not(.lead)', 'press', 2]],
+  tournaments: [['.t-card', 'bracket', 2]],
+  leaderboard: [['.lb-pod.p2, .lb-pod.p3', 'podium', 2], ['.lb-me', 'iris', 2]],
+  library: [['.game-row, .gl-item', 'notation', 2], ['.gl-filters', 'rack', 1]],
+  friends: [['.player-card, .friend-row', 'link', 2], ['.req-sec', 'iris', 2]],
+  profile: [['.rating-card', 'flip', 2], ['.cp-rank', 'podium', 2]],
+  learn: [['.lesson-card', 'deal', 2], ['details.card', 'unfold', 1]],
+  progress: [['section.card, .card:not(.stat)', 'graph', 1]],
+  settings: [['section.card', 'rack', 1]],
+  analysis: [['.card', 'graph', 1]],
+};
+// containers left as they are on a page, so the components inside them are built one by one
+const PAGE_SKIP = { friends: '.social-panel, .player-grid' };
+// how many variants a construction has: neighbours (by their place among their siblings) never get the same one
+const VARIANTS = { build: 4, panel: 2, core: 2, struct: 2, move: 4, signal: 2, unfold: 2, press: 2, bracket: 2, notation: 2, link: 2, flip: 2, deal: 2, rack: 2, graph: 2 };
+// each page's headings have their own typography motion (css/motion.css "headings")
+const HEADINGS = { home: 'lock', play: 'march', watch: 'tune', world: 'press', news: 'press', tournaments: 'meet', leaderboard: 'rise',
+  library: 'type', analysis: 'type', friends: 'link', learn: 'deal', progress: 'deal', settings: 'rack' };
 // constructions whose direct children (the content layers) settle one after another once the frame stands
-const LAYERED = new Set(['text', 'build', 'panel', 'struct', 'core']);
+const LAYERED = new Set(['text', 'build', 'panel', 'struct', 'core', 'move', 'signal', 'bracket', 'podium', 'link', 'rack', 'graph', 'iris', 'medal']);
 const SELECTOR = RULES.map(([s]) => s).join(', ');
+// study boards (not the ones games are played on) are set up once when they first come into view
+const STUDY = new Set(['analysis', 'openings', 'endgames', 'lesson']);
+// board routes whose panels around the board are still built (the board itself never)
+const PANEL_ROUTES = new Set(['analysis']);
+let pageRules = [], pageSel = '', pageSkip = '';
 const SPLIT = '.page-head h1, .home-hero h1';
 const DRAW = '.ring, .progress, .cp-bar, .cp-days, .cp-chart';
 const COUNT = '.stat b, .cp-stat b, .cp-rating b, .lb-pod .val, [data-count]';
@@ -78,7 +123,7 @@ const TILT = '.fx-mode, .t-card, .wcard, .lb-pod, .ach, .cp-stat, .more-item, .c
 const MAX_ROWS = 40;
 
 let tier = 'reduced', slowFrames = false;
-let enterIO = null, nearIO = null, drawIO = null, countIO = null, decoIO = null, avfIO = null, mo = null;
+let enterIO = null, nearIO = null, drawIO = null, countIO = null, decoIO = null, avfIO = null, boardIO = null, mo = null;
 const segs = new Set(); // tab rows with a moving indicator
 let route = '', view = null, mountedAt = 0, quick = false;
 const pending = new Set(), queue = [], timers = new Set(), seen = new Set();
@@ -119,6 +164,7 @@ export function startMotion() {
     countIO = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { countIO.unobserve(e.target); countUp(e.target); } }), { threshold: .6 });
     decoIO = new IntersectionObserver((list) => list.forEach((e) => { e.target.dataset.moState = e.isIntersecting ? 'active' : 'suspended'; }));
     avfIO = new IntersectionObserver(onAvatars, { rootMargin: MOTION.enter, threshold: .3 });
+    boardIO = new IntersectionObserver(onBoardSeen, { threshold: .25 });
   }
   addEventListener('beforeprint', revealAll);
   // Back / Forward: the next page comes in from the side it was left on
@@ -142,13 +188,14 @@ export function leaveView() {
   mo?.disconnect(); mo = null; pending.clear(); queue.length = 0; scanQueued = false; queueQueued = false;
   for (const id of timers) clearTimeout(id);
   timers.clear();
-  for (const io of [enterIO, nearIO, drawIO, countIO, decoIO, avfIO]) io?.disconnect();
+  for (const io of [enterIO, nearIO, drawIO, countIO, decoIO, avfIO, boardIO]) io?.disconnect();
   view = null; tiltEl = null; tiltRect = null;
 }
 
 // A page has been drawn in `el` (route `name`).
 export function enterView(el, name) {
   route = name; view = el; mountedAt = performance.now();
+  pageRules = PAGE_RULES[name] || []; pageSel = pageRules.map(([s]) => s).join(', '); pageSkip = PAGE_SKIP[name] || '';
   const key = location.pathname + location.search;
   quick = seen.has(key); seen.add(key);
   const board = BOARD_ROUTES.has(name);
@@ -158,7 +205,11 @@ export function enterView(el, name) {
   if (name === 'home' && (tier === 'full' || tier === 'tablet')) buildAtmosphere();
   else document.querySelector('.mo-atmo')?.remove();
   onScroll();
-  if (board || !on()) return;
+  if (!on()) return;
+  if (board) {
+    if (STUDY.has(name) && !quick) setUpBoard(el, 0);
+    if (!PANEL_ROUTES.has(name)) return;   // the boards games are played on: nothing else moves on these pages
+  }
   if (name === 'home' && !quick) buildBoard(el.querySelector('.fx-board3d .mini-board'));
   scan(el, true);
   watchFrames();
@@ -188,6 +239,24 @@ function buildBoard(b) {
   go();
 }
 
+// A study board is set up once when it first comes into view: the squares and pieces appear in a diagonal wave from
+// a1 to h8. It stays usable the whole time (only a mask changes), never on the boards games are played on, and not
+// when the board's own animation setting is off.
+function setUpBoard(el, tries) {
+  const b = el.querySelector('.board');
+  if (!b) { if (tries < 12) later(() => setUpBoard(el, tries + 1), 150); return; }
+  if (b.classList.contains('no-anim') || b.dataset.moSet || tier === 'lite') return;
+  b.dataset.moSet = 'wait'; boardIO.observe(b);
+}
+function onBoardSeen(entries) {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    const b = e.target; boardIO.unobserve(b);
+    const go = () => { if (splashUp()) { later(go, 120); return; } b.dataset.moSet = 'go'; later(() => delete b.dataset.moSet, 900); };
+    go();
+  }
+}
+
 function flush() {
   scanQueued = false;
   if (!view) { pending.clear(); return; }
@@ -203,26 +272,30 @@ function scan(scope, first) {
   const userOpened = performance.now() - lastClick.at < 900; // a tab or section the visitor just opened
   const found = [];
   if (!quick) {
-    if (scope.matches?.(SELECTOR)) found.push(scope);
-    scope.querySelectorAll?.(SELECTOR).forEach((x) => found.push(x));
+    const sel = pageSel ? pageSel + ', ' + SELECTOR : SELECTOR;
+    if (scope.matches?.(sel)) found.push(scope);
+    scope.querySelectorAll?.(sel).forEach((x) => found.push(x));
   }
   // 1) choose and measure (reads only: nothing is written while the layout is being measured)
   const picked = []; let rows = 0;
   const vw = innerWidth, vh = innerHeight;
   for (const el of found) {
-    if (el.dataset.moState || el.classList.contains('fade-in') || el.closest(NO_REVEAL_IN)) continue;
+    if (el.dataset.moState || el.classList.contains('fade-in') || el.closest(NO_REVEAL_IN) || (pageSkip && el.matches(pageSkip))) continue;
     if (el.parentElement?.closest('.rv') || picked.some((p) => p.el.contains(el))) continue;
     if (el.matches('.card') && el.querySelector('.table')) continue;   // a table card: its rows are revealed instead
     if (el.tagName === 'TR' && ++rows > MAX_ROWS) continue;
     const r = el.getBoundingClientRect();
     if (el.tagName === 'IMG' && r.width < 120) continue;
     const onScreen = r.top < vh && r.bottom > 0;
-    let [, kind, prio] = RULES.find(([s]) => el.matches(s));
+    const own = pageRules.find(([s]) => el.matches(s));
+    let [, kind, prio, fixed] = own || RULES.find(([s]) => el.matches(s));
     if (!first && !fresh && onScreen) {
       if (!userOpened) continue;          // refreshed in place (live lists, clocks): no flicker
-      kind = 'fade'; prio = 2;            // just opened by the visitor: a light fade
+      // just opened by the visitor (a tab, "show more"): the page's own components keep their construction, anything
+      // else gets a light fade
+      if (!own) { kind = 'fade'; prio = 2; }
     }
-    picked.push({ el, kind, prio, rect: r, big: r.width * r.height > vw * vh * .18 });
+    picked.push({ el, kind, prio, fixed, rect: r, big: r.width * r.height > vw * vh * .18 });
   }
   // 2) mark
   for (const p of picked) {
@@ -230,6 +303,10 @@ function scan(scope, first) {
     el.dataset.rv = kind; el.dataset.moState = 'waiting'; el.classList.add('rv');
     el._mo = p;
     if (kind === 'panel') el.dataset.from = p.rect.left + p.rect.width / 2 < vw / 2 ? 'left' : 'right';
+    // the variant comes from the element's place among its siblings, so neighbours are built differently
+    if (p.fixed) el.dataset.rvv = p.fixed;
+    else if (VARIANTS[kind] && el.parentElement) el.dataset.rvv = String(Array.prototype.indexOf.call(el.parentElement.children, el) % VARIANTS[kind]);
+    if (kind === 'text' && HEADINGS[route]) el.dataset.moH = HEADINGS[route];
     if (LAYERED.has(kind)) {
       let i = 0;
       for (const c of el.querySelectorAll(kind === 'text' ? ':scope > *, :scope > div > *' : ':scope > *')) { if (i > 5) break; c.style.setProperty('--rv-i', i++); }
@@ -401,7 +478,7 @@ function runQueue() {
 }
 function finish(el) {
   el.classList.remove('rv', 'rv-in', 'rv-emph');
-  for (const k of ['rv', 'moState', 'from', 'above']) delete el.dataset[k];
+  for (const k of ['rv', 'rvv', 'moState', 'from', 'above', 'moH']) delete el.dataset[k];
   el.style.removeProperty('--rv-d');
   delete el._mo;
 }

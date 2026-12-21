@@ -65,7 +65,7 @@ test('motion: reduced motion and print show everything at once', () => {
 
 test('motion: every kind of element is assembled, not just faded in', () => {
   const kinds = [...js.matchAll(/^  \['[^']+', '(\w+)', \d\],$/gm)].map((m) => m[1]);
-  assert.deepEqual(kinds, ['text', 'checker', 'knight', 'core', 'row', 'shard', 'panel', 'build', 'struct']);
+  assert.deepEqual(kinds, ['text', 'checker', 'knight', 'medal', 'core', 'row', 'shard', 'panel', 'build', 'struct']);
   // each construction has its hidden state and its assembly, and nothing is built by a plain fade (only content the
   // visitor opens in place fades)
   for (const k of kinds) {
@@ -83,11 +83,49 @@ test('motion: every kind of element is assembled, not just faded in', () => {
 test('motion: the playing board and exercise pages are left alone', () => {
   for (const r of ['computer', 'local', 'online', 'game', 'analysis', 'puzzles', 'lesson']) assert.match(js, new RegExp(`'${r}'`));
   assert.match(js, /NO_REVEAL_IN = '\.board-wrap, \.board,/);
-  assert.match(js, /if \(board \|\| !on\(\)\) return;/);
+  assert.match(js, /if \(!PANEL_ROUTES\.has\(name\)\) return;/);
+  assert.match(js, /const PANEL_ROUTES = new Set\(\['analysis'\]\)/);
+  // only study boards are set up (once, by a mask, never while the board's own animations are off); never the boards
+  // games are played on
+  assert.match(js, /const STUDY = new Set\(\['analysis', 'openings', 'endgames', 'lesson'\]\)/);
+  for (const r of ['computer', 'local', 'online', 'game', 'puzzles', 'test', 'welcome', 'stream']) assert.doesNotMatch(js.match(/const STUDY = [^\n]*/)[0], new RegExp(`'${r}'`));
+  assert.match(js, /if \(b\.classList\.contains\('no-anim'\) \|\| b\.dataset\.moSet \|\| tier === 'lite'\) return;/);
+  const boardRules = [...css.matchAll(/^([^{}\n]*\.board\[data-mo-set[^{]*)\{([^}]*)\}/gm)];
+  assert.ok(boardRules.length >= 3);
+  for (const [, , body] of boardRules) assert.doesNotMatch(body, /pointer-events|transform|translate|scale/);
   // board feedback only on the pseudo-elements of the few squares that change, switched off with the board's own setting
   for (const m of css.matchAll(/^(\.sq[^{]*)\{/gm)) assert.match(m[1], /^\.sq\.(target|capture|selected|check)::(after|before) $/, m[1]);
   assert.match(css, /\.board\.no-anim \.sq::before, \.board\.no-anim \.sq::after \{ animation: none; \}/);
   // hover effects and the mouse tilt only for a real pointer
   assert.match(css, /@media \(hover: hover\) and \(pointer: fine\)/);
   assert.match(js, /if \(tier !== 'full' \|\| e\.pointerType !== 'mouse'\) return;/);
+});
+
+test('motion: every page has its own identity, and neighbours are never built the same way', () => {
+  const block = js.slice(js.indexOf('const PAGE_RULES = {'), js.indexOf('};', js.indexOf('const PAGE_RULES = {')));
+  const pages = [...block.matchAll(/^  ([a-z]+): \[(.*)\],$/gm)].map((m) => [m[1], [...m[2].matchAll(/\['[^']+', '(\w+)', \d(?:, '\w+')?\]/g)].map((x) => x[1])]);
+  assert.ok(pages.length >= 13, pages.length);
+  for (const p of ['home', 'play', 'watch', 'world', 'news', 'tournaments', 'leaderboard', 'library', 'friends', 'profile', 'learn', 'progress', 'settings', 'analysis'])
+    assert.ok(pages.some(([n]) => n === p), p);
+  // the main component of each page is built by its own construction: no two pages share their lead construction
+  const lead = new Map();
+  for (const [p, kinds] of pages) { const k = kinds[0]; assert.ok(!lead.has(k) || ['iris', 'unfold', 'graph'].includes(k), `${p} and ${lead.get(k)} both lead with ${k}`); lead.set(k, p); }
+  const kinds = new Set(pages.flatMap(([, k]) => k));
+  assert.ok(kinds.size >= 13, [...kinds].join(','));
+  for (const k of kinds) {
+    assert.match(css, new RegExp(`\\.rv:not\\(\\.rv-in\\)\\[data-rv='${k}'\\]`), k + ' hidden state');
+    assert.match(css, new RegExp(`\\.rv\\.rv-in\\[data-rv='${k}'\\]`), k + ' assembly');
+  }
+  // variants by place among siblings; each declared variant has its own look
+  assert.match(js, /el\.dataset\.rvv = String\(Array\.prototype\.indexOf\.call\(el\.parentElement\.children, el\) % VARIANTS\[kind\]\)/);
+  const variants = Object.fromEntries([...js.match(/const VARIANTS = \{([^}]*)\}/)[1].matchAll(/(\w+): (\d)/g)].map((m) => [m[1], +m[2]]));
+  for (const [k, n] of Object.entries(variants)) for (let v = 1; v < n; v++) assert.match(css, new RegExp(`data-rv='${k}'\\][^{]*\\[data-rvv='${v}'\\]|data-rv='${k}'\\]:is\\(\\[data-rvv='${v}'\\]`), `${k} variant ${v}`);
+  // each page's headings have their own motion
+  const heads = Object.fromEntries([...js.match(/const HEADINGS = \{([^}]*)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]]));
+  assert.ok(new Set(Object.values(heads)).size >= 9);
+  for (const h of new Set(Object.values(heads))) if (h !== 'lock') assert.match(css, new RegExp(`\\[data-mo-h='${h}'\\]`), h);
+  // the marks are all removed when an element is done
+  assert.match(js, /for \(const k of \['rv', 'rvv', 'moState', 'from', 'above', 'moH'\]\) delete el\.dataset\[k\]/);
+  // weak devices: every construction, variants included, becomes a plain appearance
+  assert.match(css, /:root\[data-mo-tier='lite'\] \.rv\.rv-in\[data-rv\] \{ animation: none !important; -webkit-mask: none !important; mask: none !important;/);
 });
