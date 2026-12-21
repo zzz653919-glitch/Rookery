@@ -1,4 +1,4 @@
-// Profile Frames motion (Settings → Profile frames): when and how each part of the collection is built, and the
+// Profile Frames motion (Profile → Profile frames): when and how each part of the collection is built, and the
 // animations for the changes the server reports: a frame unlocked, a season or holiday opened or ended, a leaderboard
 // frame switched on or off, a frame chosen. The look lives in css/frames-motion.css, loaded with the collection.
 //
@@ -409,7 +409,7 @@ export function announceFrames(changes, frames, { first = 600 } = {}) {
 // Once per visit, a little after start-up: the server's frame statuses are compared with what the player was told.
 export async function checkFrameNews() {
   const key = 'rk_frame_news:' + (net.user?.id || '');
-  if (!net.user || !net.available || sessionStorage.getItem(key) || /\/settings/.test(location.pathname)) return;
+  if (!net.user || !net.available || sessionStorage.getItem(key) || /\/profile\/?$/.test(location.pathname)) return;
   sessionStorage.setItem(key, '1');
   let d;
   try { d = await get('/api/frames'); } catch { return; }

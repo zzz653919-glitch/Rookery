@@ -17,7 +17,7 @@ import { net as account, logout, post, get, put, del } from '../net.js';
 import * as push from '../push.js';
 import { openAuth } from '../auth-ui.js';
 import { avatarHtml } from '../ui/user.js';
-import { mountFrameCollection, mountPrivacy } from '../ui/frame-collection.js';
+import { mountPrivacy } from '../ui/frame-collection.js';
 import { themeState, restoreStandardBoard, showThemeAgain } from '../site-theme.js';
 
 // Seasonal & holiday chessboard: on for everybody by date; a player can restore the standard board for themselves
@@ -54,6 +54,8 @@ function boardSwatch(bt) {
 }
 
 export function mount(root, { navigate }) {
+  // Profile Frames moved to the profile page: an old link or bookmark to them here opens them there
+  if (new URLSearchParams(location.search).get('section') === 'frames') { setTimeout(() => navigate('/profile?section=frames', { replace: true }), 0); return; }
   let board = null, disposed = false, scrolled = false;
 
   function render() {
@@ -101,15 +103,14 @@ export function mount(root, { navigate }) {
           </section>
         </div>
       </div>
-      ${account.user ? `<section class="card stack" id="frames" aria-labelledby="h-frames" style="margin-top:16px"><h3 id="h-frames">${icon('star', 18)} ${t('Profile Frames')}</h3><div id="frames-box"><p class="muted small">${t('Loading…')}</p></div></section>
-      <section class="card stack" id="privacy" aria-labelledby="h-priv" style="margin-top:16px"><h3 id="h-priv">${icon('lock', 18)} ${t('Profile privacy')}</h3><div id="priv-box" class="stack"><p class="muted small">${t('Loading…')}</p></div></section>` : ''}`;
+      ${account.user ? `<section class="card stack" id="privacy" aria-labelledby="h-priv" style="margin-top:16px"><h3 id="h-priv">${icon('lock', 18)} ${t('Profile privacy')}</h3><div id="priv-box" class="stack"><p class="muted small">${t('Loading…')}</p></div></section>` : ''}`;
     bind();
     mountPreview();
     if (account.user) {
       notifications(); devices();
-      const fb = root.querySelector('#frames-box'), pb = root.querySelector('#priv-box');
+      const pb = root.querySelector('#priv-box');
       const want = new URLSearchParams(location.search).get('section');
-      Promise.all([mountFrameCollection(fb), mountPrivacy(pb)]).then(() => { if (!disposed && want && !scrolled) { scrolled = true; root.querySelector('#' + want)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
+      mountPrivacy(pb).then(() => { if (!disposed && want && !scrolled) { scrolled = true; root.querySelector('#' + want)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
     }
   }
 

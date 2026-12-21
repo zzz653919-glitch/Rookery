@@ -185,3 +185,6 @@
 .fc-tab-ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 99px; background: var(--key-bg, var(--accent)); pointer-events: none; }
 .fc-tabs.ready .fc-tab-ind { transition: transform .3s cubic-bezier(.2, .8, .25, 1), width .3s cubic-bezier(.2, .8, .25, 1); }
 .fc-group { scroll-margin-top: 84px; }
+/* the collection on the player's own profile page: the button at the top of the page and old links scroll to it, clear of the top bar */
+.cp-frames { scroll-margin-top: 16px; }
+@media (max-width: 900px) { .cp-frames { scroll-margin-top: 84px; } }

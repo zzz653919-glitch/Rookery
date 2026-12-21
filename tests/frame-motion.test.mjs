@@ -148,7 +148,27 @@ test('frame motion: the same motions on every page', () => {
     assert.ok(css.includes(sel), sel);
   assert.match(mo, /function segments\(scope\)/);
   assert.match(mo, /\.observe\(g, \{ subtree: true, childList: true, attributes: true, attributeFilter: \['aria-pressed', 'class', 'aria-current'\] \}\)/);
-  // frame news once per visit, a little after start-up, never on the settings page itself
+  // frame news once per visit, a little after start-up, never on the player's own profile (where the collection is)
   assert.match(read('js/social.js'), /if \(net\.user\) setTimeout\(checkFrameNews, 4000\);/);
-  assert.match(js, /sessionStorage\.getItem\(key\) \|\| \/\\\/settings\/\.test\(location\.pathname\)/);
+  assert.match(js, /sessionStorage\.getItem\(key\) \|\| \/\\\/profile\\\/\?\$\/\.test\(location\.pathname\)/);
+});
+
+test('Profile Frames: only on the player\'s own profile page, no copy left in Settings, old links still arrive', () => {
+  const profile = read('js/views/profile.js'), settings = read('js/views/settings.js');
+  // the collection is mounted from the profile page, for the player's own profile only, and from nowhere else
+  assert.match(profile, /import \{ mountFrameCollection \} from '\.\.\/ui\/frame-collection\.js';/);
+  assert.match(profile, /\$\{isMe \? framesHtml : ''\}/);
+  assert.match(profile, /if \(isMe\) \{[\s\S]*mountFrameCollection\(box\)/);
+  assert.doesNotMatch(settings, /mountFrameCollection|frames-box|id="frames"|h-frames/);
+  for (const f of ['js/app.js', 'js/views/home.js', 'js/views/settings.js', 'js/social.js']) assert.doesNotMatch(read(f), /mountFrameCollection/, f);
+  // no link sends players to the old place; one that still does (a bookmark) opens the profile at the frames
+  for (const f of ['js/views/profile.js', 'js/social.js', 'js/ui/frame-collection.js', 'js/ui/frame-motion.js']) assert.doesNotMatch(read(f), /settings\?section=frames/, f);
+  assert.match(settings, /get\('section'\) === 'frames'\) \{ setTimeout\(\(\) => navigate\('\/profile\?section=frames', \{ replace: true \}\)/);
+  assert.match(profile, /get\('section'\) === 'frames'\) toFrames\(\)/);
+  // privacy stays in Settings
+  assert.match(settings, /mountPrivacy\(pb\)/);
+  // the picture at the top of the profile follows the frame chosen or switched on / off
+  assert.match(fc, /dispatchEvent\(new CustomEvent\('mateo:frame', \{ detail: \{ frame: r\.frame \} \}\)\)/);
+  assert.match(profile, /addEventListener\('mateo:frame', onFrame\)/);
+  assert.match(profile, /return \(\) => off\(\);/);
 });

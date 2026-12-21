@@ -61,7 +61,7 @@ function picture(id, style = '', imgStyle = '') {
   return `<picture class="avf-pic"${style}><source srcset="${IMG_BASE}${id}.avif" type="image/avif"><img src="${IMG_BASE}${id}.png" alt="" loading="lazy" decoding="async" draggable="false"${imgStyle}></picture>`;
 }
 
-// Order and groups of the collection (Settings → Profile frames).
+// Order and groups of the collection (Profile → Profile frames).
 export const FRAME_GROUPS = [
   ['rating', 'Rating Rewards'], ['rank', 'Leaderboard Rewards'], ['special', 'Special Achievements'], ['season', 'Seasons & Holidays'],
 ];

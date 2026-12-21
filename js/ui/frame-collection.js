@@ -1,4 +1,4 @@
-// Settings → Profile Frames (the collection, grouped into rating, leaderboard, special and seasonal frames) and
+// Profile → Profile Frames (the collection, grouped into rating, leaderboard, special and seasonal frames) and
 // Settings → Profile privacy. What is unlocked comes from the server; picking a frame asks the server, which refuses
 // a locked one.
 import { esc, icon, toast } from './dom.js';
@@ -188,6 +188,7 @@ export async function mountFrameCollection(box) {
       data.selected = r.frame; preview = r.frame; if (net.user) net.user.frame = r.frame;
       frameToast(r.frame ? t('Frame saved') : t('Frame removed'), { frame: r.frame });
       refreshRatings().then(() => fm.reattach()); // the account card and the top bar pick up the frame
+      dispatchEvent(new CustomEvent('mateo:frame', { detail: { frame: r.frame } })); // and the profile picture above
       busy = false;
       drawTop(); redraw(before);
       fm.selected(redraw(r.frame));
@@ -216,7 +217,7 @@ export async function mountFrameCollection(box) {
       drawTop();
     }
     announceFrames(frameNews(data.frames), data.frames, { first: 1400 });
-    if (changes.some((c) => c.id === data.selected)) refreshRatings().then(() => fm.reattach());
+    if (changes.some((c) => c.id === data.selected)) refreshRatings().then(() => { fm.reattach(); dispatchEvent(new CustomEvent('mateo:frame', { detail: { frame: net.user?.frame ?? null } })); });
   }
   function watch() {
     const onVis = () => { if (!box.isConnected) return unwatch(); if (document.visibilityState === 'visible' && Date.now() - lastFetch > 20000) refresh(false); };

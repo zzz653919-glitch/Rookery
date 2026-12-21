@@ -1,5 +1,7 @@
 // Chess Profile 2.0: avatar with frame, overall rating and place, badges, statistics, rating history charts, performance
 // by colour, time control and opening, recent games (opened in the Game Library), achievements and learning progress.
+// On the player's own profile: the Profile Frames collection (js/ui/frame-collection.js), the only place frames are
+// previewed, chosen and switched off; /profile?section=frames opens the page at it.
 // Everything comes from the server (server/profiles.mjs), which leaves out what the player keeps private.
 import { esc, icon, modal, toast, emptyState, loader, progressBar } from '../ui/dom.js';
 import { avatarHtml, flag, presetAvatar, PRESET_COUNT, COUNTRIES } from '../ui/user.js';
@@ -12,6 +14,7 @@ import { LESSONS } from '../data/lessons.js';
 import { ACHIEVEMENTS, puzzleAccuracy } from '../progress.js';
 import { LEVELS } from '../data/levels.js';
 import { TIER_LABEL } from '../ui/frames.js';
+import { mountFrameCollection } from '../ui/frame-collection.js';
 import { resultText, tcLabel } from './game.js';
 
 const CATS = [['bullet', 'Bullet', 'bolt'], ['blitz', 'Blitz', 'flame'], ['rapid', 'Rapid', 'clock'], ['classical', 'Classical', 'crown'], ['puzzle', 'Puzzles', 'puzzle']];
@@ -99,16 +102,17 @@ export async function mount(root, { params, navigate }) {
       <div class="cp-chips" id="rh-cat" style="margin-bottom:10px"></div><div id="rh-chart"></div>
       <div class="muted small" style="margin-top:12px">${t('Daily rating changes (30 days)')}</div><div class="cp-days" id="rh-days"></div></section>` : `<section class="card"><h3>${t('Rating history')}</h3>${hiddenNote('history')}</section>`;
 
+  const framesHtml = `<section class="card stack cp-frames" id="frames" aria-labelledby="h-frames"><div class="cp-section-title"><h3 id="h-frames">${icon('star', 18)} ${t('Profile Frames')}</h3></div><div id="frames-box"><p class="muted small">${t('Loading…')}</p></div></section>`;
   root.innerHTML = `
     <section class="card cp-head"><div class="ph-avatar">${avatarHtml(u, u.frame ? 124 : 104)}${isMe ? `<button class="ph-cam" id="cam" type="button" aria-label="${t('Change profile picture')}" title="${t('Change profile picture')}">${icon('upload', 16)}</button>` : ''}</div>
       <div class="ph-main"><h1 class="cp-name">${esc(u.username)} ${flag(u.country)} <span class="cp-id">ID ${H.playerId}</span></h1>
         <div class="cp-meta">${u.online ? `<span><i class="dot on"></i> ${t('Online')}</span>` : `<span><i class="dot"></i> ${t('Offline')}</span>`}<span>${t('Member since {date}', { date: since(u.createdAt) })}</span>${lv ? `<span class="chip good">${esc(t(lv.name))}</span>` : ''}</div>
         ${u.bio ? `<p style="margin:8px 0 0">${esc(u.bio)}</p>` : ''}<div class="cp-badges">${badges}</div></div>
       <div class="cp-rating"><b>${H.rating}</b><span>${t('Overall rating')}${H.rank ? ` · #${H.rank}` : ''}</span></div>
-      <div class="btn-row ph-actions">${isMe ? `<button class="btn" id="edit" type="button">${icon('gear', 16)} ${t('Edit profile')}</button><a class="btn" href="#/settings?section=frames">${icon('star', 16)} ${t('Profile frames')}</a><a class="btn" href="#/library">${icon('book', 16)} ${t('Game Library')}</a><button class="btn ghost" id="out" type="button">${icon('x', 16)} ${t('Sign out')}</button>`
+      <div class="btn-row ph-actions">${isMe ? `<button class="btn" id="edit" type="button">${icon('gear', 16)} ${t('Edit profile')}</button><button class="btn" id="to-frames" type="button" aria-controls="frames">${icon('star', 16)} ${t('Profile frames')}</button><a class="btn" href="#/library">${icon('book', 16)} ${t('Game Library')}</a><button class="btn ghost" id="out" type="button">${icon('x', 16)} ${t('Sign out')}</button>`
         : `${net.user ? (isFriend ? `<span class="chip good">${t('Friends')}</span>` : pending ? `<span class="chip">${t('Request sent')}</span>` : `<button class="btn primary" id="addf" type="button">${icon('users', 16)} ${t('Add friend')}</button>`) : ''}${net.user ? `<button class="btn ghost" id="rep" type="button">${icon('flag', 16)} ${t('Report')}</button>` : ''}`}</div></section>
     <div class="grid cols-5 ratings">${CATS.map(ratingCard).join('')}</div>
-    <div class="stack" style="margin-top:16px">${rankHtml}${statsHtml || `<section class="card"><h3>${t('Chess statistics')}</h3>${hiddenNote('stats')}</section>`}${historyHtml}</div>
+    <div class="stack" style="margin-top:16px">${rankHtml}${isMe ? framesHtml : ''}${statsHtml || `<section class="card"><h3>${t('Chess statistics')}</h3>${hiddenNote('stats')}</section>`}${historyHtml}</div>
     <div class="grid cols-2" style="align-items:start;margin-top:16px">
       <div class="stack">${recentHtml}${perfHtml || `<section class="card"><h3>${t('Chess performance')}</h3>${hiddenNote('openings')}</section>`}</div>
       <div class="stack">${learning}${isMe ? `<section class="card"><h3>${t('Who sees what')}</h3><p class="muted small">${t('Choose which parts of your profile other players can see.')}</p><a class="btn sm" href="#/settings?section=privacy">${icon('lock', 14)} ${t('Profile privacy')}</a></section>` : ''}</div>
@@ -120,7 +124,26 @@ export async function mount(root, { params, navigate }) {
   on('addf', async () => { try { await post('/api/friends/request', { username: u.username }); toast(t('Friend request sent'), 'good'); mount(root, { params, navigate }); } catch (e) { toast(t(e.message), 'bad'); } });
   on('rep', () => reportUser(u.username));
   if (pro.history) ratingHistory(root, pro.history);
-  return () => {};
+  let off = () => {};
+  if (isMe) {
+    const box = root.querySelector('#frames-box');
+    const toFrames = () => root.querySelector('#frames')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    on('to-frames', toFrames);
+    // the picture at the top of the page shows the frame as soon as one is chosen, switched off, won or lost
+    const onFrame = (e) => {
+      if (!root.isConnected) return off();
+      const ph = root.querySelector('.cp-head .ph-avatar'), old = ph?.querySelector('.avf, .avatar-img');
+      if (!old) return;
+      const frame = e.detail?.frame ?? null, tmp = document.createElement('div');
+      tmp.innerHTML = avatarHtml({ ...u, frame }, frame ? 124 : 104);
+      if (tmp.firstElementChild) old.replaceWith(tmp.firstElementChild);
+      u.frame = frame;
+    };
+    addEventListener('mateo:frame', onFrame);
+    off = () => removeEventListener('mateo:frame', onFrame);
+    mountFrameCollection(box).then(() => { if (root.isConnected && new URLSearchParams(location.search).get('section') === 'frames') toFrames(); });
+  }
+  return () => off();
 }
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
