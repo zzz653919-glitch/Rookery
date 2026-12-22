@@ -5,6 +5,7 @@ import { validateSettings } from '../validate.mjs';
 import { settingsNow } from '../content.mjs';
 import { DEFAULT_SETTINGS } from '../defaults.mjs';
 import { problemsError } from './util.mjs';
+import { checkNewApps } from '../store-check.mjs';
 
 export function register(router) {
   router.add('GET', '/api/admin/settings', async () => ({ settings: await settingsNow(), defaults: DEFAULT_SETTINGS }), { auth: true, perm: 'settings:read' });
@@ -20,6 +21,8 @@ export function register(router) {
     });
     if (!P.ok) throw problemsError(P);
     const before = await settingsNow();
+    await checkNewApps(P, before.apps, value.apps); // a newly published app must really be in its store
+    if (!P.ok) throw problemsError(P);
     const changed = Object.keys(value).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(value[k]));
     await tx(async () => { for (const k of changed) await setSetting(k, value[k], ctx.admin.username); });
     if (changed.length) await bumpContentVersion();

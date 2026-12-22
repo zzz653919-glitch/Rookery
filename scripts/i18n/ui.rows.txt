@@ -1319,7 +1319,6 @@ test account ||| test hisob ||| тестовый аккаунт
 signed out ||| kirilmagan ||| без входа
 Test accounts can only interact with other test accounts. ||| Test hisoblar faqat boshqa test hisoblar bilan muloqot qila oladi. ||| Тестовые аккаунты могут взаимодействовать только с другими тестовыми аккаунтами.
 Test accounts cannot take part in real tournaments. ||| Test hisoblar haqiqiy turnirlarda qatnasha olmaydi. ||| Тестовые аккаунты не могут участвовать в настоящих турнирах.
-
 Have a code? ||| Kodingiz bormi? ||| Есть код?
 Enter the code your friend gave you to join their game. ||| Do'stingiz bergan kodni yozing va uning o'yiniga qo'shiling. ||| Введите код, который дал друг, чтобы присоединиться к его партии.
 Join ||| Qo'shilish ||| Войти в игру
@@ -1553,7 +1552,6 @@ This app version cannot receive notifications. ||| Ilovaning bu versiyasi bildir
 The notification service is not available on this device. ||| Bu qurilmada bildirishnoma xizmati mavjud emas. ||| Служба уведомлений на этом устройстве недоступна.
 Mateo app ||| Mateo ilovasi ||| Приложение Mateo
 Browser ||| Brauzer ||| Браузер
-
 Your lessons, puzzles, achievements, games against the computer and board settings are saved with your account and follow you to all your devices. The engine choice and the offline cache stay on this device. ||| Darslar, boshqotirmalar, yutuqlar, kompyuterga qarshi o'yinlar va doska sozlamalari akkauntingiz bilan saqlanadi va barcha qurilmalaringizga o'tadi. Dvigatel tanlovi va oflayn kesh shu qurilmada qoladi. ||| Уроки, задачи, достижения, партии с компьютером и настройки доски сохраняются в аккаунте и доступны на всех ваших устройствах. Выбор движка и офлайн-кэш остаются на этом устройстве.
 Noir Marble ||| Qora marmar ||| Чёрный мрамор
 Lion's Gold ||| Sher oltini ||| Золото льва
@@ -1848,3 +1846,94 @@ Now available: {name} ||| Endi mavjud: {name} ||| Теперь доступна:
 {name}: the season is over. The frame stays in your collection and comes back with its season. ||| {name}: mavsum tugadi. Ramka kolleksiyangizda qoladi va mavsumi bilan qaytadi. ||| {name}: сезон завершён. Рамка остаётся в вашей коллекции и вернётся вместе со своим сезоном.
 Leaderboard frame active: {name} ||| Reyting jadvali ramkasi faol: {name} ||| Рамка таблицы лидеров активна: {name}
 Leaderboard frame paused: {name} ||| Reyting jadvali ramkasi to'xtatildi: {name} ||| Рамка таблицы лидеров приостановлена: {name}
+Download app ||| Ilovani yuklash ||| Скачать приложение
+Download ||| Yuklab olish ||| Скачать
+Footer ||| Sayt osti menyusi ||| Нижнее меню
+Phone, tablet, computer ||| Telefon, planshet, kompyuter ||| Телефон, планшет, компьютер
+Phone ||| Telefon ||| Телефон
+Tablet ||| Planshet ||| Планшет
+Android phone ||| Android telefon ||| телефона Android
+Android tablet ||| Android planshet ||| планшета Android
+this device ||| shu qurilma ||| этого устройства
+Your device ||| Qurilmangiz ||| Ваше устройство
+Mateo for {device} ||| Mateo — {device} uchun ||| Mateo для {device}
+Web app (PWA) ||| Veb-ilova (PWA) ||| Веб-приложение (PWA)
+Native app ||| Rasmiy ilova ||| Официальное приложение
+The official Mateo app from {store}. It is installed and updated by the store. ||| {store} do'konidagi rasmiy Mateo ilovasi. Uni do'konning o'zi o'rnatadi va yangilaydi. ||| Официальное приложение Mateo из {store}. Магазин сам устанавливает и обновляет его.
+The Mateo website installed as an app: its own icon and window, and puzzles and games against the computer without internet. It is not a download from an app store. ||| Bu — ilova sifatida o'rnatiladigan Mateo sayti: o'z belgisi va oynasi bo'ladi, boshqotirmalar va kompyuterga qarshi o'yinlar internetsiz ham ishlaydi. U ilovalar do'konidan yuklanmaydi. ||| Это сайт Mateo, установленный как приложение: своя иконка и окно, а задачи и игры с компьютером работают без интернета. Это не загрузка из магазина приложений.
+Open in {store} ||| {store} orqali ochish ||| Открыть в {store}
+Install ||| O'rnatish ||| Установить
+Your browser asks you to confirm. ||| Brauzer sizdan tasdiqlashni so'raydi. ||| Браузер попросит подтверждение.
+Mateo cannot be installed right now. Everything works here in the browser. ||| Hozir Mateo'ni o'rnatib bo'lmaydi. Hammasi shu yerda, brauzerda ishlaydi. ||| Сейчас установить Mateo нельзя. Всё работает здесь, в браузере.
+Not installed. You can do it any time with these steps: ||| O'rnatilmadi. Istalgan vaqtda quyidagi qadamlar bilan o'rnatishingiz mumkin: ||| Не установлено. Это можно сделать в любое время по этим шагам:
+Installing… ||| O'rnatilmoqda… ||| Установка…
+Your browser is installing Mateo. This window tells you when it is done. ||| Brauzer Mateo'ni o'rnatmoqda. Tugagach, shu oynada xabar beramiz. ||| Браузер устанавливает Mateo. Когда всё будет готово, это окно сообщит.
+Almost there ||| Deyarli tayyor ||| Почти готово
+The browser has not reported the end of the installation. Look for the Mateo icon on your home screen or in the list of apps. ||| Brauzer o'rnatish tugagani haqida xabar bermadi. Bosh ekrandan yoki ilovalar ro'yxatidan Mateo belgisini qidiring. ||| Браузер не сообщил о завершении установки. Поищите значок Mateo на главном экране или в списке приложений.
+Mateo is installed ||| Mateo o'rnatildi ||| Mateo установлен
+You are in the Mateo app ||| Siz Mateo ilovasidasiz ||| Вы в приложении Mateo
+Nothing to install here. Scan the code to open Mateo on another device. ||| Bu yerda o'rnatish shart emas. Mateo'ni boshqa qurilmada ochish uchun kodni skanerlang. ||| Здесь ничего устанавливать не нужно. Отсканируйте код, чтобы открыть Mateo на другом устройстве.
+Mateo is running as an app ||| Mateo ilova sifatida ochilgan ||| Mateo открыт как приложение
+It is already installed on this device. Scan the code to open Mateo on another one. ||| U bu qurilmaga allaqachon o'rnatilgan. Boshqasida ochish uchun kodni skanerlang. ||| На этом устройстве он уже установлен. Отсканируйте код, чтобы открыть Mateo на другом.
+Mateo is already installed ||| Mateo allaqachon o'rnatilgan ||| Mateo уже установлен
+Open app ||| Ilovani ochish ||| Открыть приложение
+Removed it? Install again ||| O'chirib yubordingizmi? Qayta o'rnating ||| Удалили? Установите снова
+Or install the web app (PWA) ||| Yoki veb-ilovani (PWA) o'rnating ||| Или установите веб-приложение (PWA)
+Open it from the list of apps on your computer, or from its icon in the Dock or the taskbar. ||| Uni kompyuterdagi ilovalar ro'yxatidan yoki Dock yoxud vazifalar panelidagi belgisidan oching. ||| Откройте его из списка приложений компьютера или по значку в Dock либо на панели задач.
+Open it with the Mateo icon on your home screen. ||| Uni bosh ekrandagi Mateo belgisi orqali oching. ||| Откройте его значком Mateo на главном экране.
+QR code: the Mateo download page ||| QR kod: Mateo yuklab olish sahifasi ||| QR-код: страница загрузки Mateo
+Another device? ||| Boshqa qurilmadami? ||| Другое устройство?
+Scan the code with its camera: the page there shows the right way for that device. ||| Kodni o'sha qurilma kamerasi bilan skanerlang: ochilgan sahifa unga mos usulni ko'rsatadi. ||| Отсканируйте код его камерой: страница покажет подходящий для него способ.
+Copy the link ||| Havolani nusxalash ||| Скопировать ссылку
+Install on another device ||| Boshqa qurilmaga o'rnatish ||| Установить на другое устройство
+This page is open inside another app. On iPhone and iPad, install Mateo from Safari. ||| Bu sahifa boshqa ilova ichida ochilgan. iPhone va iPad'da Mateo Safari orqali o'rnatiladi. ||| Страница открыта внутри другого приложения. На iPhone и iPad установите Mateo через Safari.
+On iPhone and iPad, install Mateo from Safari. ||| iPhone va iPad'da Mateo Safari orqali o'rnatiladi. ||| На iPhone и iPad установите Mateo через Safari.
+This page is open inside another app, which cannot install Mateo. Chrome can. ||| Bu sahifa boshqa ilova ichida ochilgan, u Mateo'ni o'rnata olmaydi. Chrome esa o'rnata oladi. ||| Страница открыта внутри другого приложения, которое не может установить Mateo. Chrome может.
+This browser cannot install web apps. You can keep playing here, or install Mateo from another browser. ||| Bu brauzer veb-ilovalarni o'rnata olmaydi. Shu yerda o'ynashda davom etishingiz yoki Mateo'ni boshqa brauzerdan o'rnatishingiz mumkin. ||| Этот браузер не умеет устанавливать веб-приложения. Можно играть здесь или установить Mateo из другого браузера.
+Tap “•••” next to the address bar ||| Manzil qatori yonidagi “•••” tugmasini bosing ||| Нажмите “•••” рядом с адресной строкой
+Tap “Share” ||| “Поделиться” (Share) ni bosing ||| Нажмите “Поделиться”
+Tap “Share” at the bottom of the screen ||| Ekran pastidagi “Поделиться” (Share) ni bosing ||| Нажмите “Поделиться” внизу экрана
+Tap “Share” at the top of the screen ||| Ekran tepasidagi “Поделиться” (Share) ni bosing ||| Нажмите “Поделиться” вверху экрана
+Scroll down and tap “Add to Home Screen” ||| Pastga suring va “На экран «Домой»” (Add to Home Screen) ni bosing ||| Прокрутите вниз и нажмите “На экран «Домой»”
+Choose “Add to Home Screen” ||| “На экран «Домой»” (Add to Home Screen) ni tanlang ||| Выберите “На экран «Домой»”
+Leave “Open as Web App” on and tap “Add” ||| “Open as Web App” yoqilgan holda “Добавить” (Add) ni bosing ||| Оставьте переключатель веб-приложения (“Open as Web App”) включённым и нажмите “Добавить”
+Tap “Add” ||| “Добавить” (Add) ni bosing ||| Нажмите “Добавить”
+Click “Add” ||| “Добавить” (Add) tugmasini bosing ||| Нажмите кнопку “Добавить”
+Copy the link below ||| Pastdagi havolani nusxalang ||| Скопируйте ссылку ниже
+Open “Safari” and paste the link into the address bar ||| “Safari”'ni ochib, havolani manzil qatoriga qo'ying ||| Откройте “Safari” и вставьте ссылку в адресную строку
+Open “Chrome” and paste the link into the address bar ||| “Chrome”'ni ochib, havolani manzil qatoriga qo'ying ||| Откройте “Chrome” и вставьте ссылку в адресную строку
+Press “Download app” there ||| U yerda “Ilovani yuklash” tugmasini bosing ||| Нажмите там “Скачать приложение”
+Tap “⋮” in the top right corner ||| Yuqori o'ng burchakdagi “⋮” ni bosing ||| Нажмите “⋮” в правом верхнем углу
+Choose “Add to Home screen” ||| “Добавить на главный экран” (Add to Home screen) ni tanlang ||| Выберите “Добавить на главный экран”
+Tap “Install” ||| “Установить” (Install) ni bosing ||| Нажмите “Установить”
+Click “Install” ||| “Установить” (Install) tugmasini bosing ||| Нажмите кнопку “Установить”
+Tap “☰” at the bottom of the screen ||| Ekran pastidagi “☰” ni bosing ||| Нажмите “☰” внизу экрана
+Choose “Add to”, then “Home screen” ||| “Add to” (qo'shish), so'ng “Home screen” (bosh ekran) ni tanlang ||| Выберите пункт добавления страницы (“Add to”), затем “Главный экран”
+Confirm with “Add” ||| “Добавить” (Add) bilan tasdiqlang ||| Подтвердите кнопкой “Добавить”
+Tap “⋮” to open the menu ||| Menyuni ochish uchun “⋮” ni bosing ||| Нажмите “⋮”, чтобы открыть меню
+Choose “Add app to Home screen” or “Install” ||| “Add app to Home screen” yoki “Install” bandini tanlang ||| Выберите добавление на главный экран (“Add app to Home screen”) или “Установить”
+Open the browser menu ||| Brauzer menyusini oching ||| Откройте меню браузера
+Choose “Add to Home screen” or “Install app” ||| “Добавить на главный экран” (Add to Home screen) yoki “Установить приложение” (Install app) ni tanlang ||| Выберите “Добавить на главный экран” или “Установить приложение”
+No such item? Copy the link below and open it in “Chrome” ||| Bunday band yo'qmi? Pastdagi havolani nusxalab, “Chrome”'da oching ||| Нет такого пункта? Скопируйте ссылку ниже и откройте её в “Chrome”
+Click the install icon at the right end of the address bar, or open the “⋮” menu ||| Manzil qatorining o'ng chetidagi o'rnatish belgisini bosing yoki “⋮” menyusini oching ||| Нажмите значок установки справа в адресной строке или откройте меню “⋮”
+In the menu choose “Cast, save, and share”, then “Install page as app” ||| Menyuda “Cast, save, and share”, so'ng “Install page as app” (sahifani ilova sifatida o'rnatish) ni tanlang ||| В меню выберите “Трансляция, сохранение и отправка” (Cast, save, and share), затем установку страницы как приложения (“Install page as app”)
+Open the “⋯” menu in the top right corner ||| Yuqori o'ng burchakdagi “⋯” menyusini oching ||| Откройте меню “⋯” в правом верхнем углу
+Choose “Apps”, then “Install this site as an app” ||| “Приложения” (Apps), so'ng “Install this site as an app” (saytni ilova sifatida o'rnatish) ni tanlang ||| Выберите “Приложения”, затем установку этого сайта как приложения (“Install this site as an app”)
+In the menu bar at the top open “File” ||| Tepadagi menyu qatorida “Файл” (File) ni oching ||| В строке меню вверху откройте “Файл”
+Choose “Add to Dock” ||| “Добавить в Dock” (Add to Dock) ni tanlang ||| Выберите “Добавить в Dock”
+Click the web apps icon at the right end of the address bar ||| Manzil qatorining o'ng chetidagi veb-ilovalar belgisini bosing ||| Нажмите значок веб-приложений справа в адресной строке
+Add Mateo to the taskbar ||| Mateo'ni vazifalar paneliga qo'shing ||| Добавьте Mateo на панель задач
+Open Mateo from the taskbar or the Start menu ||| Mateo'ni vazifalar panelidan yoki «Пуск» (Start) menyusidan oching ||| Открывайте Mateo с панели задач или из меню «Пуск»
+Open it in “Chrome” or “Edge” ||| Uni “Chrome” yoki “Edge”'da oching ||| Откройте её в “Chrome” или “Edge”
+Mateo on all your devices ||| Mateo barcha qurilmalaringizda ||| Mateo на всех ваших устройствах
+One account everywhere ||| Hamma joyda bitta akkaunt ||| Один аккаунт везде
+Sign in with the same account ||| O'sha akkaunt bilan kiring ||| Входите в тот же аккаунт
+A phone, a tablet and a computer all open the same profile. There is no separate account for each device. ||| Telefon, planshet va kompyuterda bitta profil ochiladi. Har bir qurilma uchun alohida akkaunt kerak emas. ||| Телефон, планшет и компьютер открывают один профиль. Отдельный аккаунт для каждого устройства не нужен.
+Everything moves with you ||| Hammasi siz bilan birga ||| Всё всегда с вами
+Online games, rating, friends, achievements, lessons and settings are kept in your account. ||| Onlayn o'yinlar, reyting, do'stlar, yutuqlar, darslar va sozlamalar akkauntingizda saqlanadi. ||| Онлайн-партии, рейтинг, друзья, достижения, уроки и настройки хранятся в вашем аккаунте.
+Without internet too ||| Internetsiz ham ||| И без интернета
+Puzzles and games against the computer work offline and sync later. ||| Boshqotirmalar va kompyuterga qarshi o'yinlar oflayn ishlaydi va keyin sinxronlanadi. ||| Задачи и игры с компьютером работают офлайн и синхронизируются позже.
+A new version of Mateo is ready ||| Mateo'ning yangi versiyasi tayyor ||| Готова новая версия Mateo
+Your progress is saved. ||| Natijalaringiz saqlangan. ||| Ваш прогресс сохранён.
+Update ||| Yangilash ||| Обновить
+Later ||| Keyinroq ||| Позже

@@ -54,6 +54,8 @@ config.google = {
   jwksUrl: (mock && env.ROOKERY_GOOGLE_JWKS_URL) || 'https://www.googleapis.com/oauth2/v3/certs',
   issuers: (mock && env.ROOKERY_GOOGLE_ISSUER) ? [env.ROOKERY_GOOGLE_ISSUER] : ['https://accounts.google.com', 'accounts.google.com'],
 };
+// Before an app is marked as published its store page is asked for. Tests answer in the stores' place.
+config.storeCheckMock = (mock && env.ROOKERY_STORE_CHECK_URL) || '';
 config.adminAuthReady = () => !!(config.adminEmail && config.google.clientId && config.google.clientSecret);
 config.dbFile = join(config.dataDir, 'rookery.db');
 config.uploadDir = join(config.dataDir, 'uploads');

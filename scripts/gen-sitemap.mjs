@@ -14,7 +14,7 @@ const LANGS = ['uz', 'ru', 'en'];
 const today = new Date().toISOString().slice(0, 10);
 
 const SECTIONS = ['/', '/play', '/play/computer', '/play/online', '/play/local', '/puzzles', '/learn', '/openings', '/endgames',
-  '/analysis', '/world', '/news', '/tournaments', '/leaderboard', '/watch'];
+  '/analysis', '/world', '/news', '/tournaments', '/leaderboard', '/watch', '/download'];
 const pages = [
   ...SECTIONS,
   ...LESSONS.map((l) => `/learn/${encodeURIComponent(l.id)}`),

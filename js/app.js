@@ -20,6 +20,8 @@ import { applyBundledTranslations, preloadBundledTranslations } from './i18n/con
 import { go, appPath, startRouter } from './url.js';
 import { routeMeta } from './page-meta.js';
 import { startMotion, enterView, leaveView } from './ui/motion.js';
+import { startInstall } from './install/state.js';
+import { watchUpdates } from './install/updates.js';
 
 // labels are English dictionary keys, translated where they are displayed
 const NAV = [
@@ -61,13 +63,14 @@ const VIEWS = {
   puzzles: () => import('./views/puzzles.js'),
   progress: () => import('./views/progress.js'),
   settings: () => import('./views/settings.js'),
+  download: () => import('./views/download.js'),
   welcome: () => import('./views/welcome.js'),
   test: () => import('./views/placement.js'),
 };
 const FOCUS_ROUTES = new Set(['welcome', 'test']);
 // Pages that work without a connection (they run on this device). Every other page needs the server: while offline it
 // shows a short "needs the internet" card instead of a broken page, and opens by itself when the connection is back.
-const OFFLINE_VIEWS = new Set(['home', 'welcome', 'test', 'play', 'computer', 'local', 'puzzles', 'learn', 'lesson', 'openings', 'endgames', 'analysis', 'library', 'progress', 'settings']);
+const OFFLINE_VIEWS = new Set(['home', 'welcome', 'test', 'play', 'computer', 'local', 'puzzles', 'learn', 'lesson', 'openings', 'endgames', 'analysis', 'library', 'progress', 'settings', 'download']);
 // Pages left alone when the connection comes back (a game or an exercise in progress); the others are drawn again
 // with the server's data.
 const KEEP_ON_RECONNECT = new Set(['computer', 'local', 'analysis', 'puzzles', 'openings', 'endgames', 'test', 'welcome', 'game', 'stream']);
@@ -131,8 +134,9 @@ function updateBadges() {
 
 function moreSheet() {
   const m = modal(`<h2>${t('Menu')}</h2><div class="more-grid">${NAV.filter((n) => !n.main && n.id !== 'home').map((n) => `<a class="more-item" href="#/${n.id}" data-close>${icon(n.icon, 24)}<span>${t(n.label)}</span></a>`).join('')}</div>
+    ${downloadLink('block dl-sheet')}
     <div class="row spread" style="margin-top:14px">${langSelect('lang-sel-sheet')}<button class="btn" id="sheet-theme" type="button"></button></div>`);
-  m.el.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => m.close()));
+  m.el.querySelectorAll('[data-close], [data-install]').forEach((a) => a.addEventListener('click', () => m.close()));
   const tb = m.el.querySelector('#sheet-theme'); const dark = store.get('settings').theme === 'dark';
   tb.innerHTML = `${icon(dark ? 'sun' : 'moon', 18)} ${dark ? t('Light theme') : t('Dark theme')}`; tb.onclick = async () => { await toggleTheme(); m.close(); };
   m.el.querySelector('#lang-sel-sheet').onchange = (e) => changeLanguage(e.target.value);
@@ -163,6 +167,24 @@ async function refreshAdminLinks(force = false) {
   document.querySelectorAll('.admin-link').forEach((a) => { a.hidden = !admin; });
 }
 
+// The Download button: a link to /download that opens the install window in place (js/ui/install.js, loaded when used).
+const downloadLink = (cls = '', short = false) => `<a class="btn dl-btn ${cls}" href="#/download" data-install ${short ? `aria-label="${t('Download app')}" title="${t('Download app')}"` : ''}><span class="dl-ic" aria-hidden="true"><i></i>${icon('download', 18)}</span>${short ? '' : `<span class="dl-t">${t('Download app')}</span>`}</a>`;
+function bindDownload() {
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest?.('[data-install]');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (parseRoute().name === 'download') { setDrawer(false); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (a.classList.contains('is-busy')) return;
+    a.classList.add('is-busy'); a.setAttribute('aria-busy', 'true');
+    try { await (await import('./ui/install.js')).openInstaller(); } catch (err) { console.warn(err); navigate('/download'); } finally { a.classList.remove('is-busy'); a.removeAttribute('aria-busy'); }
+  });
+}
+const siteFooter = () => `<footer class="site-foot" id="site-foot"><div class="sf-rank" aria-hidden="true"></div><div class="sf-in">
+      <a class="sf-brand" href="#/home">${LOGO.replace('id="lg"', 'id="lg-foot"').replace('url(#lg)', 'url(#lg-foot)')}<span><b>Mateo</b><small>${t('Chess platform')}</small></span></a>
+      <nav aria-label="${t('Footer')}">${['play', 'learn', 'puzzles', 'world', 'leaderboard'].map((id) => NAV.find((n) => n.id === id)).map((n) => `<a href="#/${n.id}">${t(n.label)}</a>`).join('')}</nav>
+      <div class="sf-app"><small>${t('Phone, tablet, computer')}</small>${downloadLink()}</div></div></footer>`;
+
 function buildShell() {
   const app = appEl();
   app.hidden = false;
@@ -171,6 +193,7 @@ function buildShell() {
     <aside class="sidebar" id="sidebar" aria-label="${t('Main')}">
       <a class="brand" href="#/home" aria-label="${t('Mateo home')}">${LOGO}<div><div class="brand-name">Mateo</div><div class="brand-sub">${t('Chess platform')}</div></div></a>
       <a class="btn primary lg block play-cta" href="#/play">${icon('play', 20)} ${t('Play chess')}</a>
+      ${downloadLink('block dl-side')}
       <nav class="nav" aria-label="${t('Primary')}">${NAV.map((n) => item(n, 20)).join('')}</nav>
       <div class="sidebar-foot">
         <div id="user-box"></div>
@@ -185,16 +208,19 @@ function buildShell() {
         <a class="brand" href="#/home">${LOGO_TOP}<div class="brand-name">Mateo</div></a>
         <div class="grow"></div>
         <a class="btn sm ghost admin-link" href="/admin/" hidden>${t('Admin')}</a>
+        ${downloadLink('icon-btn ghost dl-top', true)}
         <div id="top-user"></div>
         <button class="btn icon-btn ghost" id="theme-btn-m" type="button" aria-label="${t('Switch theme')}"></button>
       </header>
       <main id="view" tabindex="-1"></main>
+      ${siteFooter()}
     </div>
     <div class="nav-scrim" id="nav-scrim" hidden></div>
     <nav class="bottomnav" aria-label="${t('Primary mobile')}">
       ${NAV.filter((n) => n.id === 'home' || n.main).map((n) => item(n, 22)).join('')}
       <button type="button" id="more-btn" data-nav="more">${icon('menu', 22)}<span>${t('More')}</span><i class="nav-badge" data-badge="friends" hidden></i></button>
     </nav>`;
+  bindDownload();
   $('#theme-btn').onclick = $('#theme-btn-m').onclick = toggleTheme;
   $('#lang-sel').onchange = (e) => changeLanguage(e.target.value);
   $('#more-btn').onclick = moreSheet;
@@ -451,6 +477,7 @@ async function boot() {
   installErrorReporting();
   try { if (!sessionStorage.getItem('rk_visit')) { sessionStorage.setItem('rk_visit', '1'); track('visit', null, getLang()); } } catch { /* storage blocked */ }
   applyTheme();
+  startInstall();
   buildShell();
   startMotion();
   startSiteTheme();
@@ -462,6 +489,7 @@ async function boot() {
   startRouter(route);
   await route();
   closeSplash().then(() => setTimeout(showAuthPrompt, 600));
+  watchUpdates(registerSW);
   registerSW();
   if (store.mode === 'memory') toast(t('Storage is unavailable in this browser — progress will not be saved.'), 'bad');
 }

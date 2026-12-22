@@ -1,6 +1,7 @@
 // Safe defaults for every admin-managed setting, derived from the bundled app so a fresh install behaves exactly like before.
 import { LEVELS as ENGINE_LEVELS } from '../js/chess/engine.js';
 import { LEVELS as LEARN_LEVELS, SKILLS } from '../js/data/levels.js';
+import { DEFAULT_APPS } from '../js/install/device.js';
 
 export { SKILLS };
 // Skill tags a lesson may carry (the bundled curriculum also uses 'forks' and 'pins').
@@ -64,4 +65,6 @@ export const DEFAULT_SETTINGS = {
   appearance: { defaultTheme: 'dark', coords: true, animations: true, highlightMoves: true },
   // Largest profile picture a player may choose (the page shrinks it before sending, the server checks it again).
   uploads: { avatarMaxMB: 5 },
+  // The Download button: web app on / off, native apps (published + store address), messages and instructions.
+  apps: DEFAULT_APPS,
 };

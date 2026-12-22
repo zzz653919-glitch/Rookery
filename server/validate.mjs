@@ -2,6 +2,7 @@
 // Chess positions and moves are validated with the same rules library the player site uses.
 import { Chess } from '../js/chess/rules.js';
 import { DEFAULT_SETTINGS, LEARN_LEVEL_IDS, SKILLS, LESSON_SKILLS } from './defaults.mjs';
+import { PLATFORMS, APP_LANGS, NOTE_GROUPS, storeOf } from '../js/install/device.js';
 
 export class Problems {
   constructor() { this.list = []; }
@@ -433,6 +434,30 @@ export function validateSettings(input, { boardThemeIds, pieceSetIds, categoryUs
   const up = pick('uploads') || {};
   only(P, 'uploads', up, ['avatarMaxMB']);
   v.uploads = { avatarMaxMB: num(P, 'uploads.avatarMaxMB', up.avatarMaxMB, 0.5, 10) };
+
+  // apps: a native app can only be published with an address that is an app page in a known store (whether the page
+  // really exists is asked before saving, server/store-check.mjs)
+  const apps = pick('apps') || {};
+  only(P, 'apps', apps, ['pwa', ...PLATFORMS, 'notes', 'steps']);
+  only(P, 'apps.pwa', apps.pwa || {}, ['enabled']);
+  v.apps = { pwa: { enabled: apps.pwa?.enabled !== false } };
+  for (const p of PLATFORMS) {
+    const a = apps[p] || {};
+    only(P, `apps.${p}`, a, ['published', 'url']);
+    const url = str(P, `apps.${p}.url`, a.url, { max: 300 }), published = a.published === true;
+    if (published && !url) P.add(`apps.${p}.url`, 'Add the store address before marking the app as published.');
+    else if (url && !storeOf(p, url)) P.add(`apps.${p}.url`, 'This is not the address of an app page in a supported store.');
+    v.apps[p] = { published, url };
+  }
+  for (const [k, max] of [['notes', 300], ['steps', 900]]) {
+    const o = apps[k] || {};
+    only(P, `apps.${k}`, o, NOTE_GROUPS);
+    v.apps[k] = {};
+    for (const g of NOTE_GROUPS) {
+      only(P, `apps.${k}.${g}`, o[g] || {}, APP_LANGS);
+      v.apps[k][g] = Object.fromEntries(APP_LANGS.map((l) => [l, str(P, `apps.${k}.${g}.${l}`, o[g]?.[l], { max })]));
+    }
+  }
   return { P, value: v };
 }
 

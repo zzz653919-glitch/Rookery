@@ -1325,3 +1325,22 @@ No frame changes yet ||| Hali ramka o'zgarishlari yo'q ||| Изменений р
 Unlocks and losses of frames will be listed here. ||| Ramkalarning ochilishi va yo'qotilishi shu yerda ko'rinadi. ||| Здесь будут открытия и потери рамок.
 Seasonal frame ||| Mavsumiy ramka ||| Сезонная рамка
 Site theme dates: {name} ||| Sayt mavzusi sanalari: {name} ||| Даты темы сайта: {name}
+Apps and installation ||| Ilovalar va o'rnatish ||| Приложения и установка
+What the Download button offers. The web app (PWA) is the website itself installed by the browser. A native app appears only when it is marked as published with its real store address; the server checks the store page before saving. ||| “Ilovani yuklash” tugmasi nimani taklif qilishi. Veb-ilova (PWA) — brauzer o'rnatadigan saytning o'zi. Rasmiy ilova faqat “Chiqarilgan” deb belgilanib, haqiqiy do'kon manzili kiritilganda ko'rinadi; server saqlashdan oldin do'kon sahifasini tekshiradi. ||| Что предлагает кнопка «Скачать приложение». Веб-приложение (PWA) — это сам сайт, установленный браузером. Официальное приложение появляется, только если оно отмечено как опубликованное и указан настоящий адрес в магазине; перед сохранением сервер проверяет страницу магазина.
+Offer the web app (PWA) ||| Veb-ilovani (PWA) taklif qilish ||| Предлагать веб-приложение (PWA)
+Platform ||| Platforma ||| Платформа
+Store address ||| Do'kondagi manzil ||| Адрес в магазине
+Not published ||| Chiqarilmagan ||| Не опубликовано
+Not a store address ||| Do'kon manzili emas ||| Не адрес магазина
+iPhone and iPad ||| iPhone va iPad ||| iPhone и iPad
+Computers ||| Kompyuterlar ||| Компьютеры
+message and instructions ||| xabar va ko'rsatmalar ||| сообщение и инструкции
+Message in the install window (optional) ||| O'rnatish oynasidagi xabar (ixtiyoriy) ||| Сообщение в окне установки (необязательно)
+Own web app instructions, one step per line (empty: the built-in steps for each browser) ||| Veb-ilova uchun o'z ko'rsatmangiz, har qatorga bitta qadam (bo'sh bo'lsa: har bir brauzer uchun tayyor qadamlar) ||| Свои инструкции для веб-приложения, по шагу в строке (пусто: встроенные шаги для каждого браузера)
+Microsoft Store, GitHub releases or mateo.uz ||| Microsoft Store, GitHub releases yoki mateo.uz ||| Microsoft Store, GitHub releases или mateo.uz
+Mac App Store, GitHub releases or mateo.uz ||| Mac App Store, GitHub releases yoki mateo.uz ||| Mac App Store, GitHub releases или mateo.uz
+Snap Store, Flathub, GitHub releases or mateo.uz ||| Snap Store, Flathub, GitHub releases yoki mateo.uz ||| Snap Store, Flathub, GitHub releases или mateo.uz
+Add the store address before marking the app as published. ||| Ilovani “Chiqarilgan” deb belgilashdan oldin do'kon manzilini kiriting. ||| Сначала укажите адрес в магазине, затем отмечайте приложение как опубликованное.
+This is not the address of an app page in a supported store. ||| Bu — qo'llab-quvvatlanadigan do'kondagi ilova sahifasining manzili emas. ||| Это не адрес страницы приложения в поддерживаемом магазине.
+The store has no public app at this address. Publish the app first. ||| Bu manzilda do'konda ochiq ilova yo'q. Avval ilovani chiqaring. ||| По этому адресу в магазине нет опубликованного приложения. Сначала опубликуйте его.
+The store page could not be checked. Try again in a moment. ||| Do'kon sahifasini tekshirib bo'lmadi. Birozdan keyin qayta urinib ko'ring. ||| Не удалось проверить страницу магазина. Попробуйте ещё раз чуть позже.

@@ -3,6 +3,7 @@ import { tn } from '../i18n.js';
 import { get, put, post, can } from '../api.js';
 import { field, input, select, toggle, toast, confirmDialog, problemsBox, loadingState, errorState } from '../ui.js';
 import { LEVELS, SKILLS } from '../../../js/data/levels.js';
+import { PLATFORMS, NOTE_GROUPS, storeOf } from '../../../js/install/device.js';
 
 export async function mount(host, ctx) {
   host.replaceChildren(loadingState(6));
@@ -87,6 +88,29 @@ export async function mount(host, ctx) {
     h('p', { class: 'muted small', style: { margin: 0 } }, 'Players may upload JPG, PNG or WebP pictures up to this size. The site shrinks each picture and makes a thumbnail before saving it; the server checks every file again.'),
     h('div', { class: 'grid g3' }, field('Largest profile picture (MB)', num(S.uploads.avatarMaxMB, 0.5, 10, 0.5, (v) => { S.uploads.avatarMaxMB = v; }, 'Largest profile picture (MB)'), { hint: '0.5–10 MB · default 5 MB' })));
 
+  // ---- apps and installation (the Download button)
+  const AP = S.apps;
+  const APP_LABEL = { android: 'Android', ios: 'iPhone and iPad', windows: 'Windows', macos: 'macOS', linux: 'Linux' };
+  const APP_HINT = { android: 'https://play.google.com/store/apps/details?id=…', ios: 'https://apps.apple.com/…/id…', windows: 'Microsoft Store, GitHub releases or mateo.uz', macos: 'Mac App Store, GitHub releases or mateo.uz', linux: 'Snap Store, Flathub, GitHub releases or mateo.uz' };
+  const GROUP_LABEL = { android: 'Android', ios: 'iPhone and iPad', desktop: 'Computers' };
+  const appRow = (p) => {
+    const state = h('span');
+    const draw = () => { const st = AP[p].url ? storeOf(p, AP[p].url) : ''; state.replaceChildren(h('span', { class: 'badge ' + (AP[p].published && st ? 'good' : '') }, AP[p].url && !st ? 'Not a store address' : AP[p].published && st ? st : 'Not published')); };
+    draw();
+    return h('tr', null, h('td', null, h('strong', null, APP_LABEL[p])),
+      h('td', null, input({ type: 'url', value: AP[p].url, maxlength: 300, placeholder: APP_HINT[p], 'aria-label': APP_LABEL[p], style: { minWidth: '260px', width: '100%' }, oninput: (e) => { AP[p].url = e.target.value.trim(); draw(); }, ...dis })),
+      h('td', null, sw(AP[p].published, (v) => { AP[p].published = v; draw(); }, 'Published')), h('td', null, state));
+  };
+  const area = (o, l, max, rows) => h('textarea', { rows, maxlength: max, 'aria-label': l.toUpperCase(), oninput: (e) => { o[l] = e.target.value; }, ...dis }, o[l]);
+  const langs = (o, max, rows) => h('div', { class: 'grid g3' }, [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']].map(([l, name]) => field(name, area(o, l, max, rows))));
+  const appsCard = h('section', { class: 'card stack', id: 'apps' }, h('h3', null, 'Apps and installation'),
+    h('p', { class: 'muted small', style: { margin: 0 } }, 'What the Download button offers. The web app (PWA) is the website itself installed by the browser. A native app appears only when it is marked as published with its real store address; the server checks the store page before saving.'),
+    h('label', { class: 'row' }, sw(AP.pwa.enabled, (v) => { AP.pwa.enabled = v; }, 'Offer the web app (PWA)'), 'Offer the web app (PWA)'),
+    h('div', { class: 'table-wrap' }, h('table', { class: 'data' }, h('thead', null, h('tr', null, ['Platform', 'Store address', 'Published', 'Status'].map((x) => h('th', null, x)))), h('tbody', null, PLATFORMS.map(appRow)))),
+    ...NOTE_GROUPS.map((g) => h('details', null, h('summary', null, h('strong', null, GROUP_LABEL[g]), ' · ', h('span', null, 'message and instructions')),
+      h('div', { class: 'stack', style: { marginTop: '10px' } }, h('div', { class: 'lbl' }, 'Message in the install window (optional)'), langs(AP.notes[g], 300, 2),
+        h('div', { class: 'lbl' }, 'Own web app instructions, one step per line (empty: the built-in steps for each browser)'), langs(AP.steps[g], 900, 4)))));
+
   const note = h('div', { class: 'notice' }, h('strong', null, 'Chess rules are not configurable. '), 'Legal-move generation, check/checkmate/draw detection and game-result validation are part of the program and cannot be switched off or changed from this page.');
   const saveBtn = h('button', { class: 'btn primary', type: 'button', onclick: save }, 'Save settings');
   async function save() {
@@ -106,6 +130,6 @@ export async function mount(host, ctx) {
   } }, 'Reset to defaults');
   host.replaceChildren(
     h('div', { class: 'page-head' }, h('div', null, h('h2', null, 'Chess settings'), h('p', null, 'Changes apply to the player site the next time it loads.')), h('div', { class: 'row' }, ...(writable ? [resetBtn, saveBtn] : []))),
-    !writable ? h('div', { class: 'notice', style: { marginBottom: '14px' } }, 'You have read-only access to settings.') : h('span', { hidden: true }), problems, h('div', { class: 'stack' }, note, defaultsCard, levelsCard, timeCard, catCard, learnCard, uploadsCard));
+    !writable ? h('div', { class: 'notice', style: { marginBottom: '14px' } }, 'You have read-only access to settings.') : h('span', { hidden: true }), problems, h('div', { class: 'stack' }, note, defaultsCard, levelsCard, timeCard, catCard, learnCard, uploadsCard, appsCard));
   void defaults;
 }

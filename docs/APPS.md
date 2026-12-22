@@ -296,3 +296,27 @@ Signed-in devices (three devices: Android app, macOS app, Chrome on Windows), a 
 device" appears on the open Settings page, theme/board/pieces follow the newest change, no console errors.
 
 Not tested here (needs the downloads / accounts above): real Android, iOS and desktop builds, real FCM/APNs delivery.
+
+## The Download button (install system)
+
+One component serves the button in the menu, the top bar, the "More" sheet, the footer and the `/download` page (the
+address inside the QR code): `js/ui/install.js`. What it offers is decided in one place, `installPlan()` in
+`js/install/device.js`:
+
+| Device | App published | Not published (today) |
+|---|---|---|
+| Android phone / tablet | Google Play, web app as the alternative | web app (PWA) |
+| iPhone / iPad | App Store, web app from Safari as the alternative | web app from Safari |
+| Windows / macOS / Linux | the published desktop app, web app as the alternative | web app where the browser supports it |
+
+**When an app is published** nothing has to be changed in the code: Admin → Settings → *Apps and installation* → paste
+the store address, switch on *Published*, save. The server accepts only app pages of known stores and asks the store for
+the page first (an app that is not public answers 404 and is refused). The same card holds the web app switch, a message
+per platform and optional own instructions. Everything is stored in the `apps` setting and is in the audit log.
+
+- The browser's own install dialog is used when it offers one (`beforeinstallprompt`); otherwise the steps for that
+  browser are shown. Browsers report no percentage, so none is shown.
+- Installed copies are recognised with `getInstalledRelatedApps()` (Chrome, Edge) and the `appinstalled` event. Safari
+  and Firefox do not tell a page whether the web app is installed.
+- `id` in `manifest.webmanifest` must stay `/index.html`: it is the identity of the copies already installed.
+- A new release: the page shows "A new version of Mateo is ready" outside games (`js/install/updates.js`).

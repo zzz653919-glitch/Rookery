@@ -1,7 +1,8 @@
 {
+  "id": "/index.html",
   "name": "Mateo — Chess Academy",
   "short_name": "Mateo",
-  "description": "Learn and play chess offline: placement test, lessons, puzzles and a computer opponent.",
+  "description": "Shaxmat o'ynash va o'rganish: do'stlar bilan onlayn o'yinlar, darslar, boshqotirmalar va internetsiz ham ishlaydigan kompyuter raqib.",
   "start_url": "./index.html#/home",
   "scope": "./",
   "display": "standalone",
@@ -9,9 +10,106 @@
   "background_color": "#0c1311",
   "theme_color": "#0c1311",
   "icons": [
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "uz",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "shortcuts": [
+    {
+      "name": "Shaxmat o'ynash",
+      "short_name": "O'ynash",
+      "url": "./index.html#/play",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Boshqotirmalar",
+      "url": "./index.html#/puzzles",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "O'rganish",
+      "url": "./index.html#/learn",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+mateo",
+      "url": "./index.html?open=%s"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://www.mateo.uz/manifest.webmanifest",
+      "id": "https://www.mateo.uz/index.html"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "img/share/app-wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Mateo kompyuterda"
+    },
+    {
+      "src": "img/share/app-phone.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Mateo telefonda"
+    }
   ]
 }
