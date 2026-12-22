@@ -94,7 +94,7 @@ test('one component, no invented progress, no store links in the code, motion th
   assert.match(read('js/views/download.js'), /mountInstaller\(root\.querySelector\('\.ins-page'\)\)/);
   assert.doesNotMatch(ui, /<progress|role="progressbar"|\d+\s?%/, 'the browser reports no percentage, so none is shown');
   for (const f of ['js/ui/install.js', 'js/app.js', 'js/install/state.js', 'index.html']) assert.doesNotMatch(read(f), /play\.google\.com|apps\.apple\.com/, f);
-  assert.equal((app.match(/\$\{downloadLink\(/g) || []).length, 4, 'menu, top bar, "More" sheet and footer');
+  assert.equal((app.match(/\$\{downloadLink\(/g) || []).length, 3, 'menu (also the phone drawer), top bar and footer');
   assert.match(read('index.html'), /addEventListener\('beforeinstallprompt'/);
   const names = [...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
   assert.equal(new Set(names).size, names.length); assert.ok(names.length >= 18);

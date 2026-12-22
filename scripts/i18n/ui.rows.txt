@@ -1937,3 +1937,10 @@ A new version of Mateo is ready ||| Mateo'ning yangi versiyasi tayyor ||| Гот
 Your progress is saved. ||| Natijalaringiz saqlangan. ||| Ваш прогресс сохранён.
 Update ||| Yangilash ||| Обновить
 Later ||| Keyinroq ||| Позже
+Play & Learn ||| Shaxmat ||| Шахматы
+Training ||| O'rganish ||| Обучение
+Discover ||| Kashfiyot ||| Обзор
+Watch Live ||| Jonli efirlar ||| Прямые эфиры
+Community ||| Hamjamiyat ||| Сообщество
+Expand menu ||| Menyuni kengaytirish ||| Развернуть меню
+Collapse menu ||| Menyuni ixchamlash ||| Свернуть меню

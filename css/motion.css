@@ -809,7 +809,7 @@ html[data-navdir='back'] .view { animation-name: mo-view-back; }
 .nav a .icon, .nav a svg { transition: transform .25s var(--mo-ease); }
 /* the drawer's links arrive one after another (phones) */
 @media (max-width: 900px) {
-  .mo body.nav-open .sidebar .nav a { animation: mo-nav-in .38s var(--mo-ease) both; animation-delay: calc(80ms + var(--ni, 0) * 22ms); }
+  .mo body.nav-open .sidebar .nav-group { animation: mo-nav-in .38s var(--mo-ease) both; animation-delay: calc(80ms + var(--ni, 0) * 45ms); }
 }
 @keyframes mo-nav-in { from { opacity: 0; transform: translateX(-14px); } }
 /* a new friend request or challenge: the badge bounces once */

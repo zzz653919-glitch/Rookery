@@ -98,6 +98,8 @@ async function solveTask(page, t) {
   check('no redirect to welcome after onboarding', !page.url().includes('welcome'));
   // sidebar navigation: all six links work
   for (const [id, h] of [['home', 'Your move'], ['play', 'Choose how you want to play'], ['learn', 'path'], ['puzzles', 'Sharpen'], ['settings', 'Make it yours']]) {
+    const cat = page.locator('.nav-group', { has: page.locator(`[data-nav="${id}"]`) }); // the page's category may be closed
+    if (!(await cat.evaluate((g) => g.classList.contains('open')))) { await cat.locator('.nav-cat').click(); await sleep(400); }
     await page.click(`.sidebar [data-nav="${id}"]`); await sleep(500);
     const txt = await page.textContent('#view, main, #app');
     check(`nav → ${id}`, page.url().endsWith('#/' + id) && txt.includes(h), page.url());

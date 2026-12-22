@@ -180,7 +180,8 @@ export function startMotion() {
   watchBusyButtons();
   addEventListener('mateo:toast', (e) => { if (e.detail?.kind === 'good') flashDone(); });
   // the drawer's links arrive one after another when it opens (phones)
-  document.querySelectorAll('.sidebar .nav a').forEach((a, i) => a.style.setProperty('--ni', i));
+  document.querySelectorAll('.sidebar .nav-group').forEach((g, i) => g.style.setProperty('--ni', i));
+  addEventListener('mateo:nav', placeNavIndicators); // the menu's rows moved (ui/sidebar.js)
 }
 
 // ---- page changes ------------------------------------------------------------------------------------------------
@@ -948,10 +949,11 @@ function buildChrome() {
 // the active-page marker glides to the new page's link
 function placeNavIndicators() {
   if (navInd) {
-    const a = navInd.parentElement.querySelector('a.active');
+    const box = navInd.parentElement, link = box.querySelector('a.active'), group = link?.closest('.nav-group');
+    const a = group && !group.classList.contains('open') ? group.querySelector('.nav-cat') : link; // a closed category carries the marker
     const show = !!a && a.offsetParent !== null;
     navInd.classList.toggle('on', show);
-    if (show) { navInd.style.transform = `translateY(${a.offsetTop}px)`; navInd.style.height = a.offsetHeight + 'px'; }
+    if (show) { const r = a.getBoundingClientRect(); navInd.style.transform = `translateY(${r.top - box.getBoundingClientRect().top + box.scrollTop}px)`; navInd.style.height = r.height + 'px'; }
   }
   if (bnInd) {
     const a = bnInd.parentElement.querySelector('a.active, button.active');

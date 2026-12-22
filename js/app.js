@@ -2,6 +2,7 @@
 import { store, currentStreak } from './store.js';
 import { icon, LOGO } from './ui/icons.js';
 import { $, $$, esc, toast, modal } from './ui/dom.js';
+import { NAV, navLabel, navLink, navHtml, railButton, startSidebar, setActiveNav, showCurrent } from './ui/sidebar.js';
 import { engineClient } from './engine-client.js';
 import { loadRemoteContent, remote } from './content.js';
 import { net, onAuth, loadSession, prefetchSession, logout, get, isOffline, serverSeen, onConnection, watchConnection, checkConnection } from './net.js';
@@ -23,22 +24,8 @@ import { startMotion, enterView, leaveView } from './ui/motion.js';
 import { startInstall } from './install/state.js';
 import { watchUpdates } from './install/updates.js';
 
-// labels are English dictionary keys, translated where they are displayed
-const NAV = [
-  { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'play', label: 'Play', icon: 'play', main: true },
-  { id: 'puzzles', label: 'Puzzles', icon: 'puzzle', main: true },
-  { id: 'learn', label: 'Learn', icon: 'book', main: true },
-  { id: 'world', label: 'Chess World', icon: 'globe' },
-  { id: 'watch', label: 'Watch', icon: 'eye' },
-  { id: 'tournaments', label: 'Tournaments', icon: 'trophy' },
-  { id: 'leaderboard', label: 'Leaderboards', icon: 'crown' },
-  { id: 'library', label: 'Game Library', icon: 'book' },
-  { id: 'friends', label: 'Friends', icon: 'users', badge: 'friends' },
-  { id: 'profile', label: 'Profile', icon: 'user' },
-  { id: 'settings', label: 'Settings', icon: 'gear' },
-];
-const langSelect = (id) => `<select class="lang-select" id="${id}" aria-label="${t('Language')}">${LANGS.map((l) => `<option value="${l.id}" ${getLang() === l.id ? 'selected' : ''}>${l.short} · ${l.name}</option>`).join('')}</select>`;
+// the language: a two-letter button, the browser's own list opens over it
+const langSelect = (id) => `<span class="lang-mini" title="${t('Language')}"><b aria-hidden="true">${LANGS.find((l) => l.id === getLang()).short}</b><select class="lang-select" id="${id}" aria-label="${t('Language')}">${LANGS.map((l) => `<option value="${l.id}" ${getLang() === l.id ? 'selected' : ''}>${l.short} · ${l.name}</option>`).join('')}</select></span>`;
 
 const VIEWS = {
   home: () => import('./views/home.js'),
@@ -99,10 +86,10 @@ export function parseRoute() {
 }
 
 const userCard = () => {
-  if (!net.available) return `<div class="user-card offline">${icon('wifioff', 18)}<div><b>${t('Offline mode')}</b><small>${isOffline() ? t('Online features need the internet') : t('Online features need the Mateo server')}</small></div></div>`;
-  if (!net.user) return `<div class="user-card guest"><div class="row"><button class="btn primary sm grow" id="btn-signin" type="button">${t('Sign in')}</button><button class="btn sm grow" id="btn-signup" type="button">${t('Sign up')}</button></div></div>`;
+  if (!net.available) return `<div class="user-card offline" data-tip="${t('Offline mode')}">${icon('wifioff', 18)}<div><b>${t('Offline mode')}</b><small>${isOffline() ? t('Online features need the internet') : t('Online features need the Mateo server')}</small></div></div>`;
+  if (!net.user) return `<div class="user-card guest"><div class="row"><button class="btn primary sm grow" id="btn-signin" type="button" data-tip="${t('Sign in')}">${icon('user', 18, 'rail-only')}<span class="lbl">${t('Sign in')}</span></button><button class="btn sm grow" id="btn-signup" type="button">${t('Sign up')}</button></div></div>`;
   const r = net.ratings; const best = r ? Math.max(r.bullet.rating, r.blitz.rating, r.rapid.rating, r.classical.rating) : 1200;
-  return `<a class="user-card me" href="#/profile" title="${t('Profile')}">${avatarHtml(net.user, 40)}<div><b>${esc(net.user.username)}</b><small>${flag(net.user.country)} ${t('Rating')} ${best}</small></div></a>`;
+  return `<a class="user-card me" href="#/profile" title="${t('Profile')}">${avatarHtml(net.user, 32)}<div><b>${esc(net.user.username)}</b><small>${flag(net.user.country)} ${t('Rating')} ${best}</small></div></a>`;
 };
 
 function bindUserCard() {
@@ -112,7 +99,7 @@ function bindUserCard() {
   const out = document.getElementById('btn-signout'); if (out) out.onclick = async () => { await logout(); navigate('/home'); };
 }
 function renderUser() {
-  const box = $('#user-box'); if (box) { box.innerHTML = userCard() + (net.user ? `<button class="btn ghost sm block" id="btn-signout" type="button">${icon('x', 16)} ${t('Sign out')}</button>` : ''); bindUserCard(); }
+  const box = $('#user-box'); if (box) { box.innerHTML = userCard() + (net.user ? `<button class="side-ic" id="btn-signout" type="button" aria-label="${t('Sign out')}" title="${t('Sign out')}">${icon('logout', 17)}</button>` : ''); bindUserCard(); }
   const top = $('#top-user'); if (top) { top.innerHTML = net.available ? (net.user ? `<a href="#/profile" class="top-avatar" aria-label="${t('Profile')}">${avatarHtml(net.user, 34)}</a>` : `<button class="btn primary sm" id="btn-signin-m" type="button">${t('Sign in')}</button>`) : ''; $('#btn-signin-m') && ($('#btn-signin-m').onclick = () => openAuth('login')); }
   updateBadges();
 }
@@ -132,16 +119,6 @@ function updateBadges() {
   });
 }
 
-function moreSheet() {
-  const m = modal(`<h2>${t('Menu')}</h2><div class="more-grid">${NAV.filter((n) => !n.main && n.id !== 'home').map((n) => `<a class="more-item" href="#/${n.id}" data-close>${icon(n.icon, 24)}<span>${t(n.label)}</span></a>`).join('')}</div>
-    ${downloadLink('block dl-sheet')}
-    <div class="row spread" style="margin-top:14px">${langSelect('lang-sel-sheet')}<button class="btn" id="sheet-theme" type="button"></button></div>`);
-  m.el.querySelectorAll('[data-close], [data-install]').forEach((a) => a.addEventListener('click', () => m.close()));
-  const tb = m.el.querySelector('#sheet-theme'); const dark = store.get('settings').theme === 'dark';
-  tb.innerHTML = `${icon(dark ? 'sun' : 'moon', 18)} ${dark ? t('Light theme') : t('Dark theme')}`; tb.onclick = async () => { await toggleTheme(); m.close(); };
-  m.el.querySelector('#lang-sel-sheet').onchange = (e) => changeLanguage(e.target.value);
-}
-
 // Phones and small tablets: the sidebar becomes a drawer opened from the top bar's menu button.
 const LOGO_TOP = LOGO.replace('id="lg"', 'id="lg-top"').replace('url(#lg)', 'url(#lg-top)'); // unique gradient id: the sidebar copy may be hidden
 function setDrawer(open) {
@@ -149,7 +126,10 @@ function setDrawer(open) {
   const btn = $('#menu-btn'), scrim = $('#nav-scrim'), side = $('#sidebar');
   if (btn) { btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = icon(open ? 'x' : 'menu', 22); btn.setAttribute('aria-label', open ? t('Close menu') : t('Menu')); }
   if (scrim) scrim.hidden = !open;
-  if (open) side?.querySelector('.nav a, a, button')?.focus({ preventScroll: true });
+  // while it is open only the menu can be used: the page and the bottom bar wait behind it
+  for (const el of [$('.main'), $('.bottomnav')]) if (el) el.inert = open;
+  if (open) showCurrent();
+  if (open) (side?.querySelector('.nav-group.open a.active') || side?.querySelector('.nav-cat'))?.focus({ preventScroll: true });
 }
 
 // The Admin links are shown only while this browser holds a valid administrator session, as the server reports it
@@ -168,7 +148,7 @@ async function refreshAdminLinks(force = false) {
 }
 
 // The Download button: a link to /download that opens the install window in place (js/ui/install.js, loaded when used).
-const downloadLink = (cls = '', short = false) => `<a class="btn dl-btn ${cls}" href="#/download" data-install ${short ? `aria-label="${t('Download app')}" title="${t('Download app')}"` : ''}><span class="dl-ic" aria-hidden="true"><i></i>${icon('download', 18)}</span>${short ? '' : `<span class="dl-t">${t('Download app')}</span>`}</a>`;
+const downloadLink = (cls = '', short = false, attrs = '') => `<a class="btn dl-btn ${cls}" href="#/download" data-install ${attrs} ${short ? `aria-label="${t('Download app')}" title="${t('Download app')}"` : ''}><span class="dl-ic" aria-hidden="true"><i></i>${icon('download', 18)}</span>${short ? '' : `<span class="dl-t">${t('Download app')}</span>`}</a>`;
 function bindDownload() {
   document.addEventListener('click', async (e) => {
     const a = e.target.closest?.('[data-install]');
@@ -182,24 +162,30 @@ function bindDownload() {
 }
 const siteFooter = () => `<footer class="site-foot" id="site-foot"><div class="sf-rank" aria-hidden="true"></div><div class="sf-in">
       <a class="sf-brand" href="#/home">${LOGO.replace('id="lg"', 'id="lg-foot"').replace('url(#lg)', 'url(#lg-foot)')}<span><b>Mateo</b><small>${t('Chess platform')}</small></span></a>
-      <nav aria-label="${t('Footer')}">${['play', 'learn', 'puzzles', 'world', 'leaderboard'].map((id) => NAV.find((n) => n.id === id)).map((n) => `<a href="#/${n.id}">${t(n.label)}</a>`).join('')}</nav>
+      <nav aria-label="${t('Footer')}">${['play', 'learn', 'puzzles', 'world', 'leaderboard'].map((id) => NAV.find((n) => n.id === id)).map((n) => `<a href="#/${n.id}">${navLabel(n)}</a>`).join('')}</nav>
       <div class="sf-app"><small>${t('Phone, tablet, computer')}</small>${downloadLink()}</div></div></footer>`;
 
 function buildShell() {
   const app = appEl();
   app.hidden = false;
-  const item = (n, size) => `<a href="#/${n.id}" data-nav="${n.id}">${icon(n.icon, size)}<span>${t(n.label)}</span>${n.badge ? `<i class="nav-badge" data-badge="${n.badge}" hidden></i>` : ''}</a>`;
   app.innerHTML = `
     <aside class="sidebar" id="sidebar" aria-label="${t('Main')}">
-      <a class="brand" href="#/home" aria-label="${t('Mateo home')}">${LOGO}<div><div class="brand-name">Mateo</div><div class="brand-sub">${t('Chess platform')}</div></div></a>
-      <a class="btn primary lg block play-cta" href="#/play">${icon('play', 20)} ${t('Play chess')}</a>
-      ${downloadLink('block dl-side')}
-      <nav class="nav" aria-label="${t('Primary')}">${NAV.map((n) => item(n, 20)).join('')}</nav>
+      <div class="side-top">
+        <a class="brand" href="#/home" aria-label="${t('Mateo home')}">${LOGO}<div class="brand-name">Mateo</div></a>
+        ${railButton()}
+        <button class="side-toggle side-close" id="side-close" type="button" aria-label="${t('Close menu')}">${icon('x', 20)}</button>
+      </div>
+      <a class="btn primary block play-cta" href="#/play" data-tip="${t('Play chess')}">${icon('play', 18)} <span class="lbl">${t('Play chess')}</span></a>
+      ${downloadLink('block dl-side', false, `data-tip="${t('Download app')}"`)}
+      ${navHtml()}
       <div class="sidebar-foot">
+        <a class="btn sm block admin-link" href="/admin/" id="admin-link" data-tip="${t('Admin')}" hidden>${icon('lock', 15)} <span class="lbl">${t('Admin')}</span></a>
         <div id="user-box"></div>
-        <div class="streak-chip" id="streak-chip">${icon('flame', 22)}<div><span id="streak-n">0</span><small id="streak-sub">${t('Learn something today')}</small></div></div>
-        <a class="btn sm block admin-link" href="/admin/" id="admin-link" hidden>${icon('lock', 16)} ${t('Admin')}</a>
-        <div class="row foot-tools">${langSelect('lang-sel')}<button class="theme-toggle" id="theme-btn" type="button"></button></div>
+        <div class="foot-tools">
+          <div class="streak-chip" id="streak-chip" role="img">${icon('flame', 17)}<b id="streak-n">0</b></div>
+          ${langSelect('lang-sel')}
+          <button class="side-ic" id="theme-btn" type="button"></button>
+        </div>
       </div>
     </aside>
     <div class="main">
@@ -217,13 +203,15 @@ function buildShell() {
     </div>
     <div class="nav-scrim" id="nav-scrim" hidden></div>
     <nav class="bottomnav" aria-label="${t('Primary mobile')}">
-      ${NAV.filter((n) => n.id === 'home' || n.main).map((n) => item(n, 22)).join('')}
-      <button type="button" id="more-btn" data-nav="more">${icon('menu', 22)}<span>${t('More')}</span><i class="nav-badge" data-badge="friends" hidden></i></button>
+      ${NAV.filter((n) => n.bar).map((n) => navLink(n, 22)).join('')}
+      <button type="button" id="more-btn" data-nav="more" aria-controls="sidebar">${icon('menu', 22)}<span>${t('More')}</span><i class="nav-badge" data-badge="friends" hidden></i></button>
     </nav>`;
   bindDownload();
   $('#theme-btn').onclick = $('#theme-btn-m').onclick = toggleTheme;
   $('#lang-sel').onchange = (e) => changeLanguage(e.target.value);
-  $('#more-btn').onclick = moreSheet;
+  startSidebar();
+  $('#more-btn').onclick = () => setDrawer(true);
+  $('#side-close').onclick = () => { setDrawer(false); $('#menu-btn').focus(); };
   $('#menu-btn').onclick = () => setDrawer(!document.body.classList.contains('nav-open'));
   $('#nav-scrim').onclick = () => setDrawer(false);
   $('#sidebar').addEventListener('click', (e) => { if (e.target.closest('a[href]')) setDrawer(false); });
@@ -252,7 +240,7 @@ export function applyTheme() {
 function updateThemeButtons() {
   const dark = store.get('settings').theme === 'dark';
   const b = $('#theme-btn'), m = $('#theme-btn-m');
-  if (b) b.innerHTML = `${icon(dark ? 'sun' : 'moon', 18)}<span>${dark ? t('Light theme') : t('Dark theme')}</span>`;
+  if (b) { const s = dark ? t('Light theme') : t('Dark theme'); b.innerHTML = icon(dark ? 'sun' : 'moon', 17); b.title = s; b.setAttribute('aria-label', s); }
   if (m) m.innerHTML = icon(dark ? 'sun' : 'moon', 20);
 }
 
@@ -267,8 +255,8 @@ function updateStreak() {
   const n = currentStreak();
   const el = $('#streak-n');
   if (!el) return;
-  el.textContent = tn(n, '{n} day streak|{n} day streak');
-  $('#streak-sub').textContent = n ? t('Keep it going!') : t('Learn something today');
+  const s = `${tn(n, '{n} day streak|{n} day streak')} · ${n ? t('Keep it going!') : t('Learn something today')}`, chip = $('#streak-chip');
+  el.textContent = n; chip.title = s; chip.setAttribute('aria-label', s); chip.classList.toggle('lit', n > 0);
 }
 
 // ---- offline mode ----------------------------------------------------------------------------------------------
@@ -401,9 +389,9 @@ async function route() {
   leaveView();
   // placeholder while the page's code loads: shown only if that takes a moment (css/motion.css), shaped like a page
   mount.innerHTML = `<div class="view"><div class="view-loading" role="status"><div class="row" style="justify-content:center;padding:28px 0 18px;color:var(--muted)"><span class="spinner"></span><span>${t('Loading')}<span class="dots"></span></span></div><div class="sk-page" aria-hidden="true"><div class="skeleton sk-title"></div><div class="skeleton sk-line"></div><div class="sk-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div></div></div>`;
-  $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === r.nav));
-  const navLabel = NAV.find((n) => n.id === r.nav)?.label;
-  routeMeta(r.name, appPath(), navLabel && t(navLabel));
+  setActiveNav(r.nav);
+  const page = NAV.find((n) => n.id === r.nav);
+  routeMeta(r.name, appPath(), page && navLabel(page));
   document.body.dataset.route = r.name;
 
   try {

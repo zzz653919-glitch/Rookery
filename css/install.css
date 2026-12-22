@@ -16,9 +16,7 @@
 :root[data-theme='light'] .dl-btn { color: #103527; background: linear-gradient(135deg, #cfe5d6, #e6efe0); border-color: #6f9d83; }
 :root[data-theme='light'] .dl-top { color: #14573b; }
 .topbar .dl-btn.dl-top { flex: none; width: 40px; min-height: 40px; padding: 0; justify-content: center; border-radius: 12px; }
-.dl-sheet { margin-top: 12px; justify-content: center; }
-html[data-app] :is(.dl-side, .dl-top, .dl-sheet) { display: none; }           /* already inside the app */
-@media (min-width: 901px) and (max-height: 940px) { .dl-side { min-height: 36px; padding-block: 5px; margin-bottom: 6px; } .sidebar .nav a { padding-block: 4px; } } /* short screens: the menu gives back the room the button takes */
+html[data-app] :is(.dl-side, .dl-top) { display: none; }           /* already inside the app */
 @media (max-width: 359px) { .topbar .dl-btn.dl-top { display: none; } }        /* no room: it stays in the menu and the footer */
 @media (hover: hover) { .dl-btn:hover .i-download path:first-child, .dl-btn:hover .i-download path:nth-child(2) { animation: dl-drop .62s cubic-bezier(.5, 0, .3, 1.5); } }
 @keyframes dl-drop { 0% { translate: 0 0; } 35% { translate: 0 -5px; } 70% { translate: 0 2.500px; } 100% { translate: 0 0; } }
@@ -32,6 +30,7 @@ html[data-app] :is(.dl-side, .dl-top, .dl-sheet) { display: none; }           /*
 .site-foot { max-width: 1280px; margin: 0 auto; padding: 0 8px 26px; }
 .sf-rank { height: 6px; border-radius: 3px; opacity: .8; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--emerald) 85%, transparent) 0 12.500%, color-mix(in srgb, var(--gold) 50%, transparent) 0 25%); }
 .sf-in { display: flex; align-items: center; gap: 18px 28px; flex-wrap: wrap; padding: 18px 4px 0; }
+:root.st-photo .sf-in { margin-top: 12px; padding: 14px 18px; border-radius: 18px; background: color-mix(in srgb, var(--bg) 82%, transparent); }   /* holiday pictures stand behind it */
 .sf-brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
 .sf-brand svg { width: 34px; height: 34px; flex: none; }
 .sf-brand b { display: block; font: 600 1.15rem/1 var(--serif); letter-spacing: .14em; text-transform: uppercase; }

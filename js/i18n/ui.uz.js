@@ -1938,5 +1938,12 @@ export default {
  "A new version of Mateo is ready": "Mateo'ning yangi versiyasi tayyor",
  "Your progress is saved.": "Natijalaringiz saqlangan.",
  "Update": "Yangilash",
- "Later": "Keyinroq"
+ "Later": "Keyinroq",
+ "Play & Learn": "Shaxmat",
+ "Training": "O'rganish",
+ "Discover": "Kashfiyot",
+ "Watch Live": "Jonli efirlar",
+ "Community": "Hamjamiyat",
+ "Expand menu": "Menyuni kengaytirish",
+ "Collapse menu": "Menyuni ixchamlash"
 };

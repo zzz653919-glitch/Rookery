@@ -1,5 +1,5 @@
 {
- "version": "994d10bcc8",
+ "version": "d3760095df",
  "files": [
   "./",
   "css/frames-motion.css",
@@ -7,6 +7,7 @@
   "css/install-window.css",
   "css/install.css",
   "css/motion.css",
+  "css/nav.css",
   "css/platform.css",
   "css/profiles.css",
   "css/site-themes.css",
@@ -107,6 +108,7 @@
   "js/ui/pieces.js",
   "js/ui/predictions.js",
   "js/ui/set-pieces.js",
+  "js/ui/sidebar.js",
   "js/ui/task.js",
   "js/ui/user.js",
   "js/ui/world.js",

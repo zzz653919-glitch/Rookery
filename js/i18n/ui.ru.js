@@ -1938,5 +1938,12 @@ export default {
  "A new version of Mateo is ready": "Готова новая версия Mateo",
  "Your progress is saved.": "Ваш прогресс сохранён.",
  "Update": "Обновить",
- "Later": "Позже"
+ "Later": "Позже",
+ "Play & Learn": "Шахматы",
+ "Training": "Обучение",
+ "Discover": "Обзор",
+ "Watch Live": "Прямые эфиры",
+ "Community": "Сообщество",
+ "Expand menu": "Развернуть меню",
+ "Collapse menu": "Свернуть меню"
 };
